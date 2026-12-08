@@ -1,0 +1,77 @@
+@prefix ex: <https://example.org/warehouse/> .
+@prefix bw: <https://w3id.org/bodyWeb/> .
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+ex:warehouse a hmas:Workspace ;
+    hmas:contains ex:receivingArea, ex:ZoneB .
+ex:receivingArea a hmas:Workspace ;
+    hmas:contains ex:DockA, ex:bobBody, ex:charlieBody, ex:davidBody .
+ex:DockA a hmas:Workspace ;
+    hmas:contains ex:electronicComponentBoxes .
+ex:ZoneB a hmas:Workspace .
+ex:electronicComponentBoxes a td:Thing ;
+    rdfs:label "Five fragile electronic component boxes, approximately 15 kg each"@en .
+
+ex:bob a hmas:Agent ;
+    bw:hasBody ex:bobBody ;
+    dcterms:description "Warehouse supervisor"@en .
+ex:charlie a hmas:Agent ; bw:hasBody ex:charlieBody .
+ex:david a hmas:Agent ; bw:hasBody ex:davidBody .
+
+ex:bobBody a bw:Body ;
+    bw:hasAbility ex:LogisticSupervisionAbility .
+ex:charlieBody a bw:Body ;
+    bw:hasAbility ex:TransportUpTo20kg, ex:GripperPressureControl, ex:TransportSpeedControl ;
+    hmas:exposesSignifier ex:FragileTransportSignifier .
+ex:davidBody a bw:Body ;
+    bw:hasAbility ex:TransportUpTo20kg, ex:FastRoutePlanning, ex:CarryingAbility ;
+    hmas:exposesSignifier ex:FastTransportSignifier .
+
+ex:TransportUpTo20kg a bw:Ability .
+ex:GripperPressureControl a bw:Ability .
+ex:TransportSpeedControl a bw:Ability .
+ex:FastRoutePlanning a bw:Ability .
+ex:LogisticSupervisionAbility a bw:Ability .
+ex:CarryingAbility a bw:Ability .
+
+ex:FragileTransportSignifier a hmas:Signifier ;
+    bw:recommendsAbility ex:LogisticSupervisionAbility, ex:CarryingAbility ;
+    bw:recommendsContext ex:FragileBoxesAwaitingTransportAtDockA ;
+    bw:signifies ex:RequestFragileTransport, ex:JointFragileTransport .
+ex:FastTransportSignifier a hmas:Signifier .
+ex:FragileBoxesAwaitingTransportAtDockA a bw:RecommendedContext ;
+    rdfs:label "Fragile boxes awaiting transport at Dock A"@en .
+
+ex:RequestFragileTransport a td:InteractionAffordance ;
+    bw:requiresAbility ex:LogisticSupervisionAbility ;
+    bw:hasPrecondition ex:BoxesWeightAtMost20kg, ex:BoxesWithinCharlieGripperReach,
+        ex:RouteFromDockAToZoneBAvailable, ex:CharlieHasNoConflictingPriorityTask ;
+    bw:hasPostcondition ex:FragileTransportCompleted,
+        ex:FiveElectronicComponentBoxesStoredUndamagedAtZoneB .
+ex:JointFragileTransport a td:InteractionAffordance ;
+    bw:requiresAbility ex:CarryingAbility ;
+    bw:hasPrecondition ex:BoxesWeightAtMost20kg, ex:BoxesWithinCharlieGripperReach,
+        ex:AnotherAgentAgreesToAssistCharlie, ex:RouteFromDockAToZoneBAvailable,
+        ex:CharlieHasNoConflictingPriorityTask ;
+    bw:hasPostcondition ex:JointFragileTransportCompleted,
+        ex:FiveElectronicComponentBoxesStoredUndamagedAtZoneB .
+
+ex:BoxesWeightAtMost20kg a bw:Precondition ;
+    rdfs:label "Each box weighs at most 20 kg"@en .
+ex:BoxesWithinCharlieGripperReach a bw:Precondition ;
+    rdfs:label "Boxes are within reach of Charlie's gripper"@en .
+ex:RouteFromDockAToZoneBAvailable a bw:Precondition ;
+    rdfs:label "A permitted route from Dock A to Zone B is available"@en .
+ex:CharlieHasNoConflictingPriorityTask a bw:Precondition ;
+    rdfs:label "Charlie has no conflicting higher-priority task"@en .
+ex:AnotherAgentAgreesToAssistCharlie a bw:Precondition ;
+    rdfs:label "Another agent agrees to assist Charlie"@en .
+ex:FragileTransportCompleted a bw:Postcondition ;
+    rdfs:label "Fragile goods transport completed"@en .
+ex:JointFragileTransportCompleted a bw:Postcondition ;
+    rdfs:label "Joint fragile goods transport completed"@en .
+ex:FiveElectronicComponentBoxesStoredUndamagedAtZoneB a bw:Postcondition ;
+    rdfs:label "Five electronic component boxes stored undamaged at Zone B"@en .

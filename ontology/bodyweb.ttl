@@ -1,0 +1,144 @@
+@prefix bw: <https://w3id.org/bodyWeb/> .
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/bodyWeb/>
+    a owl:Ontology ;
+    rdfs:label "BodyWeb Ontology"@en ;
+    owl:versionInfo "0.1.0" ;
+    rdfs:comment """
+        An ontology for representing the embodiment of autonomous
+        agents on the Web, supporting the manifestation of bodily
+        abilities, interaction possibilities, autonomy and cooperation.
+    """@en ;
+    owl:imports
+        <https://purl.org/hmas/core>,
+        <https://www.w3.org/2019/wot/td> ;
+    dcterms:references
+        <https://arxiv.org/abs/2302.06970>,
+        <https://w3id.org/interactions/ontologies/signifiers/v1> .
+
+bw:Body
+    a owl:Class ;
+    rdfs:label "Body"@en ;
+    rdfs:comment """
+        An entity through which an agent manifests its characteristics,
+        abilities and interaction possibilities on the Web.
+    """@en ;
+    rdfs:subClassOf td:Thing, hmas:Artifact, hmas:ResourceProfile .
+
+bw:Ability
+    a owl:Class ;
+    rdfs:label "Ability"@en ;
+    rdfs:comment """
+        An ability that enables an agent to perform a behavior
+        through its body.
+    """@en .
+
+bw:RecommendedContext
+    a owl:Class ;
+    rdfs:label "Recommended context"@en ;
+    rdfs:comment """
+        A situation concerning agents and their environment
+        that supports the assessment of a signifier's relevance.
+    """@en .
+
+bw:Precondition
+    a owl:Class ;
+    rdfs:label "Precondition"@en ;
+    rdfs:comment """
+        A condition established by an agent for the realization
+        of an interaction, concerning bodily, environmental,
+        mental or cooperative aspects.
+    """@en .
+
+bw:Postcondition
+    a owl:Class ;
+    rdfs:label "Postcondition"@en ;
+    rdfs:comment """
+        A desired situation expected to hold after the
+        successful realization of an interaction.
+    """@en .
+
+bw:hasBody
+    a owl:ObjectProperty ;
+    rdfs:label "has body"@en ;
+    rdfs:domain hmas:Agent ;
+    rdfs:range bw:Body ;
+    rdfs:comment """
+        Associates an agent with a body through which it
+        perceives and interacts with the environment.
+    """@en .
+
+bw:hasAbility
+    a owl:ObjectProperty ;
+    rdfs:label "has ability"@en ;
+    rdfs:domain bw:Body ;
+    rdfs:range bw:Ability ;
+    rdfs:comment "Associates a body with an ability manifested by it."@en .
+
+bw:recommendsAbility
+    a owl:ObjectProperty ;
+    rdfs:label "recommends ability"@en ;
+    rdfs:domain hmas:Signifier ;
+    rdfs:range bw:Ability ;
+    rdfs:comment """
+        Associates a signifier with an ability recommended
+        to other agents for assessing relevant interaction
+        and cooperation possibilities.
+    """@en .
+
+bw:recommendsContext
+    a owl:ObjectProperty ;
+    rdfs:label "recommends context"@en ;
+    rdfs:domain hmas:Signifier ;
+    rdfs:range bw:RecommendedContext ;
+    rdfs:comment """
+        Associates a signifier with a situation in which
+        it is considered relevant.
+    """@en .
+
+bw:signifies
+    a owl:ObjectProperty ;
+    rdfs:label "signifies"@en ;
+    rdfs:domain hmas:Signifier ;
+    rdfs:range td:InteractionAffordance ;
+    rdfs:comment """
+        Associates a signifier with an interaction possibility
+        manifested through the body of an agent.
+    """@en .
+
+bw:requiresAbility
+    a owl:ObjectProperty ;
+    rdfs:label "requires ability"@en ;
+    rdfs:domain td:InteractionAffordance ;
+    rdfs:range bw:Ability ;
+    rdfs:comment """
+        Associates an interaction affordance with an ability
+        required from an agent participating in the interaction.
+    """@en .
+
+bw:hasPrecondition
+    a owl:ObjectProperty ;
+    rdfs:label "has precondition"@en ;
+    rdfs:domain td:InteractionAffordance ;
+    rdfs:range bw:Precondition ;
+    rdfs:comment """
+        Associates an interaction affordance with a condition
+        established for its realization.
+    """@en .
+
+bw:hasPostcondition
+    a owl:ObjectProperty ;
+    rdfs:label "has postcondition"@en ;
+    rdfs:domain td:InteractionAffordance ;
+    rdfs:range bw:Postcondition ;
+    rdfs:comment """
+        Associates an interaction affordance with a desired
+        situation expected after its successful realization.
+    """@en .
