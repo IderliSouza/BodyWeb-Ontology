@@ -1,0 +1,4 @@
+PREFIX ex: <https://example.org/warehouse/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+SELECT DISTINCT ?agent ?signifier WHERE { ?agent a hmas:Agent ; bw:hasBody ?body . ?body hmas:exposesSignifier ?signifier . ex:warehouse hmas:contains+ ?body . } ORDER BY ?agent ?signifier

@@ -1,0 +1,17 @@
+{
+  "head": {
+    "vars": [
+      "affordance"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "affordance": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/RequestFragileTransport"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+PREFIX ex: <https://example.org/warehouse/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+SELECT DISTINCT ?agent WHERE { ex:bob bw:hasBody ?bobBody . ?bobBody a bw:Body . ?workspace a hmas:Workspace ; hmas:contains ?bobBody . ?workspace hmas:contains ?otherBody . ?otherBody a bw:Body . ?agent a hmas:Agent ; bw:hasBody ?otherBody . FILTER (?agent != ex:bob) } ORDER BY ?agent

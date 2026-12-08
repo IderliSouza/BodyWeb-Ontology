@@ -1,0 +1,4 @@
+PREFIX ex: <https://example.org/warehouse/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+SELECT DISTINCT ?agent WHERE { ex:receivingArea hmas:contains ?body . ?agent bw:hasBody ?body . }

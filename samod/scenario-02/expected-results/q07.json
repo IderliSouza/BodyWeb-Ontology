@@ -1,0 +1,41 @@
+{
+  "head": {
+    "vars": [
+      "precondition"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "precondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/BoxesWeightAtMost20kg"
+        }
+      },
+      {
+        "precondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/BoxesWithinCharlieGripperReach"
+        }
+      },
+      {
+        "precondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/RouteFromDockAToZoneBAvailable"
+        }
+      },
+      {
+        "precondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/CharlieHasNoConflictingPriorityTask"
+        }
+      },
+      {
+        "precondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/AnotherAgentAgreesToAssistCharlie"
+        }
+      }
+    ]
+  }
+}

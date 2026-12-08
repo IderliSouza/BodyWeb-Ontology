@@ -1,0 +1,5 @@
+PREFIX ex: <https://example.org/warehouse/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+PREFIX td: <https://www.w3.org/2019/wot/td#>
+SELECT DISTINCT ?postcondition WHERE { ex:charlie bw:hasBody ?body . ?body hmas:exposesSignifier ex:FragileTransportSignifier . ex:FragileTransportSignifier bw:signifies ?affordance . ?affordance a td:InteractionAffordance ; bw:hasPostcondition ?postcondition . }

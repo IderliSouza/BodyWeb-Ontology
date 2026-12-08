@@ -1,0 +1,4 @@
+PREFIX ex: <https://example.org/warehouse/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+SELECT DISTINCT ?location WHERE { ?location a hmas:Workspace ; hmas:contains ex:electronicComponentBoxes . }

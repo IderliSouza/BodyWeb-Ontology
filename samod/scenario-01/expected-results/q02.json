@@ -1,0 +1,17 @@
+{
+  "head": {
+    "vars": [
+      "agent"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/bob"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "head": {
+    "vars": [
+      "location"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "location": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/DockA"
+        }
+      }
+    ]
+  }
+}

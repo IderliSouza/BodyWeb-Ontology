@@ -1,0 +1,32 @@
+{
+  "head": {
+    "vars": [
+      "agent",
+      "signifier"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/charlie"
+        },
+        "signifier": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/FragileTransportSignifier"
+        }
+      },
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/david"
+        },
+        "signifier": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/FastTransportSignifier"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "head": {
+    "vars": [
+      "ability"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "ability": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/LogisticSupervisionAbility"
+        }
+      },
+      {
+        "ability": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/CarryingAbility"
+        }
+      }
+    ]
+  }
+}

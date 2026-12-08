@@ -1,0 +1,29 @@
+{
+  "head": {
+    "vars": [
+      "postcondition"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "postcondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/FragileTransportCompleted"
+        }
+      },
+      {
+        "postcondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/JointFragileTransportCompleted"
+        }
+      },
+      {
+        "postcondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/FiveElectronicComponentBoxesStoredUndamagedAtZoneB"
+        }
+      }
+    ]
+  }
+}

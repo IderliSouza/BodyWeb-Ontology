@@ -1,0 +1,72 @@
+{
+  "head": {
+    "vars": [
+      "agent",
+      "ability"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/charlie"
+        },
+        "ability": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/TransportUpTo20kg"
+        }
+      },
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/charlie"
+        },
+        "ability": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/GripperPressureControl"
+        }
+      },
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/charlie"
+        },
+        "ability": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/TransportSpeedControl"
+        }
+      },
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/david"
+        },
+        "ability": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/TransportUpTo20kg"
+        }
+      },
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/david"
+        },
+        "ability": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/FastRoutePlanning"
+        }
+      },
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/david"
+        },
+        "ability": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/CarryingAbility"
+        }
+      }
+    ]
+  }
+}

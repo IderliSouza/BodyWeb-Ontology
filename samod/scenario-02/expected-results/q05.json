@@ -1,0 +1,17 @@
+{
+  "head": {
+    "vars": [
+      "context"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "context": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/FragileBoxesAwaitingTransportAtDockA"
+        }
+      }
+    ]
+  }
+}
