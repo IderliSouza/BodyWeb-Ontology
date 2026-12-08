@@ -49,6 +49,3 @@ The example output uses `ex:` prefixes instead of long warehouse IRIs.
 
 Tests parse the Turtle files and compare the 12 SPARQL queries against explicit expected results. They do not establish OWL consistency with imported ontologies or actual agent interoperability.
 
-## Status
-
-Research in progress. License not yet specified.
