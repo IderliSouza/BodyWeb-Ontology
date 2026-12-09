@@ -46,13 +46,11 @@ ex:FragileBoxesAwaitingTransportAtDockA a bw:RecommendedContext ;
     rdfs:label "Fragile boxes awaiting transport at Dock A"@en .
 
 ex:RequestFragileTransport a td:InteractionAffordance ;
-    bw:requiresAbility ex:LogisticSupervisionAbility ;
     bw:hasPrecondition ex:BoxesWeightAtMost20kg, ex:BoxesWithinCharlieGripperReach,
         ex:RouteFromDockAToZoneBAvailable, ex:CharlieHasNoConflictingPriorityTask ;
     bw:hasPostcondition ex:FragileTransportCompleted,
         ex:FiveElectronicComponentBoxesStoredUndamagedAtZoneB .
 ex:JointFragileTransport a td:InteractionAffordance ;
-    bw:requiresAbility ex:CarryingAbility ;
     bw:hasPrecondition ex:BoxesWeightAtMost20kg, ex:BoxesWithinCharlieGripperReach,
         ex:AnotherAgentAgreesToAssistCharlie, ex:RouteFromDockAToZoneBAvailable,
         ex:CharlieHasNoConflictingPriorityTask ;

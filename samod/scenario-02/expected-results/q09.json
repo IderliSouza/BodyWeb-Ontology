@@ -1,15 +1,15 @@
 {
   "head": {
     "vars": [
-      "affordance"
+      "ability"
     ]
   },
   "results": {
     "bindings": [
       {
-        "affordance": {
+        "ability": {
           "type": "uri",
-          "value": "https://example.org/warehouse/RequestFragileTransport"
+          "value": "https://example.org/warehouse/LogisticSupervisionAbility"
         }
       }
     ]

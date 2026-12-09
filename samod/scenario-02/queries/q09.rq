@@ -1,5 +1,11 @@
 PREFIX ex: <https://example.org/warehouse/>
 PREFIX bw: <https://w3id.org/bodyWeb/>
 PREFIX hmas: <https://purl.org/hmas/>
-PREFIX td: <https://www.w3.org/2019/wot/td#>
-SELECT DISTINCT ?affordance WHERE { ex:bob bw:hasBody ?bobBody . ex:charlie bw:hasBody ?charlieBody . ?charlieBody hmas:exposesSignifier ex:FragileTransportSignifier . ex:FragileTransportSignifier bw:signifies ?affordance . ?affordance a td:InteractionAffordance . FILTER NOT EXISTS { ?affordance bw:requiresAbility ?ability . FILTER NOT EXISTS { ?bobBody bw:hasAbility ?ability . } } }
+SELECT DISTINCT ?ability WHERE {
+ ex:bob bw:hasBody ?bobBody .
+ ?bobBody bw:hasAbility ?ability .
+ ex:charlie bw:hasBody ?charlieBody .
+ ?charlieBody hmas:exposesSignifier ?signifier .
+ ?signifier bw:recommendsAbility ?ability .
+}
+ORDER BY ?ability

@@ -27,7 +27,6 @@ flowchart TB
     S -->|"bw:recommendsAbility"| Ab
     S -->|"bw:recommendsContext"| C
     S -->|"bw:signifies"| IA
-    IA -->|"bw:requiresAbility"| Ab
     IA -->|"bw:hasPrecondition"| Pre
     IA -->|"bw:hasPostcondition"| Post
 ```

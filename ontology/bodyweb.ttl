@@ -113,16 +113,6 @@ bw:signifies
         manifested through the body of an agent.
     """@en .
 
-bw:requiresAbility
-    a owl:ObjectProperty ;
-    rdfs:label "requires ability"@en ;
-    rdfs:domain td:InteractionAffordance ;
-    rdfs:range bw:Ability ;
-    rdfs:comment """
-        Associates an interaction affordance with an ability
-        required from an agent participating in the interaction.
-    """@en .
-
 bw:hasPrecondition
     a owl:ObjectProperty ;
     rdfs:label "has precondition"@en ;
