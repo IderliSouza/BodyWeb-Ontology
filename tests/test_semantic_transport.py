@@ -42,6 +42,32 @@ class SemanticTransportExperimentTests(unittest.TestCase):
         g.remove((EX.charlieBody, hmas.exposesSignifier, EX.FragileTransportSignifier))
         self.assertFalse(verify(g, "preconditions"))
 
+    def test_missing_signifier_affordance_link_fails_both_checks(self):
+        g_before = load_snapshot("before")
+        g_after = load_snapshot("after")
+        bw = Namespace("https://w3id.org/bodyWeb/")
+        for g in (g_before, g_after):
+            g.remove((EX.FragileTransportSignifier, bw.signifies, EX.RequestFragileTransport))
+        self.assertFalse(verify(g_before, "preconditions"))
+        self.assertFalse(verify(g_after, "postconditions"))
+
+    def test_missing_affordance_precondition_fails_precheck(self):
+        g = load_snapshot("before")
+        bw = Namespace("https://w3id.org/bodyWeb/")
+        g.remove((EX.RequestFragileTransport, bw.hasPrecondition, EX.GoodsWithinGripperReach))
+        self.assertFalse(verify(g, "preconditions"))
+
+    def test_missing_affordance_postcondition_fails_postcheck(self):
+        g = load_snapshot("after")
+        bw = Namespace("https://w3id.org/bodyWeb/")
+        g.remove((EX.RequestFragileTransport, bw.hasPostcondition, EX.GoodsRemainUndamaged))
+        self.assertFalse(verify(g, "postconditions"))
+
+    def test_missing_exposed_signifier_fails_postcheck(self):
+        g = load_snapshot("after")
+        g.remove((EX.charlieBody, HMAS.exposesSignifier, EX.FragileTransportSignifier))
+        self.assertFalse(verify(g, "postconditions"))
+
     def test_missing_ability_component_link_fails_precondition(self):
         g = load_snapshot("before")
         g.remove((EX.GripperPressureControl, DEMO.realizedThroughComponent, EX.charlieGripper))

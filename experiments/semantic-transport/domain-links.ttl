@@ -41,6 +41,20 @@ ex:FragileTransportSignifier a hmas:Signifier ;
     bw:recommendsContext ex:FragileGoodsAwaitingTransport ;
     bw:signifies ex:RequestFragileTransport, ex:JointFragileTransport .
 
+# The affordance is the ONLY BodyWeb node owning the transport conditions.
+# Explicitly repeat its original dataset triples in this experimental overlay
+# to make the full Body -> Signifier -> Affordance -> Conditions path visible.
+# It remains generic: the concrete workspaces and cargo are on demo:request01.
+ex:RequestFragileTransport a td:InteractionAffordance ;
+    bw:hasPrecondition
+        ex:LoadWithinCarryingCapacity,
+        ex:GoodsWithinGripperReach,
+        ex:RouteBetweenWorkspacesAvailable,
+        ex:NoConflictingHigherPriorityTask ;
+    bw:hasPostcondition
+        ex:GoodsTransferredBetweenWorkspaces,
+        ex:GoodsRemainUndamaged .
+
 # Bridge a BodyWeb ability to the actual factory component realizing it.
 # demo:realizedThroughComponent belongs to this experiment, not to BodyWeb.
 ex:GripperPressureControl demo:realizedThroughComponent ex:charlieGripper .

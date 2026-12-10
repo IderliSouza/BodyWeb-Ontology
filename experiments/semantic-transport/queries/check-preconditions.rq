@@ -6,6 +6,7 @@ PREFIX saref: <https://saref.etsi.org/core/>
 PREFIX sosa: <http://www.w3.org/ns/sosa/>
 PREFIX qudt: <http://qudt.org/schema/qudt/>
 PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX td: <https://www.w3.org/2019/wot/td#>
 
 # ASK answers whether the named conditions hold for ONE concrete request.
 # No inference or external ontology download is needed for this materialized example.
@@ -23,7 +24,9 @@ ASK WHERE {
         hmas:exposesSignifier ?signifier .
   ?signifier a hmas:Signifier ;
              bw:signifies ?affordance .
-  ?affordance bw:hasPrecondition ex:LoadWithinCarryingCapacity,
+  # Conditions belong to the interaction affordance, not to the body.
+  ?affordance a td:InteractionAffordance ;
+             bw:hasPrecondition ex:LoadWithinCarryingCapacity,
       ex:GoodsWithinGripperReach,
       ex:RouteBetweenWorkspacesAvailable,
       ex:NoConflictingHigherPriorityTask .

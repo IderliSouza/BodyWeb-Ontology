@@ -25,6 +25,25 @@ The generic affordance still has its original BodyWeb pre/postconditions. **Only
 
 The domain overlay **explicitly repeats**, for readability, the BodyWeb assertions already present in `examples/warehouse.ttl`: `ex:charlie bw:hasBody ex:charlieBody`, `ex:charlieBody a bw:Body`, its three `bw:hasAbility` links, and `hmas:exposesSignifier ex:FragileTransportSignifier`. The signifier also points to its recommended abilities/context and the two interaction affordances via `bw:signifies`.
 
+### End-to-end RDF path for the requested interaction
+
+The concrete request identifies `ex:RequestFragileTransport`. The **signifier announces that affordance**, and **the affordance itself owns its generic preconditions and postconditions**. Neither Charlie's body nor the signifier owns the conditions.
+
+```mermaid
+flowchart TD
+    A["ex:charlie · hmas:Agent"] -->|"bw:hasBody"| B["ex:charlieBody · bw:Body"]
+    B -->|"bw:hasAbility"| Ab["ex:GripperPressureControl · bw:Ability"]
+    B -->|"hmas:exposesSignifier"| S["ex:FragileTransportSignifier · hmas:Signifier"]
+    S -->|"bw:signifies"| IA["ex:RequestFragileTransport · td:InteractionAffordance"]
+    IA -->|"bw:hasPrecondition"| P["LoadWithinCarryingCapacity, GoodsWithinGripperReach, RouteBetweenWorkspacesAvailable, NoConflictingHigherPriorityTask"]
+    IA -->|"bw:hasPostcondition"| O["GoodsTransferredBetweenWorkspaces, GoodsRemainUndamaged"]
+    R["demo:request01"] -->|"demo:affordance"| IA
+    R -->|"demo:executor"| B
+    Ab -->|"demo:realizedThroughComponent"| G["ex:charlieGripper · saref:Actuator + sosa:Actuator"]
+```
+
+The example RDF file repeats the exact `RequestFragileTransport` condition triples from the base dataset for readability. Both ASK queries explicitly traverse `ex:charlie → ex:charlieBody → ex:FragileTransportSignifier → ex:RequestFragileTransport` **before** checking any pre/postconditions. If the signifier–affordance link or the relevant condition link is removed from the merged graph, verification returns `false`. This is a query-dependent check, not an OWL entailment.
+
 `ex:GripperPressureControl demo:realizedThroughComponent ex:charlieGripper` connects one BodyWeb ability to the physical actuator described by SAREF/SOSA. This property belongs to the **experimental domain overlay** and is not an addition to the BodyWeb ontology. The SPARQL ASK precondition check explicitly requires the body to have its transport and gripper-control abilities, expose the matching signifier, and connect the gripper-control ability to the identified actuator.
 
 These repeated assertions are intentional: merging RDF graphs removes duplicate triples, while opening this experimental file on GitHub still shows the BodyWeb relationships in one place.
@@ -33,7 +52,7 @@ These repeated assertions are intentional: merging RDF graphs removes duplicate 
 - `state-before.ttl`: box in source, Charlie idle, gripper can reach source, permitted available route.
 - `state-after.ttl`: same box in destination and undamaged.
 - `queries/check-preconditions.rq`: SPARQL ASK verifies **four** named BodyWeb prerequisites: payload capacity with matching units, reachability through a gripper typed as an actuator, available route, idle agent. The cargo must also be present at the requested source.
-- `queries/check-postconditions.rq`: SPARQL ASK verifies **two** named BodyWeb outcomes: cargo present in requested destination and undamaged. It additionally checks cargo not asserted in the source snapshot.
+- `queries/check-postconditions.rq`: SPARQL ASK first traverses the body–signifier–affordance links, then verifies **two** named BodyWeb outcomes: cargo present in requested destination and undamaged. It additionally checks cargo not asserted in the source snapshot.
 
 ## Run
 
