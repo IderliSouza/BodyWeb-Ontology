@@ -1,0 +1,14 @@
+# One explicit snapshot BEFORE execution of demo:request01.
+@prefix ex: <https://example.org/warehouse/> .
+@prefix demo: <https://example.org/bodyweb-semantic-transport/> .
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:DockA hmas:contains demo:box01 .
+ex:charlieBody demo:taskStatus demo:Idle .
+ex:charlieGripper demo:canReachWorkspace ex:DockA .
+demo:route01 a demo:PermittedRoute ;
+    demo:fromWorkspace ex:DockA ;
+    demo:toWorkspace ex:ZoneB ;
+    demo:available true .
+demo:box01 demo:condition demo:Undamaged .

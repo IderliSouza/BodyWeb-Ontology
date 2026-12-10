@@ -1,0 +1,63 @@
+# Experimental domain alignment. These are instances; BodyWeb ontology is unchanged.
+@prefix ex: <https://example.org/warehouse/> .
+@prefix demo: <https://example.org/bodyweb-semantic-transport/> .
+@prefix bw: <https://w3id.org/bodyWeb/> .
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix saref: <https://saref.etsi.org/core/> .
+@prefix s4inma: <https://saref.etsi.org/saref4inma/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# The gripper is a real-world device: use existing domain classes rather
+# than making a new BodyWeb class for "robotic gripper".
+ex:charlieGripper a saref:Actuator, sosa:Actuator ;
+    rdfs:label "Charlie's robotic gripper"@en .
+
+# SAREF4INMA describes factory production equipment. It does NOT mean
+# that the warehouse robot's Web body is a production machine.
+ex:inspectionStation a s4inma:ProductionEquipment ;
+    rdfs:label "Inspection station in the storage area"@en .
+ex:ZoneB hmas:contains ex:inspectionStation .
+
+# QUDT represents both numerical values AND explicit units.
+ex:charlieBody demo:hasComponent ex:charlieGripper ;
+    demo:maxPayload [
+        a qudt:QuantityValue ;
+        qudt:numericValue "20"^^xsd:decimal ;
+        qudt:unit unit:KiloGM
+    ] .
+
+# One of the five boxes in the original shipment; not the entire shipment.
+demo:box01 a td:Thing ;
+    demo:partOfShipment ex:electronicComponentBoxes ;
+    demo:mass [
+        a qudt:QuantityValue ;
+        qudt:numericValue "15"^^xsd:decimal ;
+        qudt:unit unit:KiloGM
+    ] ;
+    rdfs:label "Individual fragile component box, 15 kg"@en .
+
+# Concrete task parameters are attached to a request, never hard-coded
+# into Charlie's reusable affordance or BodyWeb class definitions.
+demo:request01 a demo:TransportRequest ;
+    demo:requestedBy ex:bob ;
+    demo:executor ex:charlieBody ;
+    demo:affordance ex:RequestFragileTransport ;
+    demo:cargo demo:box01 ;
+    demo:sourceWorkspace ex:DockA ;
+    demo:destinationWorkspace ex:ZoneB .
+
+# Trace which reusable BodyWeb descriptions these ASK checks operationalize.
+demo:Precheck a demo:SemanticCheck ;
+    demo:checksCondition ex:LoadWithinCarryingCapacity,
+        ex:GoodsWithinGripperReach,
+        ex:RouteBetweenWorkspacesAvailable,
+        ex:NoConflictingHigherPriorityTask .
+
+demo:Postcheck a demo:SemanticCheck ;
+    demo:checksCondition ex:GoodsTransferredBetweenWorkspaces,
+        ex:GoodsRemainUndamaged .

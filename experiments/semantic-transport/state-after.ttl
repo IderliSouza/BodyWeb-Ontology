@@ -1,0 +1,8 @@
+# One explicit snapshot AFTER successful execution of demo:request01.
+# The same box is now described in ZoneB (not DockA).
+@prefix ex: <https://example.org/warehouse/> .
+@prefix demo: <https://example.org/bodyweb-semantic-transport/> .
+@prefix hmas: <https://purl.org/hmas/> .
+
+ex:ZoneB hmas:contains demo:box01 .
+demo:box01 demo:condition demo:Undamaged .
