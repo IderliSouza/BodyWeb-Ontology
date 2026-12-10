@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Build a static, hyperlink-based RDF resource browser from BodyWeb Turtle files.
+
+Only local static HTML files are created; the ontology and dataset are read-only.
+Usage: python scripts/build_rdf_browser.py --output _site
+"""
+import argparse
+from collections import defaultdict
+from hashlib import sha256
+from html import escape
+from pathlib import Path
+from urllib.parse import quote
+
+from rdflib import BNode, Graph, Literal, URIRef
+from rdflib.namespace import OWL, RDF, RDFS
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCES = (
+    ("Ontology", ROOT / "ontology" / "bodyweb.ttl"),
+    ("Warehouse dataset", ROOT / "examples" / "warehouse.ttl"),
+)
+PREFIXES = {
+    "bw": "https://w3id.org/bodyWeb/",
+    "ex": "https://example.org/warehouse/",
+    "hmas": "https://purl.org/hmas/",
+    "td": "https://www.w3.org/2019/wot/td#",
+    "rdf": str(RDF),
+    "rdfs": str(RDFS),
+    "owl": str(OWL),
+}
+
+STYLE = """
+:root { color-scheme:light; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; color:#192638; background:#f6f8fb; line-height:1.55; }
+header { background:#182b45; color:#fff; padding:1.2rem max(1.2rem,calc((100vw - 1060px)/2)); }
+header a { color:#eff6ff; text-decoration:none; }
+header .brand { font-weight:750; font-size:1.3rem; }
+header nav { display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:.5rem; }
+main { max-width:1100px; margin:auto; padding:1.5rem 1rem 4rem; }
+a { color:#155fbd; overflow-wrap:anywhere; }
+a:hover { text-decoration:underline; }
+table { border-collapse:collapse; width:100%; background:#fff; margin:1rem 0 2rem; }
+th,td { padding:.65rem .85rem; text-align:left; border-bottom:1px solid #e3e8ef; vertical-align:top; }
+th { background:#edf2f8; }
+tr:hover td { background:#f7fbff; }
+code, .iri { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
+.iri { color:#526074; font-size:.82rem; }
+.pill { display:inline-block; padding:.13rem .5rem; border-radius:999px; background:#e9f1fb; font-size:.8rem; color:#334b6e; }
+.tag { color:#738094; font-size:.8rem; }
+.card { padding:1.2rem; border:1px solid #dde5ed; border-radius:10px; background:#fff; }
+.stats { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+.stats span { background:#e6edf6; padding:.35rem .7rem; border-radius:6px; }
+#filter { width:100%; padding:.75rem; border:1px solid #b5c5d7; border-radius:8px; font-size:1rem; }
+td:last-child { min-width:28%; }
+@media(max-width:680px) { th,td { padding:.45rem; font-size:.86rem; } }
+"""
+
+def identifier(term):
+    return sha256(term.n3().encode("utf-8")).hexdigest()[:20]
+
+
+def short(term):
+    if isinstance(term, URIRef):
+        value = str(term)
+        for prefix, namespace in sorted(PREFIXES.items(), key=lambda p: -len(p[1])):
+            if value.startswith(namespace):
+                return prefix + ":" + value[len(namespace):]
+        return value
+    if isinstance(term, BNode):
+        return "_:" + str(term)
+    if isinstance(term, Literal):
+        value = str(term)
+        if term.language:
+            return value + " @" + term.language
+        if term.datatype and str(term.datatype) != "http://www.w3.org/2001/XMLSchema#string":
+            return value + " ^^" + short(term.datatype)
+        return value
+    return str(term)
+
+
+def link(term, subjects, from_resource=False):
+    label = escape(short(term))
+    if isinstance(term, (URIRef, BNode)) and term in subjects:
+        prefix = "" if from_resource else "resources/"
+        return '<a href="' + prefix + identifier(term) + '.html"><code>' + label + '</code></a>'
+    if isinstance(term, URIRef):
+        return '<a href="' + escape(str(term), quote=True) + '" rel="noopener noreferrer" target="_blank"><code>' + label + '</code></a> <span class="tag">external</span>'
+    return '<span>' + label + '</span>'
+
+
+def page(title, body, resource=False):
+    home = "../index.html" if resource else "index.html"
+    css = "../assets/style.css" if resource else "assets/style.css"
+    return """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>""" + escape(title) + """ · BodyWeb RDF Browser</title>
+<link rel="stylesheet" href='""" + css + """'></head><body>
+<header><a class="brand" href='""" + home + """'>BodyWeb · RDF Browser</a>
+<nav><a href='""" + home + """#ontology'>Ontology</a><a href='""" + home + """#dataset'>Warehouse dataset</a><a href="https://github.com/IderliSouza/BodyWeb-Ontology">Source on GitHub</a></nav>
+</header><main>""" + body + "</main></body></html>"
+
+
+def build(output):
+    graphs = {}
+    merged = Graph()
+    for title, source in SOURCES:
+        g = Graph().parse(source, format="turtle")
+        graphs[title] = g
+        merged += g
+
+    subjects = {s for s in merged.subjects() if isinstance(s, (URIRef, BNode))}
+    origin = defaultdict(set)
+    for title, graph in graphs.items():
+        for subject in graph.subjects():
+            origin[subject].add(title)
+
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "resources").mkdir(exist_ok=True)
+    (output / "assets").mkdir(exist_ok=True)
+    (output / ".nojekyll").write_text("", encoding="utf-8")
+    (output / "assets" / "style.css").write_text(STYLE, encoding="utf-8")
+
+    for subject in sorted(subjects, key=short):
+        outgoing = sorted(merged.predicate_objects(subject), key=lambda x: (short(x[0]), short(x[1])))
+        incoming = sorted(merged.subject_predicates(subject), key=lambda x: (short(x[1]), short(x[0])))
+        types = [short(o) for _, o in outgoing if _ == RDF.type]
+        title = short(subject)
+        rows = "".join("<tr><td>" + link(p, subjects, True) + "</td><td>" +
+                       link(o, subjects, True) + "</td></tr>" for p, o in outgoing)
+        backlinks = "".join("<tr><td>" + link(s, subjects, True) + "</td><td>" +
+                            link(p, subjects, True) + "</td></tr>" for s, p in incoming)
+        body = "<p><a href='../index.html'>← All resources</a></p><h1>" + escape(title) + "</h1>"
+        body += "<p class='iri'>" + escape(str(subject)) + "</p>"
+        body += "<p>" + " ".join('<span class="pill">' + escape(x) + "</span>" for x in types) + "</p>"
+        body += "<p class='tag'>Source: " + escape(", ".join(sorted(origin[subject]))) + "</p>"
+        body += "<h2>Outgoing statements (" + str(len(outgoing)) + ")</h2>"
+        body += "<table><thead><tr><th>Predicate</th><th>Object</th></tr></thead><tbody>" + rows + "</tbody></table>"
+        body += "<h2>Incoming statements (" + str(len(incoming)) + ")</h2>"
+        body += "<table><thead><tr><th>Subject</th><th>Predicate</th></tr></thead><tbody>" + backlinks + "</tbody></table>" if incoming else "<p>No incoming statements in these local files.</p>"
+        (output / "resources" / (identifier(subject) + ".html")).write_text(page(title, body, True), encoding="utf-8")
+
+    body = """<h1>Browse BodyWeb RDF as Linked Data</h1>
+<p>Choose a resource below to inspect its RDF statements. Every local resource is a hyperlink:
+follow <code>bw:hasBody</code>, <code>bw:hasAbility</code>, <code>bw:signifies</code>,
+and other relations. The source Turtle files are not changed.</p>"""
+    body += '<div class="stats"><span>' + str(len(subjects)) + " resource pages</span><span>" + str(len(merged)) + " distinct RDF statements</span></div>"
+    body += '<p><label for="filter">Filter resources</label><input id="filter" type="search" placeholder="e.g. charlie, Body, Signifier" oninput="document.querySelectorAll(\'.resource\').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(this.value.toLowerCase()))"></p>'
+    for title, anchor in (("Ontology", "ontology"), ("Warehouse dataset", "dataset")):
+        resources = sorted({s for s in graphs[title].subjects() if s in subjects}, key=short)
+        body += '<section id="' + anchor + '"><h2>' + escape(title) + " (" + str(len(resources)) + ")</h2>"
+        body += "<table><thead><tr><th>Resource</th><th>RDF type</th></tr></thead><tbody>"
+        for s in resources:
+            kinds = ", ".join(sorted({short(x) for x in merged.objects(s, RDF.type)})) or "—"
+            body += '<tr class="resource"><td>' + link(s, subjects) + '</td><td>' + escape(kinds) + "</td></tr>"
+        body += "</tbody></table></section>"
+    body += "<p class='tag'>External IRIs link to their original addresses; these might not have human-readable pages. Local IRIs always open an internal resource page.</p>"
+    (output / "index.html").write_text(page("Home", body), encoding="utf-8")
+    return len(subjects), len(merged)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, default=ROOT / "_site")
+    args = parser.parse_args()
+    count, statements = build(args.output)
+    print(f"Generated {count} linked resource pages from {statements} RDF statements at {args.output}")
