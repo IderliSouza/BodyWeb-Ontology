@@ -1,4 +1,5 @@
 name: Build and publish RDF browser
+# Pages source: GitHub Actions. This workflow deploys only from the experimental branch.
 on:
   push:
     branches:
