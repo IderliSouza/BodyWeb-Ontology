@@ -8,7 +8,7 @@ BodyWeb explores how agents can identify and interpret other agents through thei
 
 **[Open the BodyWeb RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/)**
 
-The browser is a **hyperlink-based RDF resource explorer**, not a graph diagram. Select a class, property or individual to inspect its RDF statements, follow links to other resources, and view incoming references. It includes both the ontology and the warehouse dataset. The pages are generated from the Turtle files in this repository.
+The browser is a **hyperlink-based RDF resource explorer**, not a graph diagram. Select a class, property or individual to inspect its RDF statements, follow links to other resources, and view incoming references. It includes both the ontology and the warehouse dataset. The pages are generated from the Turtle files in this repository. Use the **English / Português / Français** selector in the header to change the interface language and supported descriptive text without changing RDF IRIs or source Turtle files.
 
 For local generation and more details, see [RDF Browser documentation](RDF_BROWSER.md).
 

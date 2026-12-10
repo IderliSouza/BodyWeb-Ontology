@@ -4,6 +4,12 @@ A **hyperlink-based, non-graphical** RDF browser, generated from the ontology an
 
 **Public browser:** https://iderlisouza.github.io/BodyWeb-Ontology/
 
+## Language selector
+
+The browser supports **English, Português and Français** in the top navigation. The choice is remembered while navigating between resource pages. Headings, navigation, help text and supported English RDF descriptive literals (labels, comments and descriptions) receive a presentation-only translation. IRIs such as `bw:Body`, RDF predicates, RDF types, the original Turtle files and the original `@en` literal language tags are unchanged. Hover over a translated literal to see its original English source text.
+
+Translations are maintained in `scripts/rdf_browser_i18n.js` and copied into the generated site. Newly added RDF descriptions that have no translation remain in their original language until translated.
+
 ## Browse RDF resources
 
 Select a resource such as `ex:charlie`, then follow `bw:hasBody` to `ex:charlieBody` and continue to its abilities or signifier. Ontology classes and properties have their own linked pages.

@@ -7,6 +7,7 @@ on:
       - 'ontology/**'
       - 'examples/**'
       - 'scripts/build_rdf_browser.py'
+      - 'scripts/rdf_browser_i18n.js'
       - '.github/workflows/rdf-browser-pages.yml'
   workflow_dispatch:
 

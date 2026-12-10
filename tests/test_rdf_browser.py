@@ -18,6 +18,12 @@ class RDFBrowserTests(unittest.TestCase):
             self.assertGreater(triples, 50)
             self.assertTrue((path / "index.html").exists())
             self.assertTrue((path / "assets/style.css").exists())
+            translations = (path / "assets/i18n.js").read_text(encoding="utf-8")
+            for language in ("en:", "pt:", "fr:"):
+                self.assertIn(language, translations)
+            index = (path / "index.html").read_text(encoding="utf-8")
+            self.assertIn('id="rdf-language"', index)
+            self.assertIn("assets/i18n.js", index)
             charlie = URIRef("https://example.org/warehouse/charlie")
             body = URIRef("https://example.org/warehouse/charlieBody")
             charlie_file = path / "resources" / (identifier(charlie) + ".html")
