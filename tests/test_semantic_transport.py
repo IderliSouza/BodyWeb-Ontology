@@ -3,7 +3,7 @@ import unittest
 from rdflib import Literal, Namespace, URIRef
 from rdflib.namespace import RDF
 
-from scripts.check_semantic_transport import load_snapshot, verify
+from scripts.check_semantic_transport import load_snapshot, verify, condition_results
 
 EX = Namespace("https://example.org/warehouse/")
 DEMO = Namespace("https://example.org/bodyweb-semantic-transport/")
@@ -18,6 +18,34 @@ class SemanticTransportExperimentTests(unittest.TestCase):
         self.assertTrue(verify(before, "preconditions"))
         self.assertFalse(verify(before, "postconditions"))
         self.assertTrue(verify(after, "postconditions"))
+
+    def test_condition_queries_are_linked_to_affordance_conditions(self):
+        g = load_snapshot("before")
+        bw = Namespace("https://w3id.org/bodyWeb/")
+        for condition in g.objects(EX.RequestFragileTransport, bw.hasPrecondition):
+            self.assertEqual(len(list(g.objects(condition, DEMO.askQuery))), 1)
+        results = condition_results(g, "preconditions")
+        self.assertIsNotNone(results)
+        self.assertEqual(len(results), 4)
+        self.assertTrue(all(results.values()))
+
+    def test_capacity_is_on_bodyweb_ability_not_body(self):
+        g = load_snapshot("before")
+        bw = Namespace("https://w3id.org/bodyWeb/")
+        self.assertIn((EX.charlieBody, bw.hasAbility, EX.TransportUpTo20kg), g)
+        self.assertTrue(list(g.objects(EX.TransportUpTo20kg, DEMO.payloadCapacity)))
+        self.assertFalse(list(g.objects(EX.charlieBody, DEMO.maxPayload)))
+
+    def test_missing_ability_capacity_fails_precondition(self):
+        g = load_snapshot("before")
+        g.remove((EX.TransportUpTo20kg, DEMO.payloadCapacity, None))
+        results = condition_results(g, "preconditions")
+        self.assertFalse(results[EX.LoadWithinCarryingCapacity])
+
+    def test_unrelated_condition_cannot_pass_by_english_label(self):
+        g = load_snapshot("before")
+        g.remove((EX.LoadWithinCarryingCapacity, DEMO.askQuery, None))
+        self.assertFalse(verify(g, "preconditions"))
 
     def test_too_heavy_cargo_fails_precondition(self):
         g = load_snapshot("before")

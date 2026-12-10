@@ -1,0 +1,101 @@
+# Each existing BodyWeb Precondition/Postcondition resource owns its query.
+# ?request is bound by the Python evaluator; no specific location is hard-coded.
+# The ASK literal is executable SPARQL, not merely an English label.
+@prefix ex: <https://example.org/warehouse/> .
+@prefix demo: <https://example.org/bodyweb-semantic-transport/> .
+@prefix bw: <https://w3id.org/bodyWeb/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+demo:askQuery a <http://www.w3.org/2002/07/owl#DatatypeProperty> ;
+    <http://www.w3.org/2000/01/rdf-schema#comment> "An ASK query evaluated for a transport request bound as ?request. Experimental operational semantics, not an OWL axiom."@en ;
+    <http://www.w3.org/2000/01/rdf-schema#range> xsd:string .
+
+ex:LoadWithinCarryingCapacity demo:askQuery """PREFIX ex: <https://example.org/warehouse/>
+PREFIX demo: <https://example.org/bodyweb-semantic-transport/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX saref: <https://saref.etsi.org/core/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+ASK WHERE {
+  ?request demo:executor ?body ; demo:cargo ?cargo .
+  ?body a bw:Body ; bw:hasAbility ?ability .
+  ?ability a bw:Ability ; demo:payloadCapacity ?capacity .
+  ?capacity a qudt:QuantityValue ; qudt:numericValue ?max ; qudt:unit unit:KiloGM .
+  ?cargo demo:mass ?cargoMass .
+  ?cargoMass a qudt:QuantityValue ; qudt:numericValue ?weight ; qudt:unit unit:KiloGM .
+  FILTER(?weight <= ?max)
+}""" .
+
+ex:GoodsWithinGripperReach demo:askQuery """PREFIX ex: <https://example.org/warehouse/>
+PREFIX demo: <https://example.org/bodyweb-semantic-transport/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX saref: <https://saref.etsi.org/core/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+ASK WHERE {
+  ?request demo:executor ?body ; demo:sourceWorkspace ?source .
+  ?body a bw:Body ; bw:hasAbility ?ability ; demo:hasComponent ?gripper .
+  ?ability a bw:Ability ; demo:realizedThroughComponent ?gripper .
+  ?gripper a saref:Actuator, sosa:Actuator ; demo:canReachWorkspace ?source .
+}""" .
+
+ex:RouteBetweenWorkspacesAvailable demo:askQuery """PREFIX ex: <https://example.org/warehouse/>
+PREFIX demo: <https://example.org/bodyweb-semantic-transport/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX saref: <https://saref.etsi.org/core/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+ASK WHERE {
+  ?request demo:sourceWorkspace ?source ; demo:destinationWorkspace ?destination .
+  ?route a demo:PermittedRoute ;
+      demo:fromWorkspace ?source ;
+      demo:toWorkspace ?destination ;
+      demo:available true .
+}""" .
+
+ex:NoConflictingHigherPriorityTask demo:askQuery """PREFIX ex: <https://example.org/warehouse/>
+PREFIX demo: <https://example.org/bodyweb-semantic-transport/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX saref: <https://saref.etsi.org/core/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+ASK WHERE {
+  ?request demo:executor ?body .
+  ?body demo:taskStatus demo:Idle .
+}""" .
+
+ex:GoodsTransferredBetweenWorkspaces demo:askQuery """PREFIX ex: <https://example.org/warehouse/>
+PREFIX demo: <https://example.org/bodyweb-semantic-transport/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX saref: <https://saref.etsi.org/core/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+ASK WHERE {
+  ?request demo:cargo ?cargo ; demo:sourceWorkspace ?source ;
+      demo:destinationWorkspace ?destination .
+  ?destination a hmas:Workspace ; hmas:contains ?cargo .
+  FILTER NOT EXISTS { ?source hmas:contains ?cargo }
+}""" .
+
+ex:GoodsRemainUndamaged demo:askQuery """PREFIX ex: <https://example.org/warehouse/>
+PREFIX demo: <https://example.org/bodyweb-semantic-transport/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX saref: <https://saref.etsi.org/core/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+ASK WHERE {
+  ?request demo:cargo ?cargo .
+  ?cargo demo:condition demo:Undamaged .
+}""" .

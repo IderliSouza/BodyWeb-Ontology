@@ -59,13 +59,20 @@ ex:RequestFragileTransport a td:InteractionAffordance ;
 # demo:realizedThroughComponent belongs to this experiment, not to BodyWeb.
 ex:GripperPressureControl demo:realizedThroughComponent ex:charlieGripper .
 
-# QUDT represents both numerical values AND explicit units.
-ex:charlieBody demo:hasComponent ex:charlieGripper ;
-    demo:maxPayload [
+# QUDT quantifies the *BodyWeb Ability*, not an unrelated body attribute.
+# Body -> bw:hasAbility -> Ability -> demo:payloadCapacity -> QUDT value.
+demo:payloadCapacity a <http://www.w3.org/2002/07/owl#ObjectProperty> ;
+    rdfs:domain bw:Ability ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:comment "Experimental bridge from a body ability to its measurable payload capacity"@en .
+
+ex:TransportUpTo20kg a bw:Ability ;
+    demo:payloadCapacity [
         a qudt:QuantityValue ;
         qudt:numericValue "20"^^xsd:decimal ;
         qudt:unit unit:KiloGM
     ] .
+ex:charlieBody demo:hasComponent ex:charlieGripper .
 
 # One of the five boxes in the original shipment; not the entire shipment.
 demo:box01 a td:Thing ;
@@ -87,7 +94,9 @@ demo:request01 a demo:TransportRequest ;
     demo:sourceWorkspace ex:DockA ;
     demo:destinationWorkspace ex:ZoneB .
 
-# Trace which reusable BodyWeb descriptions these ASK checks operationalize.
+# Each condition now has its own machine-executable ASK verification linked by
+# demo:askQuery in condition-checks.ttl. The manifest below makes the expected
+# set of conditions explicit; it does not replace the affordance's links.
 demo:Precheck a demo:SemanticCheck ;
     demo:checksCondition ex:LoadWithinCarryingCapacity,
         ex:GoodsWithinGripperReach,

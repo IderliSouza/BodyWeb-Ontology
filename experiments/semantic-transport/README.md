@@ -54,16 +54,45 @@ These repeated assertions are intentional: merging RDF graphs removes duplicate 
 - `queries/check-preconditions.rq`: SPARQL ASK verifies **four** named BodyWeb prerequisites: payload capacity with matching units, reachability through a gripper typed as an actuator, available route, idle agent. The cargo must also be present at the requested source.
 - `queries/check-postconditions.rq`: SPARQL ASK first traverses the body–signifier–affordance links, then verifies **two** named BodyWeb outcomes: cargo present in requested destination and undamaged. It additionally checks cargo not asserted in the source snapshot.
 
-## Run
+## Semantic condition evaluation (revised)
 
-Using the project's existing Python environment:
+The condition resources **are no longer only English descriptions**. Each existing `bw:Precondition` / `bw:Postcondition` referenced by `ex:RequestFragileTransport` has a `demo:askQuery` SPARQL ASK stored as an RDF literal in [condition-checks.ttl](condition-checks.ttl). This is an explicit, experimental operational semantics linked to a BodyWeb condition, *not* a native OWL axiom or a SHACL shape.
+
+**Capacity is now modeled via the BodyWeb ability:**
+
+```turtle
+ex:charlieBody bw:hasAbility ex:TransportUpTo20kg .
+ex:TransportUpTo20kg a bw:Ability ;
+    demo:payloadCapacity [
+        a qudt:QuantityValue ;
+        qudt:numericValue "20"^^xsd:decimal ;
+        qudt:unit unit:KiloGM
+    ] .
+```
+
+QUDT is an external ontology that specializes quantity representation. `demo:payloadCapacity` is an explicitly declared **experimental bridge property with domain `bw:Ability` and range `qudt:QuantityValue`**, not a BodyWeb property. This is intentional modular extension; it is now attached to the ability and reached *through* `bw:hasAbility`.
+
+**Verification path:** `demo:request01 → demo:executor → bw:Body → hmas:exposesSignifier → bw:signifies → td:InteractionAffordance → bw:hasPrecondition / bw:hasPostcondition → demo:askQuery`. The evaluator follows these RDF relationships, loads the query associated with each condition, and binds `?request` to the concrete request. Thus all locations, executor and cargo come from the request, while the capacity comes from a BodyWeb ability.
+
+`demo:Precheck` and `demo:Postcheck` act as experimental condition manifests: they ensure no condition is silently dropped from the affordance without failing the test. They do not replace the affordance's links.
+
+| Condition stored on the affordance | What its own SPARQL query verifies |
+| --- | --- |
+| `LoadWithinCarryingCapacity` | `?body bw:hasAbility ?ability` and `?ability demo:payloadCapacity` via QUDT; weight ≤ capacity with compatible kg units |
+| `GoodsWithinGripperReach` | An ability manifested by the body is realized through its SAREF/SOSA actuator, reaching the requested source |
+| `RouteBetweenWorkspacesAvailable` | Requested source/destination pair has an available permitted route |
+| `NoConflictingHigherPriorityTask` | The executor's current status is idle |
+| `GoodsTransferredBetweenWorkspaces` | Cargo is in destination and no longer asserted in source |
+| `GoodsRemainUndamaged` | The transported cargo is marked undamaged |
+
+## Run
 
 ```bash
 python scripts/check_semantic_transport.py
 python -m unittest discover -s tests
 ```
 
-Expected:
+Expected summary:
 
 ```text
 PASS — Before: preconditions satisfied (ASK=True)
@@ -71,12 +100,12 @@ PASS — Before: postconditions not yet satisfied (ASK=False)
 PASS — After: postconditions satisfied (ASK=True)
 ```
 
-The tests also intentionally change the input graph: cargo exceeds capacity, actuator type is absent, Charlie's gripper-control ability or exposed signifier is absent, the component-to-ability link is absent, route unavailable, Charlie busy, gripper cannot reach source, wrong destination, damaged cargo, and cargo still present at origin. Each must cause the relevant ASK query to be false.
+Tests include negative cases for absent abilities, absent signifier/affordance links, unavailable route, oversized cargo, missing capacity value on the ability, and damage after transport. An additional test checks that the condition resource itself actually carries an executable query.
 
 ## Interpretation and limitations
 
 **Verifiable** here means **evaluation against explicitly asserted RDF facts by SPARQL ASK**. It does *not* mean that an OWL reasoner executes the transport, discovers a route, or proves the world state independently. The application's snapshot is treated as complete for the checked facts, including the `FILTER NOT EXISTS` check; RDF/OWL use an open-world assumption, so missing facts alone would not prove impossibility in general.
 
-The pre/postcondition **resources remain generic**; verification queries provide an example-specific executable interpretation for four preconditions and two postconditions. This experiment deliberately avoids changing BodyWeb classes, adding a universal rule language, or claiming SHACL/OWL reasoning. A future step could expose these query patterns as SHACL-SPARQL shapes or describe parameter binding in a reusable way.
+The pre/postcondition **resources remain generic** and now carry parameterized ASK queries, attached directly to their RDF nodes. This is an executable application-specific extension, not general OWL reasoning or an automated mapping from arbitrary domain ontologies. This experiment deliberately avoids changing BodyWeb classes, adding a universal rule language, or claiming SHACL/OWL reasoning. A future step could expose these query patterns as SHACL-SPARQL shapes or describe parameter binding in a reusable way.
 
 The files here use demonstration IRIs from `example.org`. They are not intended as persistent production identifiers.
