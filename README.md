@@ -12,6 +12,12 @@ The browser is a **hyperlink-based RDF resource explorer**, not a graph diagram.
 
 For local generation and more details, see [RDF Browser documentation](RDF_BROWSER.md).
 
+## Experimental: domain-linked semantic transport (branch only)
+
+**[Explore the semantic transport experiment](experiments/semantic-transport/README.md)**
+
+This branch adds an optional example combining BodyWeb with industrial domain vocabularies (SAREF, SOSA, SAREF4INMA and QUDT). A single 15 kg box moves between two workspaces. SPARQL ASK queries verify conditions against explicit RDF snapshots before and after the task, with automated counterexample tests. The original ontology, warehouse dataset and SAMOD files remain unchanged.
+
 ## Repository
 
 - [Ontology](ontology/bodyweb.ttl)
