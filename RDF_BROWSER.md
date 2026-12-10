@@ -1,10 +1,18 @@
-# RDF browser (experimental branch)
+# BodyWeb RDF Browser
 
-This branch adds a **hyperlink-based, non-graphical** RDF browser, without editing the existing BodyWeb ontology, dataset or SAMOD files.
+A **hyperlink-based, non-graphical** RDF browser, generated from the ontology and warehouse dataset without changing the source Turtle files.
+
+**Public browser:** https://iderlisouza.github.io/BodyWeb-Ontology/
+
+## Browse RDF resources
+
+Select a resource such as `ex:charlie`, then follow `bw:hasBody` to `ex:charlieBody` and continue to its abilities or signifier. Ontology classes and properties have their own linked pages.
+
+Each page displays outgoing RDF statements, incoming RDF references, RDF types and shortened IRIs. The index includes a resource filter. Local resources link to their corresponding HTML pages; external IRIs link to their original addresses, which might not have human-readable pages.
 
 ## Local preview
 
-On Ubuntu/Linux:
+On Ubuntu/Linux, from the repository root:
 
 ```sh
 python3 -m venv .venv
@@ -14,20 +22,14 @@ python scripts/build_rdf_browser.py --output _site
 python -m http.server 8000 --directory _site
 ```
 
-Open [http://localhost:8000](http://localhost:8000) and click on a resource such as `ex:charlie`, then `bw:hasBody → ex:charlieBody`, and continue to its abilities or signifier. Ontology classes and properties have their own linked pages.
+Open http://localhost:8000.
 
-The static HTML includes outgoing and incoming RDF statements, RDF types, shortened prefixes and a resource filter. It is generated from the Turtle files. Resource links inside the site are local; links to external vocabulary resources point to the external IRI.
+## Publishing with GitHub Pages
 
-## GitHub Pages
+The workflow `.github/workflows/rdf-browser-pages.yml` generates and publishes the browser automatically from the `main` branch when the ontology, dataset, generator or workflow changes.
 
-A workflow at `.github/workflows/rdf-browser-pages.yml` builds and deploys this browser when files relevant to the browser change on the `feature/rdf-linked-data-browser` branch.
-
-To make it publicly accessible, open **Settings → Pages → Build and deployment → Source → GitHub Actions** for this repository. This requires repository admin access and may trigger a workflow rerun. Check **Actions → Build and publish RDF browser**. Once successfully deployed, the expected site URL is:
+The repository uses **Settings → Pages → Build and deployment → Source: GitHub Actions**. The resulting site is hosted at:
 
 https://iderlisouza.github.io/BodyWeb-Ontology/
 
-Do **not** select a branch folder as the Pages source: this workflow requires **GitHub Actions** as the source.
-
-GitHub Pages serves HTML representations at a separate URL from the original `w3id.org` namespace and does not change the original RDF IRIs. The builder is static and needs no SPARQL endpoint or database.
-
-The pre-existing `main` branch is untouched.
+GitHub Pages serves HTML representations at a separate URL from the original `w3id.org` namespace and does not change the original RDF IRIs. No SPARQL endpoint or database is required.

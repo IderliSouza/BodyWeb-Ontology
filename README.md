@@ -4,6 +4,14 @@ An ontology for representing the embodiment of autonomous agents on the Web.
 
 BodyWeb explores how agents can identify and interpret other agents through their bodies, discover interaction opportunities and reason about potential cooperation. It reuses HMAS Core and W3C WoT Thing Description concepts. Development follows SAMOD.
 
+## Explore the ontology and dataset online
+
+**[Open the BodyWeb RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/)**
+
+The browser is a **hyperlink-based RDF resource explorer**, not a graph diagram. Select a class, property or individual to inspect its RDF statements, follow links to other resources, and view incoming references. It includes both the ontology and the warehouse dataset. The pages are generated from the Turtle files in this repository.
+
+For local generation and more details, see [RDF Browser documentation](RDF_BROWSER.md).
+
 ## Repository
 
 - [Ontology](ontology/bodyweb.ttl)
@@ -48,4 +56,3 @@ python scripts/show_results.py --scenario 2
 The example output uses `ex:` prefixes instead of long warehouse IRIs.
 
 Tests parse the Turtle files and compare the 12 SPARQL queries against explicit expected results. They do not establish OWL consistency with imported ontologies or actual agent interoperability.
-
