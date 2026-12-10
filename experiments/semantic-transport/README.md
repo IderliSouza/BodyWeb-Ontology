@@ -42,7 +42,7 @@ flowchart TD
     Ab -->|"demo:realizedThroughComponent"| G["ex:charlieGripper · saref:Actuator + sosa:Actuator"]
 ```
 
-The example RDF file repeats the exact `RequestFragileTransport` condition triples from the base dataset for readability. Both ASK queries explicitly traverse `ex:charlie → ex:charlieBody → ex:FragileTransportSignifier → ex:RequestFragileTransport` **before** checking any pre/postconditions. If the signifier–affordance link or the relevant condition link is removed from the merged graph, verification returns `false`. This is a query-dependent check, not an OWL entailment.
+The example RDF file repeats the exact `RequestFragileTransport` condition triples from the base dataset for readability. The evaluator explicitly traverses `ex:charlie → ex:charlieBody → ex:FragileTransportSignifier → ex:RequestFragileTransport` **before** evaluating the ASK statement attached to each condition. If the signifier–affordance link or the relevant condition link is removed from the merged graph, verification returns `false`. This is an application-layer evaluation against RDF snapshots, not an OWL entailment.
 
 `ex:GripperPressureControl demo:realizedThroughComponent ex:charlieGripper` connects one BodyWeb ability to the physical actuator described by SAREF/SOSA. This property belongs to the **experimental domain overlay** and is not an addition to the BodyWeb ontology. The SPARQL ASK precondition check explicitly requires the body to have its transport and gripper-control abilities, expose the matching signifier, and connect the gripper-control ability to the identified actuator.
 
@@ -51,8 +51,8 @@ These repeated assertions are intentional: merging RDF graphs removes duplicate 
 - `domain-links.ttl`: Charlie's **BodyWeb body, abilities and signifier** integrated with an SAREF/SOSA robotic gripper, factory inspection equipment classified with SAREF4INMA, request parameters, and QUDT values for 20 kg payload and a 15 kg box.
 - `state-before.ttl`: box in source, Charlie idle, gripper can reach source, permitted available route.
 - `state-after.ttl`: same box in destination and undamaged.
-- `queries/check-preconditions.rq`: SPARQL ASK verifies **four** named BodyWeb prerequisites: payload capacity with matching units, reachability through a gripper typed as an actuator, available route, idle agent. The cargo must also be present at the requested source.
-- `queries/check-postconditions.rq`: SPARQL ASK first traverses the body–signifier–affordance links, then verifies **two** named BodyWeb outcomes: cargo present in requested destination and undamaged. It additionally checks cargo not asserted in the source snapshot.
+- `condition-checks.ttl`: six SPARQL ASK statements **attached to the actual BodyWeb condition resources** with `demo:askQuery` (four prerequisites and two outcomes).
+- `scripts/check_semantic_transport.py`: resolves request → body → signifier → affordance → each condition, then executes its attached ASK statement with the concrete request bound.
 
 ## Semantic condition evaluation (revised)
 
