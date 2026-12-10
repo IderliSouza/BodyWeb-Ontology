@@ -39,37 +39,33 @@ ex:CarryingAbility a bw:Ability .
 
 ex:FragileTransportSignifier a hmas:Signifier ;
     bw:recommendsAbility ex:LogisticSupervisionAbility, ex:CarryingAbility ;
-    bw:recommendsContext ex:FragileBoxesAwaitingTransportAtDockA ;
+    bw:recommendsContext ex:FragileGoodsAwaitingTransport ;
     bw:signifies ex:RequestFragileTransport, ex:JointFragileTransport .
 ex:FastTransportSignifier a hmas:Signifier .
-ex:FragileBoxesAwaitingTransportAtDockA a bw:RecommendedContext ;
-    rdfs:label "Fragile boxes awaiting transport at Dock A"@en .
+ex:FragileGoodsAwaitingTransport a bw:RecommendedContext ;
+    rdfs:label "Fragile goods awaiting transport"@en .
 
 ex:RequestFragileTransport a td:InteractionAffordance ;
-    bw:hasPrecondition ex:BoxesWeightAtMost20kg, ex:BoxesWithinCharlieGripperReach,
-        ex:RouteFromDockAToZoneBAvailable, ex:CharlieHasNoConflictingPriorityTask ;
-    bw:hasPostcondition ex:FragileTransportCompleted,
-        ex:FiveElectronicComponentBoxesStoredUndamagedAtZoneB .
+    bw:hasPrecondition ex:LoadWithinCarryingCapacity, ex:GoodsWithinGripperReach,
+        ex:RouteBetweenWorkspacesAvailable, ex:NoConflictingHigherPriorityTask ;
+    bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces, ex:GoodsRemainUndamaged .
 ex:JointFragileTransport a td:InteractionAffordance ;
-    bw:hasPrecondition ex:BoxesWeightAtMost20kg, ex:BoxesWithinCharlieGripperReach,
-        ex:AnotherAgentAgreesToAssistCharlie, ex:RouteFromDockAToZoneBAvailable,
-        ex:CharlieHasNoConflictingPriorityTask ;
-    bw:hasPostcondition ex:JointFragileTransportCompleted,
-        ex:FiveElectronicComponentBoxesStoredUndamagedAtZoneB .
+    bw:hasPrecondition ex:LoadWithinCarryingCapacity, ex:GoodsWithinGripperReach,
+        ex:CooperatingAgentAvailable, ex:RouteBetweenWorkspacesAvailable,
+        ex:NoConflictingHigherPriorityTask ;
+    bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces, ex:GoodsRemainUndamaged .
 
-ex:BoxesWeightAtMost20kg a bw:Precondition ;
-    rdfs:label "Each box weighs at most 20 kg"@en .
-ex:BoxesWithinCharlieGripperReach a bw:Precondition ;
-    rdfs:label "Boxes are within reach of Charlie's gripper"@en .
-ex:RouteFromDockAToZoneBAvailable a bw:Precondition ;
-    rdfs:label "A permitted route from Dock A to Zone B is available"@en .
-ex:CharlieHasNoConflictingPriorityTask a bw:Precondition ;
-    rdfs:label "Charlie has no conflicting higher-priority task"@en .
-ex:AnotherAgentAgreesToAssistCharlie a bw:Precondition ;
-    rdfs:label "Another agent agrees to assist Charlie"@en .
-ex:FragileTransportCompleted a bw:Postcondition ;
-    rdfs:label "Fragile goods transport completed"@en .
-ex:JointFragileTransportCompleted a bw:Postcondition ;
-    rdfs:label "Joint fragile goods transport completed"@en .
-ex:FiveElectronicComponentBoxesStoredUndamagedAtZoneB a bw:Postcondition ;
-    rdfs:label "Five electronic component boxes stored undamaged at Zone B"@en .
+ex:LoadWithinCarryingCapacity a bw:Precondition ;
+    rdfs:label "The load is within the executing body's carrying capacity"@en .
+ex:GoodsWithinGripperReach a bw:Precondition ;
+    rdfs:label "The goods are within reach of the executing body's gripper"@en .
+ex:RouteBetweenWorkspacesAvailable a bw:Precondition ;
+    rdfs:label "A permitted route between the requested source and destination workspaces is available"@en .
+ex:NoConflictingHigherPriorityTask a bw:Precondition ;
+    rdfs:label "The executing agent has no conflicting higher-priority task"@en .
+ex:CooperatingAgentAvailable a bw:Precondition ;
+    rdfs:label "A cooperating agent is available and agrees to assist with transport"@en .
+ex:GoodsTransferredBetweenWorkspaces a bw:Postcondition ;
+    rdfs:label "The goods have moved from the source workspace to the requested destination workspace"@en .
+ex:GoodsRemainUndamaged a bw:Postcondition ;
+    rdfs:label "The transported goods remain undamaged"@en .

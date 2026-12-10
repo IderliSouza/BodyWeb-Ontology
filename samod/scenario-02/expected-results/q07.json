@@ -9,31 +9,31 @@
       {
         "precondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/BoxesWeightAtMost20kg"
+          "value": "https://example.org/warehouse/LoadWithinCarryingCapacity"
         }
       },
       {
         "precondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/BoxesWithinCharlieGripperReach"
+          "value": "https://example.org/warehouse/GoodsWithinGripperReach"
         }
       },
       {
         "precondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/RouteFromDockAToZoneBAvailable"
+          "value": "https://example.org/warehouse/RouteBetweenWorkspacesAvailable"
         }
       },
       {
         "precondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/CharlieHasNoConflictingPriorityTask"
+          "value": "https://example.org/warehouse/NoConflictingHigherPriorityTask"
         }
       },
       {
         "precondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/AnotherAgentAgreesToAssistCharlie"
+          "value": "https://example.org/warehouse/CooperatingAgentAvailable"
         }
       }
     ]

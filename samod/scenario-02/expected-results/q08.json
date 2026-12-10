@@ -9,19 +9,13 @@
       {
         "postcondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/FragileTransportCompleted"
+          "value": "https://example.org/warehouse/GoodsTransferredBetweenWorkspaces"
         }
       },
       {
         "postcondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/JointFragileTransportCompleted"
-        }
-      },
-      {
-        "postcondition": {
-          "type": "uri",
-          "value": "https://example.org/warehouse/FiveElectronicComponentBoxesStoredUndamagedAtZoneB"
+          "value": "https://example.org/warehouse/GoodsRemainUndamaged"
         }
       }
     ]
