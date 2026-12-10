@@ -160,7 +160,7 @@ and other relations. The source Turtle files are not changed.</p>"""
             kinds = ", ".join(sorted({short(x) for x in merged.objects(s, RDF.type)})) or "—"
             body += '<tr class="resource"><td>' + link(s, subjects) + '</td><td>' + escape(kinds) + "</td></tr>"
         body += "</tbody></table></section>"
-    body += "<p class='tag' data-i18n="externalNote">External IRIs link to their original addresses; these might not have human-readable pages. Local IRIs always open an internal resource page.</p><p class='tag' data-i18n="translationNote">Only display text is translated; RDF IRIs, types, and original language tags remain unchanged.</p>"
+    body += "<p class='tag' data-i18n='externalNote'>External IRIs link to their original addresses; these might not have human-readable pages. Local IRIs always open an internal resource page.</p><p class='tag' data-i18n='translationNote'>Only display text is translated; RDF IRIs, types, and original language tags remain unchanged.</p>"
     (output / "index.html").write_text(page("Home", body), encoding="utf-8")
     return len(subjects), len(merged)
 
