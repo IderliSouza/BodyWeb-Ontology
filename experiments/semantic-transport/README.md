@@ -21,7 +21,15 @@ Bob requests that **one 15 kg box**, `demo:box01`, from the original five-box sh
 
 The generic affordance still has its original BodyWeb pre/postconditions. **Only `demo:request01`** assigns concrete origin, destination, cargo and executor.
 
-- `domain-links.ttl`: robot gripper classified with SAREF/SOSA, the factory inspection station classified with SAREF4INMA, request, 20 kg payload and 15 kg box via QUDT.
+### Charlie's body is central to the integration
+
+The domain overlay **explicitly repeats**, for readability, the BodyWeb assertions already present in `examples/warehouse.ttl`: `ex:charlie bw:hasBody ex:charlieBody`, `ex:charlieBody a bw:Body`, its three `bw:hasAbility` links, and `hmas:exposesSignifier ex:FragileTransportSignifier`. The signifier also points to its recommended abilities/context and the two interaction affordances via `bw:signifies`.
+
+`ex:GripperPressureControl demo:realizedThroughComponent ex:charlieGripper` connects one BodyWeb ability to the physical actuator described by SAREF/SOSA. This property belongs to the **experimental domain overlay** and is not an addition to the BodyWeb ontology. The SPARQL ASK precondition check explicitly requires the body to have its transport and gripper-control abilities, expose the matching signifier, and connect the gripper-control ability to the identified actuator.
+
+These repeated assertions are intentional: merging RDF graphs removes duplicate triples, while opening this experimental file on GitHub still shows the BodyWeb relationships in one place.
+
+- `domain-links.ttl`: Charlie's **BodyWeb body, abilities and signifier** integrated with an SAREF/SOSA robotic gripper, factory inspection equipment classified with SAREF4INMA, request parameters, and QUDT values for 20 kg payload and a 15 kg box.
 - `state-before.ttl`: box in source, Charlie idle, gripper can reach source, permitted available route.
 - `state-after.ttl`: same box in destination and undamaged.
 - `queries/check-preconditions.rq`: SPARQL ASK verifies **four** named BodyWeb prerequisites: payload capacity with matching units, reachability through a gripper typed as an actuator, available route, idle agent. The cargo must also be present at the requested source.
@@ -44,7 +52,7 @@ PASS — Before: postconditions not yet satisfied (ASK=False)
 PASS — After: postconditions satisfied (ASK=True)
 ```
 
-The tests also intentionally change the input graph: cargo exceeds capacity, actuator type is absent, route unavailable, Charlie busy, gripper cannot reach source, wrong destination, damaged cargo, and cargo still present at origin. Each must cause the relevant ASK query to be false.
+The tests also intentionally change the input graph: cargo exceeds capacity, actuator type is absent, Charlie's gripper-control ability or exposed signifier is absent, the component-to-ability link is absent, route unavailable, Charlie busy, gripper cannot reach source, wrong destination, damaged cargo, and cargo still present at origin. Each must cause the relevant ASK query to be false.
 
 ## Interpretation and limitations
 

@@ -30,6 +30,23 @@ class SemanticTransportExperimentTests(unittest.TestCase):
         g.remove((EX.charlieGripper, RDF.type, SAREF.Actuator))
         self.assertFalse(verify(g, "preconditions"))
 
+    def test_missing_bodyweb_ability_fails_precondition(self):
+        g = load_snapshot("before")
+        bw = Namespace("https://w3id.org/bodyWeb/")
+        g.remove((EX.charlieBody, bw.hasAbility, EX.GripperPressureControl))
+        self.assertFalse(verify(g, "preconditions"))
+
+    def test_missing_exposed_signifier_fails_precondition(self):
+        g = load_snapshot("before")
+        hmas = Namespace("https://purl.org/hmas/")
+        g.remove((EX.charlieBody, hmas.exposesSignifier, EX.FragileTransportSignifier))
+        self.assertFalse(verify(g, "preconditions"))
+
+    def test_missing_ability_component_link_fails_precondition(self):
+        g = load_snapshot("before")
+        g.remove((EX.GripperPressureControl, DEMO.realizedThroughComponent, EX.charlieGripper))
+        self.assertFalse(verify(g, "preconditions"))
+
     def test_unavailable_route_fails_precondition(self):
         g = load_snapshot("before")
         g.set((DEMO.route01, DEMO.available, Literal(False)))

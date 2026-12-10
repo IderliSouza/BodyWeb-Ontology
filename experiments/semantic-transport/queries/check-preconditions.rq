@@ -17,8 +17,12 @@ ASK WHERE {
       demo:sourceWorkspace ?source ;
       demo:destinationWorkspace ?destination .
   ex:charlie bw:hasBody ?body .
-  ?body hmas:exposesSignifier ?signifier .
-  ?signifier bw:signifies ?affordance .
+  # The body must really expose the relevant BodyWeb abilities and signifier.
+  ?body a bw:Body ;
+        bw:hasAbility ex:TransportUpTo20kg, ex:GripperPressureControl ;
+        hmas:exposesSignifier ?signifier .
+  ?signifier a hmas:Signifier ;
+             bw:signifies ?affordance .
   ?affordance bw:hasPrecondition ex:LoadWithinCarryingCapacity,
       ex:GoodsWithinGripperReach,
       ex:RouteBetweenWorkspacesAvailable,
@@ -28,6 +32,7 @@ ASK WHERE {
   ?body demo:hasComponent ?gripper ;
         demo:maxPayload ?maximum ;
         demo:taskStatus demo:Idle .
+  ex:GripperPressureControl demo:realizedThroughComponent ?gripper .
   ?gripper a saref:Actuator, sosa:Actuator ;
            demo:canReachWorkspace ?source .
 

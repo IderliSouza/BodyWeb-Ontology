@@ -23,6 +23,28 @@ ex:inspectionStation a s4inma:ProductionEquipment ;
     rdfs:label "Inspection station in the storage area"@en .
 ex:ZoneB hmas:contains ex:inspectionStation .
 
+# The experimental file explicitly exposes the existing BodyWeb description,
+# so readers can see Charlie's semantic body without first opening warehouse.ttl.
+# These BodyWeb triples are also present in the unchanged base dataset: RDF graphs
+# are sets of triples, so repeating them in this optional overlay is harmless.
+ex:charlie a hmas:Agent ;
+    bw:hasBody ex:charlieBody .
+
+ex:charlieBody a bw:Body ;
+    bw:hasAbility ex:TransportUpTo20kg,
+        ex:GripperPressureControl,
+        ex:TransportSpeedControl ;
+    hmas:exposesSignifier ex:FragileTransportSignifier .
+
+ex:FragileTransportSignifier a hmas:Signifier ;
+    bw:recommendsAbility ex:LogisticSupervisionAbility, ex:CarryingAbility ;
+    bw:recommendsContext ex:FragileGoodsAwaitingTransport ;
+    bw:signifies ex:RequestFragileTransport, ex:JointFragileTransport .
+
+# Bridge a BodyWeb ability to the actual factory component realizing it.
+# demo:realizedThroughComponent belongs to this experiment, not to BodyWeb.
+ex:GripperPressureControl demo:realizedThroughComponent ex:charlieGripper .
+
 # QUDT represents both numerical values AND explicit units.
 ex:charlieBody demo:hasComponent ex:charlieGripper ;
     demo:maxPayload [
