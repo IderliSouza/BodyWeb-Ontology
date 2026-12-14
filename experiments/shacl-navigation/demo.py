@@ -9,6 +9,7 @@ Run: python experiments/shacl-navigation/demo.py
 from __future__ import annotations
 
 import argparse
+import json
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from html import escape as html_escape
@@ -95,9 +96,62 @@ td:first-child{width:45%}pre{white-space:pre-wrap}h1{font-size:1.3em}</style>
 or append <code>?format=turtle</code>.</p></html>""").encode("utf-8")
 
 def handler_for(g):
+    inbox = []  # Simulated message inbox, not autonomous transport.
+
     class Handler(BaseHTTPRequestHandler):
+        def send_json(self, status_code, payload):
+            data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(status_code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_POST(self):
+            if urlsplit(self.path).path != "/actions/send-message":
+                self.send_error(404)
+                return
+            size_string = self.headers.get("Content-Length", "0")
+            try:
+                size = int(size_string)
+                if not 0 < size <= 4096:
+                    self.send_json(400, {"error": "Expected JSON body, 1..4096 bytes"})
+                    return
+                if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
+                    self.send_json(415, {"error": "Expected application/json"})
+                    return
+                request_data = json.loads(self.rfile.read(size))
+                if not isinstance(request_data, dict) or not isinstance(request_data.get("message"), str):
+                    self.send_json(400, {"error": "Expected JSON object with message string"})
+                    return
+                message = request_data["message"].strip()
+                if not 1 <= len(message) <= 512:
+                    self.send_json(400, {"error": "Message must be 1..512 characters"})
+                    return
+                inbox.append(message)
+                self.send_json(200, {
+                    "status": "received_by_demo_inbox",
+                    "recipient": str(EX.charlie),
+                    "message": message,
+                    "inboxCount": len(inbox),
+                    "note": "Demonstration only: no transport execution or commitment."
+                })
+            except (ValueError, json.JSONDecodeError):
+                self.send_json(400, {"error": "Invalid JSON request"})
+
         def do_GET(self):
             path = urlsplit(self.path).path
+            if path == "/actions/send-message":
+                self.send_json(200, {
+                    "action": str(EX.SendMessage),
+                    "description": "Simulated message inbox for Charlie.",
+                    "invokeWith": "POST",
+                    "contentType": "application/json",
+                    "example": {"message": "Can you carry the fragile cargo?"},
+                    "inboxCount": len(inbox),
+                    "note": "GET only describes the action. No transport is performed."
+                })
+                return
             if path == "/":
                 self.send_response(302)
                 self.send_header("Location", "/id/warehouse")
@@ -221,6 +275,20 @@ def run(after=False, overweight=False):
         assert results["precondition"] is (not overweight)
         assert results["at_destination"] is after
         assert results["undamaged"] is True
+        message_url = "http://127.0.0.1:8765/actions/send-message"
+        with urlopen(message_url, timeout=5) as response:
+            action_info = json.load(response)
+        assert action_info["invokeWith"] == "POST"
+        message_request = Request(
+            message_url,
+            data=json.dumps({"message": "Can you carry the fragile cargo?"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST")
+        with urlopen(message_request, timeout=5) as response:
+            receipt = json.load(response)
+        assert receipt["status"] == "received_by_demo_inbox"
+        assert receipt["inboxCount"] == 1
+        print("TD message endpoint:", receipt["status"], "(transport unchanged)")
         print("PASS: actual HTTP traversal and SHACL Core validations")
         return results
     finally:

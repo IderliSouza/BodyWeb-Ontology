@@ -6,6 +6,8 @@
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix hctl: <https://www.w3.org/2019/wot/hypermedia#> .
+@prefix htv: <http://www.w3.org/2011/http#> .
 
 ex:warehouse a hmas:Workspace ; hmas:contains ex:DockA, ex:ZoneB .
 ex:DockA a hmas:Workspace ; hmas:contains ex:charlieBody, ex:box01 .
@@ -36,7 +38,9 @@ ex:TransportFragileGoods a bw:ObservableAffordance ;
   bw:hasPrecondition ex:LoadWithinCapacity ;
   bw:hasPostcondition ex:GoodsAtDestination, ex:GoodsUndamaged .
 
-# TD interaction is distinct; this proof of concept does NOT invoke SendMessage.
+# TD action is a direct Web interaction, separate from observed transport.
 ex:SendMessage a td:ActionAffordance ;
-  td:hasForm [ a <https://www.w3.org/2019/wot/hypermedia#Form> ;
-    <https://www.w3.org/2019/wot/hypermedia#hasTarget> <http://127.0.0.1:8765/disabled-message-endpoint> ] .
+  td:hasForm [ a hctl:Form ;
+    hctl:hasTarget <http://127.0.0.1:8765/actions/send-message> ;
+    hctl:forContentType "application/json" ;
+    htv:methodName "POST" ] .

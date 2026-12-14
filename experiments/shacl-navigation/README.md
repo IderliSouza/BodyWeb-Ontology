@@ -61,7 +61,7 @@ Restart the server after pulling changes. Other imported vocabularies
   collision, or commitment reasoning. The generic parameter-binding problem
   remains research work.
 - **TD**: `SendMessage` is a distinct interaction affordance with a
-  disabled demonstration target; the crawler does not invoke it.
+  functional local simulated message endpoint. RDF navigation does not invoke it; the test invokes it separately. The in-memory receipt does not imply Charlie accepts or executes transport.
 - **Ontology schema**: `ontology-extension.ttl` is an experimental
   *replacement proposal for affected domain/range axioms*. Do not load it
   together with the original main ontology and reason over both without
@@ -75,3 +75,19 @@ Restart the server after pulling changes. Other imported vocabularies
 - `ontology-extension.ttl` — proposed schema changes (not active in main).
 - `demo.py` — HTTP resource server, semantic link traversal, local
   binding/projection, SHACL Core validation.
+
+## SendMessage interaction (separate from ObservableAffordance)
+
+Open http://127.0.0.1:8765/actions/send-message in your browser while the local
+server is running. GET provides JSON usage information, not a 404.
+
+To simulate a message:
+
+```bash
+curl -X POST http://127.0.0.1:8765/actions/send-message \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"Can you carry the fragile cargo?"}'
+```
+
+The example keeps an in-memory demo inbox only. This is not a real autonomous
+Charlie and sending a message does not execute transport.
