@@ -54,6 +54,12 @@ protocol or a Yggdrasil-side running agent; the Web resources are still hosted
 on Yggdrasil. A future step can enable Yggdrasil's native CArtAgO environment
 and its join/leave lifecycle.
 
+Yggdrasil may enrich the POSTed RDF graph with platform signifiers such as
+`#updateArtifact`. Bob filters for signifiers that actually describe a
+BodyWeb recommended context and affordance rather than taking the first
+`hmas:exposesSignifier` statement. The three agent-owned Turtle documents
+also declare `demo:jasonAgentName` for message routing.
+
 The body-to-Jason binding `demo:jasonAgentName` remains demonstration-specific,
 not a new BodyWeb ontology axiom. Body publication is idempotent when the same
 body resource already exists (a second request does not create another one).

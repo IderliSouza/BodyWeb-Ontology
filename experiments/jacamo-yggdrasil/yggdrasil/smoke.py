@@ -35,7 +35,12 @@ assert len(set(dock.objects(DOCK, HMAS.contains))) + len(set(dock.objects(URIRef
 for target in [BODY, DAVID, ALICE]:
     body = load("/" + str(target).split(BASE + "/", 1)[1])
     assert (target, RDF.type, BW.Body) in body
-    assert body.value(target, DEMO.jasonAgentName) is not None, "A body must identify its agent"
+    agent_name = str(target).split("/")[-1].removesuffix("Body")
+    assert str(body.value(target, DEMO.jasonAgentName)) == agent_name, "Wrong Jason recipient"
+    signifiers = list(body.objects(target, HMAS.exposesSignifier))
+    assert any(body.value(signifier, BW.recommendsContext) is not None
+               and body.value(signifier, BW.signifies) is not None
+               for signifier in signifiers), "Missing BodyWeb signifier"
     assert body.value(target, DEMO.jasonAgentName) is not None, "Each body must map to a live Jason recipient"
     signifier = body.value(target, HMAS.exposesSignifier)
     assert signifier is not None

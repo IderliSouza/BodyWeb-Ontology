@@ -219,7 +219,27 @@ public class BodyWebClientArtifact extends Artifact {
         Resource body = data.createResource(bodyUri);
         Resource cargo = data.createResource(cargoUri);
 
-        Resource signifier = requiredResource(bodyGraph, body, p(HMAS + "exposesSignifier"));
+        // Yggdrasil enriches a POSTed body with its own operational signifiers
+        // (e.g. #updateArtifact). Never assume the first hmas:exposesSignifier
+        // is an agent-authored BodyWeb affordance: RDF statement order is not
+        // deterministic and the platform signifier has no recommended context.
+        Resource signifier = null;
+        StmtIterator signifiers = bodyGraph.listStatements(
+                body, p(HMAS + "exposesSignifier"), (RDFNode) null);
+        while (signifiers.hasNext()) {
+            RDFNode candidate = signifiers.nextStatement().getObject();
+            if (!candidate.isResource()) continue;
+            Resource resource = candidate.asResource();
+            if (bodyGraph.contains(resource, p(BW + "recommendsContext")) &&
+                    bodyGraph.contains(resource, p(BW + "signifies"))) {
+                signifier = resource;
+                break;
+            }
+        }
+        if (signifier == null) {
+            throw new IllegalStateException(
+                    "No BodyWeb signifier with context and affordance on " + bodyUri);
+        }
         Resource context = requiredResource(bodyGraph, signifier, p(BW + "recommendsContext"));
         boolean contextOk = conforms(data, bodyGraph, context, cargo);
 
