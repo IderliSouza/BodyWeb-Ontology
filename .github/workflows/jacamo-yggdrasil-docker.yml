@@ -26,7 +26,7 @@ jobs:
           set -eu
           for i in $(seq 1 50); do
             docker compose logs --no-color bob > /tmp/bodyweb-bob.log
-            if grep -q 'discovery and evaluation completed' /tmp/bodyweb-bob.log; then
+            if grep -q 'discovery and evaluation completed' /tmp/bodyweb-bob.log && grep -q 'CHARLIE: CHECK' /tmp/bodyweb-bob.log; then
               break
             fi
             sleep 3
