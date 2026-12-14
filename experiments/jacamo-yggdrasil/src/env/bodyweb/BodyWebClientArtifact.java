@@ -96,6 +96,27 @@ public class BodyWebClientArtifact extends Artifact {
     }
 
     /**
+     * Route the selected RDF body to its JaCaMo recipient using an explicit
+     * demo-only RDF identifier. Discovery/eligibility remains name-independent.
+     * This is local Jason communication, not an HTTP WoT action or a
+     * Yggdrasil-side running agent.
+     */
+    @OPERATION
+    public void agentForBody(String bodyUri, OpFeedbackParam<String> agentName) {
+        Model bodyGraph = get(bodyUri);
+        Resource body = bodyGraph.createResource(bodyUri);
+        Statement binding = bodyGraph.getProperty(body, p(DEMO + "jasonAgentName"));
+        if (binding == null || !binding.getObject().isLiteral()) {
+            throw new IllegalStateException("Body has no JaCaMo recipient binding: " + bodyUri);
+        }
+        String recipient = binding.getString();
+        if (!recipient.matches("[a-z][a-z0-9_]*")) {
+            throw new IllegalStateException("Invalid JaCaMo recipient: " + recipient);
+        }
+        agentName.set(recipient);
+    }
+
+    /**
      * Context: SHACL of the signifier against cargo.
      * Capacity: a SHACL precondition evaluated on projected numbers from RDF.
      * GoalMatch: explicit recognition of the described destination equality shape.

@@ -33,10 +33,10 @@ docker compose down
 
 Expected Bob log:
 - 3 bodies discovered
-- Charlie: context=false, capacity=false, goalMatch=false
+- Charlie: context=true, capacity=true, goalMatch=true
 - David: context=true, capacity=true, goalMatch=false
-- Alice: context=true, capacity=true, goalMatch=true
-- only Alice registered as candidate.
+- Alice: context=false, capacity=false, goalMatch=false
+- only Charlie registered as candidate.
 
 Order is nondeterministic. Bob remains running as a Jason agent after finishing
 the initial discovery. `docker compose down` stops both containers.
@@ -62,3 +62,13 @@ This preserves Bob's AgentSpeak logic and emits his output to `docker compose lo
 
 When upgrading the Dockerfile run `docker compose up --build --force-recreate`
 (not merely `docker compose up`) so Bob's image is rebuilt.
+
+## Jason collaboration request (prototype)
+
+Bob now runs alongside Charlie, David, and Alice as real Jason agents.
+Each body RDF description provides `demo:jasonAgentName` for local routing.
+On selecting Charlie, Bob sends a Jason `achieve` message; Charlie's
+`+!transport_fragile_goods` plan responds with `CHARLIE: CHECK`.
+Alice and David declare their own request-triggerable goals but are not
+requested by Bob in this scenario. **The goals do not move boxes or accept
+commitments**; this stage only verifies successful intention triggering.

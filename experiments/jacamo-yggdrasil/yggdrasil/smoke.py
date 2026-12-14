@@ -31,6 +31,7 @@ assert len(set(dock.objects(DOCK, HMAS.contains))) == 4
 for target in [BODY, DAVID, ALICE]:
     body = load("/" + str(target).split(BASE + "/", 1)[1])
     assert (target, RDF.type, BW.Body) in body
+    assert body.value(target, DEMO.jasonAgentName) is not None, "Each body must map to a live Jason recipient"
     signifier = body.value(target, HMAS.exposesSignifier)
     assert signifier is not None
     observable = next((o for o in body.objects(signifier, BW.signifies)
@@ -39,7 +40,7 @@ for target in [BODY, DAVID, ALICE]:
     pre = body.value(observable, BW.hasPrecondition)
     assert (pre, RDF.type, SH.NodeShape) in body
     posts = {str(x).split("#")[-1] for x in body.objects(observable, BW.hasPostcondition)}
-    assert ("GoodsAtDestination" in posts) == (target == ALICE)
+    assert ("GoodsAtDestination" in posts) == (target == BODY)
 
 box = load("/workspaces/DockA/artifacts/box01")
 assert (BOX, DEMO.mass, None) in box, "Cargo must publish mass in RDF"

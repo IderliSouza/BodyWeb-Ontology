@@ -26,7 +26,10 @@
 +!consider(Body, true, true, true)
     <- +potential_collaborator(Body);
        .print("BOB: candidate found: ", Body,
-              ". No task accepted or executed.").
+              ". Sending a Jason achievement request; no transport executed.");
+       agentForBody(Body, Recipient);
+       .send(Recipient, achieve, transport_fragile_goods(box01, zone_b));
+       .print("BOB: request sent to ", Recipient, " for box01 at zone_b.").
 
 +!consider(Body, Context, Capacity, GoalMatch)
     <- .print("BOB: insufficient evidence for ", Body,
