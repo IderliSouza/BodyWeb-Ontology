@@ -1,6 +1,6 @@
 import unittest
 from pathlib import Path
-from rdflib import Graph, Namespace
+from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SH
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +23,7 @@ class BodyWebSemantics(unittest.TestCase):
                           TD.InteractionAffordance), self.ontology)
 
     def test_external_ontology_reuse_is_explicit(self):
-        imports = set(self.ontology.objects(BW, OWL.imports))
+        imports = set(self.ontology.objects(URIRef(str(BW)), OWL.imports))
         self.assertIn(Namespace("https://purl.org/hmas/")["core"], imports)
         self.assertIn(Namespace("https://www.w3.org/2019/wot/")["td"], imports)
         self.assertIn((BW.Body, RDFS.subClassOf, TD.Thing), self.ontology)
