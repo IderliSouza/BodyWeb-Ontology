@@ -15,8 +15,21 @@ jobs:
         working-directory: experiments/jacamo-yggdrasil
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Compose model
-        run: docker compose config --quiet
+      - name: Validate Compose model and absence of preloaded bodies
+        run: |
+          docker compose config --quiet
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('yggdrasil')
+          cfg = json.loads((root/'config.template.json').read_text())
+          dock = next(w for w in cfg['environment-config']['workspaces'] if w['name']=='DockA')
+          assert [a['name'] for a in dock['artifacts']] == ['box01']
+          doc = (root/'data/dock.ttl').read_text()
+          for name in ('aliceBody','davidBody','charlieBody'):
+              assert name not in doc
+              assert (pathlib.Path('src/main/resources/bodies')/(name[:-4]+'.ttl')).exists()
+          print('PASS: Yggdrasil boots with no body resources; live agents own the body data.')
+          PY
       - name: Build both complete images
         run: docker compose --progress plain build --parallel
       - name: Start Yggdrasil, wait until healthy, and run Bob
@@ -38,6 +51,9 @@ jobs:
           grep -q 'davidBody context=true capacity=true postcondition_matches_goal=false' /tmp/bodyweb-bob.log
           grep -q 'aliceBody context=false capacity=false postcondition_matches_goal=false' /tmp/bodyweb-bob.log
           test "$(grep -c 'candidate found:' /tmp/bodyweb-bob.log)" -eq 1
+          for agent in CHARLIE DAVID ALICE; do
+            grep -q "$agent: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/" /tmp/bodyweb-bob.log
+          done
           grep -q 'BOB: request sent to charlie for box01 at zone_b.' /tmp/bodyweb-bob.log
           grep -q 'CHARLIE: CHECK' /tmp/bodyweb-bob.log
           if grep -q 'ALICE: CHECK\|DAVID: CHECK' /tmp/bodyweb-bob.log; then

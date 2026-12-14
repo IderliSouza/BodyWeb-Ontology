@@ -11,7 +11,6 @@
 # David can move goods rapidly, but advertises no outcome in the chosen destination.
 <http://localhost:8080/workspaces/DockA/artifacts/davidBody>
     a bw:Body, hmas:Artifact, td:Thing ;
-    demo:jasonAgentName "david" ;
     bw:hasAbility ex:FastCargoCarryingAbility ;
     hmas:exposesSignifier ex:FastHandlingSignifier .
 

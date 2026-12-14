@@ -23,14 +23,19 @@ def load(path):
     return graph
 
 dock = load("/workspaces/DockA")
-assert (DOCK, HMAS.contains, BODY) in dock, "DockA must link to CharlieBody"
-assert (DOCK, HMAS.contains, DAVID) in dock
-assert (DOCK, HMAS.contains, ALICE) in dock
+# Dynamic Yggdrasil POST enriches DockA with #workspace -> #artifact links.
+for agent_body in [BODY, DAVID, ALICE]:
+    assert any(str(s).rstrip("#workspace") and
+               str(s) in {str(DOCK), str(DOCK) + "#workspace"} and
+               str(o) in {str(agent_body), str(agent_body) + "#artifact"}
+               for s, o in dock.subject_objects(HMAS.contains)), (
+               "DockA must link to dynamically published " + str(agent_body))
 assert (DOCK, HMAS.contains, BOX) in dock, "DockA must link to Box01"
-assert len(set(dock.objects(DOCK, HMAS.contains))) == 4
+assert len(set(dock.objects(DOCK, HMAS.contains))) + len(set(dock.objects(URIRef(str(DOCK) + "#workspace"), HMAS.contains))) >= 4
 for target in [BODY, DAVID, ALICE]:
     body = load("/" + str(target).split(BASE + "/", 1)[1])
     assert (target, RDF.type, BW.Body) in body
+    assert body.value(target, DEMO.jasonAgentName) is not None, "A body must identify its agent"
     assert body.value(target, DEMO.jasonAgentName) is not None, "Each body must map to a live Jason recipient"
     signifier = body.value(target, HMAS.exposesSignifier)
     assert signifier is not None
