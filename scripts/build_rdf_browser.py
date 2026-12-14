@@ -93,26 +93,38 @@ def link(term, subjects, from_resource=False):
     return '<span class="rdf-literal">' + label + '</span>'
 
 
-def display_object(value, graph, subjects):
-    """Render anonymous OWL class unions as readable expressions."""
-    if isinstance(value, BNode):
-        union = graph.value(value, OWL.unionOf)
-        if union is not None:
-            options = []
-            seen = set()
-            while union != RDF.nil and union not in seen:
-                seen.add(union)
-                member = graph.value(union, RDF.first)
-                if member is None:
-                    break
-                options.append(link(member, subjects, True))
-                union = graph.value(union, RDF.rest)
-                if union is None:
-                    break
-            if options:
-                return '<span class="expression">(' + ' <strong>OR</strong> '.join(options) + ')</span>'
-        return '<span class="tag">Anonymous RDF/SHACL constraint</span>'
-    return link(value, subjects, True)
+def display_object(value, graph, subjects, seen=None):
+    """Describe OWL unions and nested SHACL constraints without _: identifiers."""
+    if not isinstance(value, BNode):
+        return link(value, subjects, True)
+    seen = set() if seen is None else seen
+    if value in seen:
+        return '<span class="tag">[recursive reference]</span>'
+    seen = seen | {value}
+    union = graph.value(value, OWL.unionOf)
+    if union is not None:
+        options = []
+        list_seen = set()
+        while union != RDF.nil and union not in list_seen:
+            list_seen.add(union)
+            member = graph.value(union, RDF.first)
+            if member is None:
+                break
+            options.append(display_object(member, graph, subjects, seen))
+            union = graph.value(union, RDF.rest)
+            if union is None:
+                break
+        if options:
+            return '<span class="expression">(' + ' <strong>OR</strong> '.join(options) + ')</span>'
+    terms = []
+    for predicate, obj in sorted(graph.predicate_objects(value), key=lambda x: (short(x[0]), short(x[1]))):
+        if predicate == RDF.type and obj == OWL.Class:
+            continue
+        terms.append(escape(short(predicate)) + " = " +
+                     display_object(obj, graph, subjects, seen))
+    if terms:
+        return '<span class="expression">[ ' + '; '.join(terms) + ' ]</span>'
+    return '<span class="tag">[anonymous RDF node]</span>'
 
 
 def page(title, body, resource=False):
@@ -124,7 +136,7 @@ def page(title, body, resource=False):
 <title>""" + escape(title) + """ · BodyWeb RDF Browser</title>
 <link rel="stylesheet" href='""" + css + """'><script src='""" + script + """' defer></script></head><body>
 <header><a class="brand" href='""" + home + """'>BodyWeb · RDF Browser</a>
-<nav><a data-i18n="navOntology" href='""" + home + """#ontology'>Ontology</a><a data-i18n="navDataset" href='""" + home + """#dataset'>Warehouse dataset</a><a data-i18n="navSource" href="https://github.com/IderliSouza/BodyWeb-Ontology">Source on GitHub</a>
+<nav><a data-i18n="navOntology" href='""" + home + """#ontology'>Ontology</a><a data-i18n="navExternal" href='""" + home + """#external'>Reused vocabularies</a><a data-i18n="navDataset" href='""" + home + """#dataset'>Warehouse dataset</a><a data-i18n="navSource" href="https://github.com/IderliSouza/BodyWeb-Ontology">Source on GitHub</a>
 <div class="language-control"><label data-i18n="language" for="rdf-language">Language</label><select id="rdf-language" aria-label="Language"><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option></select></div></nav>
 </header><main>""" + body + "</main></body></html>"
 
