@@ -1,0 +1,72 @@
+name: Live Yggdrasil RDF integration
+on:
+  push:
+    branches: [experiment/jacamo-yggdrasil]
+    paths:
+      - 'experiments/jacamo-yggdrasil/**'
+      - '.github/workflows/jacamo-yggdrasil-live.yml'
+  workflow_dispatch:
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14'
+      - name: Fetch and build upstream Yggdrasil
+        run: |
+          git clone --depth 1 https://github.com/Interactions-HSG/yggdrasil.git /tmp/yggdrasil
+          cd /tmp/yggdrasil
+          chmod +x ./gradlew
+          ./gradlew shadowJar --no-daemon
+      - name: Run Yggdrasil and verify served RDF
+        run: |
+          set -e
+          python -m pip install rdflib
+          python experiments/jacamo-yggdrasil/yggdrasil/prepare.py
+          JAR=$(find /tmp/yggdrasil/build/libs -name '*-all.jar' | head -n 1)
+          java -jar "$JAR" -conf "$PWD/experiments/jacamo-yggdrasil/yggdrasil/config.local.json" > /tmp/yggdrasil.log 2>&1 &
+          echo "$!" > /tmp/ygg.pid
+          for i in $(seq 1 70); do
+            if curl -sf http://localhost:8080/workspaces/DockA > /dev/null; then break; fi
+            sleep 2
+          done
+          python experiments/jacamo-yggdrasil/yggdrasil/smoke.py
+      - name: Start JaCaMo Bob and inspect decision
+        run: |
+          set -e
+          timeout 110s gradle -p experiments/jacamo-yggdrasil runBob --no-daemon > /tmp/bob.log 2>&1 &
+          echo "$!" > /tmp/bob.pid
+          for i in $(seq 1 65); do
+            if grep -q 'candidate found' /tmp/bob.log; then
+              echo 'PASS: Jason/Bob selected a potential collaborator.'
+              exit 0
+            fi
+            if grep -Ei 'Exception|NoClassDefFound|BUILD FAILED|Error creating' /tmp/bob.log; then
+              cat /tmp/bob.log
+              exit 1
+            fi
+            sleep 2
+          done
+          cat /tmp/bob.log
+          exit 1
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacamo-yggdrasil-logs
+          path: |
+            /tmp/yggdrasil.log
+            /tmp/bob.log
+          if-no-files-found: ignore
+      - name: Shut down
+        if: always()
+        run: |
+          if [ -f /tmp/bob.pid ]; then kill $(cat /tmp/bob.pid) || true; fi
+          if [ -f /tmp/ygg.pid ]; then kill $(cat /tmp/ygg.pid) || true; fi
