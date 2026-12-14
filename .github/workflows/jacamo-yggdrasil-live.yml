@@ -44,9 +44,9 @@ jobs:
             if grep -q 'discovery and evaluation completed' /tmp/bob.log; then
               cat /tmp/bob.log
               grep -q 'found 3 body resource(s)' /tmp/bob.log
-              grep -q 'candidate found: http://localhost:8080/workspaces/DockA/artifacts/aliceBody' /tmp/bob.log
+              grep -q 'candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody' /tmp/bob.log
               test "$(grep -c 'candidate found:' /tmp/bob.log)" -eq 1
-              echo 'PASS: Bob found 3 bodies and selected ONLY Alice.'
+              echo 'PASS: Bob found 3 bodies and selected ONLY Charlie.'
               exit 0
             fi
             if grep -Ei 'Exception|NoClassDefFound|BUILD FAILED|Error creating' /tmp/bob.log; then
