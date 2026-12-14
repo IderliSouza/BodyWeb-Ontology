@@ -9,15 +9,19 @@
 
 <https://w3id.org/bodyWeb/> a owl:Ontology ;
     rdfs:label "BodyWeb Ontology"@en ;
-    owl:versionInfo "0.2.0" ;
+    owl:versionInfo "0.2.1" ;
     rdfs:comment "An ontology for describing autonomous agents' Web bodies, their abilities, signifiers and advertised observable or Web-interaction affordances."@en ;
     owl:imports <https://purl.org/hmas/core>, <https://www.w3.org/2019/wot/td> ;
-    dcterms:references <https://w3id.org/interactions/ontologies/signifiers/v1> .
+    dcterms:references <https://w3id.org/interactions/ontologies/signifiers/v1> ;
+    rdfs:seeAlso <http://www.w3.org/ns/shacl#>,
+                 <http://qudt.org/schema/qudt/>,
+                 <http://qudt.org/vocab/unit/> .
 
 bw:Body a owl:Class ;
     rdfs:label "Body"@en ;
     rdfs:comment "A Web representation of the embodied abilities and affordances of an autonomous agent; a body is not itself an agent."@en ;
-    rdfs:subClassOf td:Thing, hmas:Artifact, hmas:ResourceProfile .
+    rdfs:subClassOf td:Thing, hmas:Artifact, hmas:ResourceProfile ;
+    rdfs:seeAlso hmas:Agent, hmas:Workspace .
 
 bw:Ability a owl:Class ;
     rdfs:label "Ability"@en ;
@@ -26,22 +30,26 @@ bw:Ability a owl:Class ;
 bw:ObservableAffordance a owl:Class ;
     rdfs:label "Observable affordance"@en ;
     rdfs:comment "An agent behavior or effect advertised by its body, without implying a directly invocable Web operation. This is distinct from a WoT InteractionAffordance."@en ;
-    owl:disjointWith td:InteractionAffordance .
+    owl:disjointWith td:InteractionAffordance ;
+    rdfs:seeAlso td:ActionAffordance, td:PropertyAffordance, td:EventAffordance .
 
 bw:RecommendedContext a owl:Class ;
     rdfs:label "Recommended context"@en ;
     rdfs:subClassOf sh:NodeShape ;
+    rdfs:seeAlso sh:property, sh:path, sh:hasValue, sh:class ;
     rdfs:comment "A SHACL node shape used to evaluate the relevance of a signifier in an observer's situation; relevance is not an affordance precondition."@en .
 
 bw:Precondition a owl:Class ;
     rdfs:label "Precondition"@en ;
     rdfs:subClassOf sh:NodeShape ;
-    rdfs:comment "A SHACL shape describing conditions to be checked before an advertised behavior."@en .
+    rdfs:seeAlso sh:property, sh:lessThanOrEquals, sh:datatype ;
+    rdfs:comment "A SHACL shape describing conditions to be checked before an advertised behavior or a Web interaction."@en .
 
 bw:Postcondition a owl:Class ;
     rdfs:label "Postcondition"@en ;
     rdfs:subClassOf sh:NodeShape ;
-    rdfs:comment "A SHACL shape describing an expected state or effect of a behavior; it does not ensure the behavior is executed."@en .
+    rdfs:seeAlso sh:property, sh:equals, sh:node ;
+    rdfs:comment "A SHACL shape describing an expected state or effect; it does not ensure the behavior or Web interaction is executed."@en .
 
 bw:hasBody a owl:ObjectProperty ;
     rdfs:label "has body"@en ;
@@ -63,21 +71,35 @@ bw:recommendsContext a owl:ObjectProperty ;
     rdfs:domain hmas:Signifier ; rdfs:range bw:RecommendedContext ;
     rdfs:comment "Connects a signifier with a SHACL shape indicating a relevant observation context."@en .
 
-# No rdfs:range td:InteractionAffordance here: that would incorrectly type
-# every observable behavior as a WoT interface, contradicting disjointness.
+# The object of bw:signifies can be either an observable autonomous behavior
+# or a WoT InteractionAffordance. owl:unionOf is essential: two separate
+# rdfs:range triples would imply the INTERSECTION, not an alternative.
 bw:signifies a owl:ObjectProperty ;
     rdfs:label "signifies"@en ;
     rdfs:domain hmas:Signifier ;
-    rdfs:comment "Connects a signifier to an observable affordance or a TD interaction affordance. The alternatives must remain distinguishable."@en .
+    rdfs:range [
+        a owl:Class ;
+        owl:unionOf (bw:ObservableAffordance td:InteractionAffordance)
+    ] ;
+    rdfs:comment "A signifier may announce an observable behavior or a direct Web interaction. The two classes remain distinct."@en .
 
+# Both property domains use a UNION rather than separately asserting
+# rdfs:domain for each class (which would incorrectly type subjects as both).
+# This makes conditions available to either type when explicitly described.
 bw:hasPrecondition a owl:ObjectProperty ;
     rdfs:label "has precondition"@en ;
-    rdfs:domain bw:ObservableAffordance ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf (bw:ObservableAffordance td:InteractionAffordance)
+    ] ;
     rdfs:range bw:Precondition ;
-    rdfs:comment "Associates an advertised observable behavior with a SHACL precondition."@en .
+    rdfs:comment "Links an advertised behavior or Web interaction to a SHACL condition checked before its use."@en .
 
 bw:hasPostcondition a owl:ObjectProperty ;
     rdfs:label "has postcondition"@en ;
-    rdfs:domain bw:ObservableAffordance ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf (bw:ObservableAffordance td:InteractionAffordance)
+    ] ;
     rdfs:range bw:Postcondition ;
-    rdfs:comment "Associates an advertised observable behavior with a SHACL expected-state condition."@en .
+    rdfs:comment "Links an advertised behavior or Web interaction to a SHACL expected-state description; it does not execute the behavior."@en .
