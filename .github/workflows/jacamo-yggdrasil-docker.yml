@@ -15,18 +15,46 @@ jobs:
         working-directory: experiments/jacamo-yggdrasil
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Compose model
-        run: docker compose config --quiet
+      - name: Validate Compose model and absence of preloaded bodies
+        run: |
+          docker compose config --quiet
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('yggdrasil')
+          cfg = json.loads((root/'config.template.json').read_text())
+          dock = next(w for w in cfg['environment-config']['workspaces'] if w['name']=='DockA')
+          assert [a['name'] for a in dock['artifacts']] == ['box01']
+          doc = (root/'data/dock.ttl').read_text()
+          for name in ('aliceBody','davidBody','charlieBody'):
+              assert name not in doc
+              assert (pathlib.Path('src/main/resources/bodies')/(name[:-4]+'.ttl')).exists()
+          print('PASS: Yggdrasil boots with no body resources; live agents own the body data.')
+          PY
       - name: Build both complete images
         run: docker compose --progress plain build --parallel
-      - name: Start Yggdrasil, wait until healthy, and run Bob
-        run: docker compose up -d --no-build --wait --wait-timeout 180
+      - name: Start only Yggdrasil and verify DockA has no bodies
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 180 yggdrasil
+          curl --fail --silent --show-error -H 'Accept: text/turtle' \
+            http://localhost:8080/workspaces/DockA > /tmp/empty-dock.ttl
+          cat /tmp/empty-dock.ttl
+          if grep -E 'charlieBody|davidBody|aliceBody' /tmp/empty-dock.ttl; then
+            echo 'Yggdrasil incorrectly preloaded body artifacts' >&2
+            exit 1
+          fi
+          for name in charlieBody davidBody aliceBody; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' \
+              "http://localhost:8080/workspaces/DockA/artifacts/$name")" = 404
+          done
+          echo 'PASS: DockA starts with no agent bodies.'
+      - name: Start four live JaCaMo agents
+        run: docker compose up -d --no-build --wait --wait-timeout 180 bob
       - name: Assert all three bodies were evaluated and only Charlie chosen
         run: |
           set -eu
           for i in $(seq 1 50); do
             docker compose logs --no-color bob > /tmp/bodyweb-bob.log
-            if grep -q 'discovery and evaluation completed' /tmp/bodyweb-bob.log; then
+            if grep -q 'discovery and evaluation completed' /tmp/bodyweb-bob.log && grep -q 'CHARLIE: CHECK' /tmp/bodyweb-bob.log; then
               break
             fi
             sleep 3
@@ -38,6 +66,15 @@ jobs:
           grep -q 'davidBody context=true capacity=true postcondition_matches_goal=false' /tmp/bodyweb-bob.log
           grep -q 'aliceBody context=false capacity=false postcondition_matches_goal=false' /tmp/bodyweb-bob.log
           test "$(grep -c 'candidate found:' /tmp/bodyweb-bob.log)" -eq 1
+          for agent in CHARLIE DAVID ALICE; do
+            grep -q "$agent: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/" /tmp/bodyweb-bob.log
+          done
+          grep -q 'BOB: request sent to charlie for box01 at zone_b.' /tmp/bodyweb-bob.log
+          grep -q 'CHARLIE: CHECK' /tmp/bodyweb-bob.log
+          if grep -q 'ALICE: CHECK\|DAVID: CHECK' /tmp/bodyweb-bob.log; then
+            echo 'Unexpected goal activation by Alice or David' >&2
+            exit 1
+          fi
           echo 'PASS: full Docker environment; only Charlie was selected.'
       - name: Show logs on failure
         if: failure()

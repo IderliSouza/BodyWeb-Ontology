@@ -1,9 +1,8 @@
 @prefix hmas: <https://purl.org/hmas/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# DockA starts with cargo only. No body resource or containment link exists
+# until each live Jason agent enters and publishes its own body with HTTP POST.
 <http://localhost:8080/workspaces/DockA> a hmas:Workspace ;
   rdfs:label "Dock A"@en ;
-  hmas:contains
-    <http://localhost:8080/workspaces/DockA/artifacts/charlieBody>,
-    <http://localhost:8080/workspaces/DockA/artifacts/davidBody>,
-    <http://localhost:8080/workspaces/DockA/artifacts/aliceBody>,
-    <http://localhost:8080/workspaces/DockA/artifacts/box01> .
+  hmas:contains <http://localhost:8080/workspaces/DockA/artifacts/box01> .

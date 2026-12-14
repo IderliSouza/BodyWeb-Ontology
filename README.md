@@ -8,11 +8,10 @@ Descriptions**, **SHACL**, and the **SAMOD** ontology-development method.
 
 ## 🚀 Run the agent experiment: JaCaMo + Yggdrasil + Docker Compose
 
-**The runnable demonstration is a first-class part of this repository.**
-It builds real **Yggdrasil** (an HTTP/RDF hypermedia environment) and
-**JaCaMo** (Jason BDI agent + CArtAgO artifact + Apache Jena/SHACL)
-inside Docker. You do **not** need to install Java, Gradle or Yggdrasil
-on the host.
+This is the supported executable multiagent proof of concept. Docker builds
+**Yggdrasil** (a real HTTP/RDF hypermedia environment) and runs
+**JaCaMo/Jason agents**, a **CArtAgO Java artifact**, and **Apache Jena SHACL**.
+Host Java, Python and Gradle are **not required** for the agent experiment.
 
 ```bash
 git clone https://github.com/IderliSouza/BodyWeb-Ontology.git
@@ -20,48 +19,65 @@ cd BodyWeb-Ontology/experiments/jacamo-yggdrasil
 docker compose up --build
 ```
 
-Open [Dock A on the local Yggdrasil server](http://localhost:8080/workspaces/DockA)
-while the services are running. The Compose healthcheck waits for the
-workspace's RDF representation before starting Bob.
+If updating an existing checkout, run `git pull origin main` from the
+repository root before rebuilding. To stop the environment, press Ctrl+C
+and run `docker compose down` from the experiment folder.
 
-**What Bob does:** The Jason agent begins with a private goal, to get
-`box01` to `ZoneB`. Its CArtAgO artifact discovers three Web bodies
-using HTTP GET, reads the BodyWeb RDF descriptions, evaluates the
-signifier's recommended context and the transport-capacity precondition
-using Jena SHACL, and compares an advertised postcondition with its goal.
-The Jason agent makes the final candidate decision.
+### Runtime behavior
 
-| Body in Dock A | Signifier | Cargo capacity | Context | Capacity | Goal match | Bob's decision |
+**DockA starts with no agent bodies** (only the static cargo `box01`).
+Charlie, David and Alice are real Jason agents. Each enters the local
+**JaCaMo workspace** and publishes its own body RDF description dynamically
+to the Yggdrasil HTTP API with `POST /workspaces/DockA/artifacts/`.
+Yggdrasil creates real Web resources and their workspace containment links.
+
+Bob discovers the published bodies via HTTP GET, retrieves
+their abilities and signifiers, validates context and payload-capacity shapes
+in **Java using Jena SHACL through CArtAgO**, and compares a specific
+postcondition pattern against his private goal (`box01` should reach ZoneB).
+Only Charlie matches all the checks.
+
+| Agent | Signifier | Capacity | Context | SHACL capacity | Goal compatibility | Outcome |
 | --- | --- | ---: | :---: | :---: | :---: | --- |
-| **Charlie** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Potential collaborator** |
+| **Charlie** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Selected** |
 | David | FastHandlingSignifier | 30 kg | yes | yes | no | Not selected |
 | Alice | SmallParcelSignifier | 10 kg | no | no | no | Not selected |
 
-This is a **controlled three-body test**: the matching transport signifier belongs to Charlie, while Bob's
-AgentSpeak logic remains unchanged. Bob evaluates each body even when it rejects one. The order
-of discovered resources is not guaranteed.
+After selecting Charlie, Bob sends a **Jason `achieve` message**
+for `transport_fragile_goods(box01, zone_b)`. Charlie activates the
+corresponding BDI goal and prints a `CHECK`; no actual transport is
+performed and no commitment/acceptance protocol has been implemented.
 
-You should see log statements similar to:
+Expected log excerpts (agent order is not guaranteed):
 
 ```text
+[bob] BOB: 0 body resource(s) published; waiting for arrivals.
+[charlie] CHARLIE: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/charlieBody
+[alice] ALICE: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/aliceBody
+[david] DAVID: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/davidBody
 [bob] BOB: found 3 body resource(s).
-[bob] BOB: candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody. No task accepted or executed.
+[bob] BOB: candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody
+[bob] BOB: request sent to charlie for box01 at zone_b.
+[charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered; cargo=box01 destination=zone_b. No task executed.
 [bob] BOB: discovery and evaluation completed.
 ```
 
-Stop the application using `Ctrl+C` and `docker compose down` from the
-same directory. If you have an older manually run Yggdrasil instance,
-stop it first to free port 8080.
+Yggdrasil's log may report HTTP **404** when an agent first checks whether
+its body URI already exists. This expected lookup is followed by a successful
+POST; it does not indicate that body publication failed.
 
-**[Complete Docker setup, architecture and troubleshooting](experiments/jacamo-yggdrasil/docker/README.md)** ·
-[JaCaMo project](experiments/jacamo-yggdrasil/) ·
+**Scope and limitations:** Agents enter the JaCaMo workspace, **not**
+Yggdrasil's native `join` API (disabled in this configuration). Bob
+currently waits for exactly three published bodies before evaluating them:
+dynamic publication is implemented, but fully event-driven discovery with
+unknown population size is not. Message delivery uses Jason rather than
+a callable `td:ActionAffordance`. The current SHACL evaluations are for
+context and capacity, and goal/postcondition matching uses a specific
+Java recognition rule rather than generalized planning.
+
+[Complete experiment documentation](experiments/jacamo-yggdrasil/README.md) ·
+[Docker setup](experiments/jacamo-yggdrasil/docker/README.md) ·
 [Compose specification](experiments/jacamo-yggdrasil/compose.yaml)
-
-**Scope of the demonstration:** The bodies are static RDF resources in
-Yggdrasil; Bob is an actual Jason agent running in JaCaMo. Bob discovers
-and evaluates a *potential* collaborator; Charlie does **not** accept a
-request or physically transport cargo. Goal matching currently recognizes
-a specific SHACL pattern, rather than performing general-purpose planning.
 
 ## 📖 Ontology — current version 0.2.1
 
@@ -109,7 +125,9 @@ advertises observable behaviors but does not deploy a callable WoT action.
 
 **[Open the BodyWeb RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/)**
 
-The static website separates BodyWeb-defined terms from reused HMAS/WoT/SHACL/QUDT classes (including `td:InteractionAffordance`) and shows OWL class unions without listing anonymous RDF nodes as standalone resources.\n\nIt lets you navigate classes, properties and warehouse
+The static website separates BodyWeb-defined terms from reused HMAS/WoT/SHACL/QUDT classes (including `td:InteractionAffordance`) and shows OWL class unions without listing anonymous RDF nodes as standalone resources.
+
+It lets you navigate classes, properties and warehouse
 instances by following RDF hyperlinks; it is **not** a live view of Docker's
 Yggdrasil server. It is generated from the ontology and the static SAMOD
 dataset, and includes English, Portuguese and French interface text.
@@ -134,35 +152,23 @@ expected JSON bindings. The revised Q6 distinguishes
 `bw:ObservableAffordance` from a WoT interface, and Q7–Q8 retrieve the
 linked SHACL conditions.
 
-## ✅ Validate the ontology, queries and browser
+## ✅ Active validation and repository organization
 
-For local Python-based validation (independent of Docker):
+`experiments/jacamo-yggdrasil/` is the single supported agent experiment.
+The superseded Python `shacl-navigation` prototype and its workflow have
+been removed. Python is still used for **independent ontology, SAMOD SPARQL
+competency-question and static RDF browser tests**, not for the live
+JaCaMo/SHACL execution.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 python -m unittest discover -s tests
 python scripts/show_results.py
 ```
 
-Or show only one SAMOD scenario:
-
-```bash
-python scripts/show_results.py --scenario 1
-python scripts/show_results.py --scenario 2
-```
-
-The tests parse Turtle, execute the 12 SPARQL queries and compare their
-results to committed expected JSON. The Docker integration has a separate
-GitHub Actions test that builds both images and checks that Bob finds all
-three bodies and selects **only Charlie**.
-
-## Other experiments
-
-- [SHACL hypermedia navigation prototype (Python)](experiments/shacl-navigation/):
-  a separate local HTTP RDF/SHACL example with a simulated Web action.
-- [Yggdrasil + JaCaMo implementation details](experiments/jacamo-yggdrasil/README.md).
-
-These experiments are prototypes, not claims of live multi-agent task
-execution or general semantic reasoning.
+GitHub Actions validate the ontology and browser, compile the Java artifact,
+run the full Docker Compose scenario, and publish the static RDF Browser.
+The SAMOD dataset and its 12 competency queries remain separate from the
+dynamic Yggdrasil environment.

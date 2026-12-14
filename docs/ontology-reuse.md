@@ -54,7 +54,9 @@ A direct WoT interaction can be a `td:ActionAffordance`,
 corresponding interface is available. The **current Yggdrasil Docker demo**
 does **not** make a robot callable: Charlie only advertises an
 `bw:ObservableAffordance` as RDF. Bob reads and evaluates the description;
-no message is accepted and no physical transportation happens.
+Bob sends Charlie a local Jason `achieve` request, and Charlie's
+goal-activation plan logs a CHECK. This is not a WoT endpoint,
+a formal commitment, or physical transportation.
 
 The domains of `bw:hasPrecondition` and `bw:hasPostcondition` use the
 same OWL union, permitting conditions on either kind **without inferring that

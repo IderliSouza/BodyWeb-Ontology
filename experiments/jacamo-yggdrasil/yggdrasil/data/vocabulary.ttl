@@ -27,3 +27,8 @@ demo:LightCarryingAbility a owl:Class; rdfs:subClassOf bw:Ability .
 demo:FastCarryingAbility a owl:Class; rdfs:subClassOf bw:Ability .
 demo:FragileCarryingAbility a owl:Class; rdfs:subClassOf bw:Ability .
 demo:handledQuickly a owl:DatatypeProperty; rdfs:range xsd:boolean .
+
+# Demo-only routing from a published RDF body to a local Jason agent name.
+# This is not a generic BodyWeb ontology predicate or Web transport endpoint.
+demo:jasonAgentName a owl:DatatypeProperty ; rdfs:range xsd:string ;
+  rdfs:label "Local JaCaMo recipient name"@en .

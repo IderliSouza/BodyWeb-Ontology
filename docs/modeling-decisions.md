@@ -30,22 +30,33 @@
 
 ## Source and execution boundaries
 
-- The consolidated **SAMOD** example in `examples/warehouse.ttl` contains
-  Bob, Charlie and David, as in its design scenario. Its 12 SPARQL competency
-  queries and expected results are maintained against this dataset.
-- The **Docker JaCaMo + Yggdrasil** execution is an explicit controlled
-  variation: Bob sees Charlie (matching), David (capable but mismatched effect)
-  and Alice (insufficient capacity and context). It uses localhost HTTP IRIs
-  rather than the static SAMOD example namespace.
-- The executable example does not transport boxes or model live Yggdrasil
-  agents. The Yggdrasil resources are static workspace/artifact descriptions;
-  Bob is a live Jason/JaCaMo agent in a separate runtime.
-- An explicit agent runtime, message acceptance, reachable routes, dynamic
-  environmental state, and full OWL imports/reasoner consistency have **not**
-  been validated as generalized features. Executable SHACL support in the
-  Docker demo currently covers context and mass/capacity only.
-- RDF containment is workspace-to-body (`hmas:contains`); the inverse
-  `hmas:isContainedIn` is not silently inferred in the examples.
+- `examples/warehouse.ttl` is the **static SAMOD design dataset**, with
+  Bob, Charlie and David, and 12 maintained competency-query tests.
+- The **Docker JaCaMo + Yggdrasil** demonstration is a separate scenario:
+  Bob evaluates Charlie (fragile transport, 20 kg), David (fast handling,
+  30 kg) and Alice (small parcels, 10 kg).
+- Yggdrasil starts without these body resources. Each real Jason agent
+  joins the **JaCaMo local workspace** and publishes its own body
+  description using a live Yggdrasil HTTP POST; Yggdrasil maintains
+  the resulting `hmas:contains` links.
+- The Yggdrasil native HTTP `join` endpoint is disabled in this
+  configuration; runtime agent participation is therefore in JaCaMo,
+  while Web body artifacts are registered independently in Yggdrasil.
+- A Java CArtAgO artifact retrieves HTTP RDF and validates context and
+  payload capacity with Apache Jena SHACL; Python is not part of this
+  runtime. Platform-generated operational signifiers are excluded from
+  BodyWeb affordance evaluation.
+- Bob waits for three published bodies in this controlled experiment,
+  sends a Jason `achieve` request to the matching Charlie, and Charlie
+  logs goal activation. The task is neither accepted as a formal
+  commitment nor physically executed.
+- Route accessibility, real execution, dynamic arrival/departure subscriptions,
+  generic goal-to-postcondition reasoning, and full imported-OWL consistency
+  are not validated features. The static SAMOD and live experiment
+  should not be conflated.
+- RDF containment is workspace-to-body (`hmas:contains`);
+  an inverse `hmas:isContainedIn` is not silently inferred in the
+  static examples.
 
-The initial source scenarios and the original diagrams are historical design
-material; this repository now documents the revised ontology and implementation.
+The older standalone Python SHACL navigation prototype has been retired;
+only separate ontology/SPARQL/static browser Python tooling remains.

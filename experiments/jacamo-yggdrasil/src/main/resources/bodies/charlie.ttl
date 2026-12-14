@@ -11,6 +11,7 @@
 # Charlie is the matching collaborator: fragile cargo, 20 kg capacity, destination-compatible postcondition.
 <http://localhost:8080/workspaces/DockA/artifacts/charlieBody>
     a bw:Body, hmas:Artifact, td:Thing ;
+    demo:jasonAgentName "charlie" ;
     bw:hasAbility ex:FragileGoodsCarryingAbility ;
     hmas:exposesSignifier ex:FragileTransportSignifier .
 

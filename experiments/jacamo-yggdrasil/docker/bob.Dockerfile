@@ -10,6 +10,7 @@ RUN gradle --no-daemon classes copyRuntimeDeps
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=bob-build /workspace/build/classes/java/main/ ./classes/
+COPY --from=bob-build /workspace/build/resources/main/ ./classes/
 COPY --from=bob-build /workspace/build/runtime-libs/ ./libs/
 COPY --from=bob-build /workspace/main.jcm ./main.jcm
 COPY --from=bob-build /workspace/src/agt/ ./src/agt/

@@ -27,18 +27,6 @@
         "representation": "__DATA__/dock.ttl",
         "artifacts": [
           {
-            "name": "charlieBody",
-            "representation": "__DATA__/charlie.ttl"
-          },
-          {
-            "name": "davidBody",
-            "representation": "__DATA__/david.ttl"
-          },
-          {
-            "name": "aliceBody",
-            "representation": "__DATA__/alice.ttl"
-          },
-          {
             "name": "box01",
             "representation": "__DATA__/box.ttl"
           }

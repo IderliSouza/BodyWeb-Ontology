@@ -1,5 +1,21 @@
 # Changelog
 
+## Current main — Dynamic agent-owned bodies and runtime goal activation
+
+- Integrate the validated JaCaMo/Yggdrasil experiment: Bob, Charlie,
+  David and Alice are real Jason agents in the Docker runtime.
+- Start DockA without preloaded bodies; each agent publishes a body
+  description via HTTP POST on JaCaMo workspace entry.
+- Discover dynamic Yggdrasil artifact links and ignore Yggdrasil's
+  platform-generated signifiers when evaluating BodyWeb signifiers.
+- Evaluate context and capacity with Java CArtAgO / Apache Jena SHACL,
+  and activate Charlie's Jason goal through an `achieve` message
+  (CHECK only; no physical action).
+- Remove superseded Python SHACL-navigation and obsolete manual
+  Yggdrasil scripts/workflows while preserving OWL 0.2.1 and the
+  static RDF browser/SAMOD validation.
+
+
 ## 0.2.1 — Explicit ontology reuse and affordance alternatives
 
 - Expose HMAS Core, WoT Thing Description, SHACL, QUDT and Dublin Core
