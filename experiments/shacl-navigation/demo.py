@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from html import escape as html_escape
+from urllib.parse import urlsplit
 from pathlib import Path
 from threading import Thread
 from urllib.request import Request, urlopen
@@ -20,11 +22,12 @@ from pyshacl import validate
 
 HERE = Path(__file__).resolve().parent
 BASE = "http://127.0.0.1:8765/id/"
+VOCAB_BASE = "http://127.0.0.1:8765/vocab/"
 EX = Namespace(BASE)
 BW = Namespace("https://w3id.org/bodyWeb/")
 HMAS = Namespace("https://purl.org/hmas/")
 TD = Namespace("https://www.w3.org/2019/wot/td#")
-DEMO = Namespace("https://example.org/bodyweb-demo/")
+DEMO = Namespace("http://127.0.0.1:8765/vocab/")
 QUDT = Namespace("http://qudt.org/schema/qudt/")
 UNIT = Namespace("http://qudt.org/vocab/unit/")
 SH = Namespace("http://www.w3.org/ns/shacl#")
@@ -35,6 +38,7 @@ FOLLOW = {HMAS.contains, HMAS.exposesSignifier, BW.hasAbility,
 def world(after=False, overweight=False):
     g = Graph().parse(HERE / "world-before.ttl", format="turtle")
     g.parse(HERE / "shapes.ttl", format="turtle")
+    g.parse(HERE / "vocab.ttl", format="turtle")
     if after:
         g.remove((EX.DockA, HMAS.contains, EX.box01))
         g.add((EX.ZoneB, HMAS.contains, EX.box01))
@@ -60,19 +64,63 @@ def resource_graph(g, node):
                 pending.append(obj)
     return fragment
 
+def render_html(g, node):
+    """Human-friendly Linked Data view: every local subject, predicate and object is clickable."""
+    rows = []
+    for predicate, value in g.predicate_objects(node):
+        def link(resource):
+            uri = str(resource)
+            if uri.startswith(BASE) or uri.startswith(VOCAB_BASE):
+                return '<a href="' + html_escape(uri, quote=True) + '">' + html_escape(uri) + '</a>'
+            return '<a href="' + html_escape(uri, quote=True) + '">' + html_escape(uri) + '</a>'
+        if isinstance(value, URIRef):
+            text_value = link(value)
+        elif isinstance(value, BNode):
+            details = resource_graph(g, value).serialize(format="turtle")
+            text_value = "<pre>" + html_escape(details) + "</pre>"
+        else:
+            text_value = html_escape(str(value))
+        rows.append("<tr><td>" + link(predicate) + "</td><td>" + text_value + "</td></tr>")
+    title = html_escape(str(node))
+    return ("""<!doctype html><html lang="en"><meta charset="utf-8">
+<title>BodyWeb RDF browser</title>
+<style>body{font:16px system-ui;margin:2em auto;max-width:1000px;padding:0 1em;color:#202936}
+a{color:#145ac4}table{border-collapse:collapse;width:100%;overflow-wrap:anywhere}
+td{padding:10px;border-bottom:1px solid #ddd;vertical-align:top}
+td:first-child{width:45%}pre{white-space:pre-wrap}h1{font-size:1.3em}</style>
+<h1>BodyWeb RDF resource</h1><p><a href="/id/warehouse">Warehouse entry point</a></p>
+<p><strong>Resource:</strong> """ + title + """</p><table>""" +
+"".join(rows) + """</table>
+<p>For Turtle, use <code>curl -H 'Accept: text/turtle' URL</code>
+or append <code>?format=turtle</code>.</p></html>""").encode("utf-8")
+
 def handler_for(g):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            if not self.path.startswith("/id/"):
+            path = urlsplit(self.path).path
+            if path == "/":
+                self.send_response(302)
+                self.send_header("Location", "/id/warehouse")
+                self.end_headers()
+                return
+            if not (path.startswith("/id/") or path.startswith("/vocab/")):
                 self.send_error(404)
                 return
-            node = URIRef("http://127.0.0.1:8765" + self.path)
+            node = URIRef("http://127.0.0.1:8765" + path)
             if not any(g.triples((node, None, None))):
-                self.send_error(404)
+                self.send_error(404, "RDF resource has no local description")
                 return
-            body = resource_graph(g, node).serialize(format="turtle").encode("utf-8")
+            accept = self.headers.get("Accept", "")
+            human_view = ("text/html" in accept and
+                          "format=turtle" not in urlsplit(self.path).query)
+            if human_view:
+                body = render_html(g, node)
+                content_type = "text/html; charset=utf-8"
+            else:
+                body = resource_graph(g, node).serialize(format="turtle").encode("utf-8")
+                content_type = "text/turtle; charset=utf-8"
             self.send_response(200)
-            self.send_header("Content-Type", "text/turtle; charset=utf-8")
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)

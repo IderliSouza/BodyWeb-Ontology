@@ -31,7 +31,14 @@ curl -H 'Accept: text/turtle' http://127.0.0.1:8765/id/charlieBody
 curl -H 'Accept: text/turtle' http://127.0.0.1:8765/id/LoadWithinCapacity
 ```
 
-The server is **local**, not a publicly deployed Linked Data endpoint.
+The server is **local**, not a publicly deployed Linked Data endpoint. Open
+`http://127.0.0.1:8765/` in a browser to follow **clickable HTML links**;
+request `Accept: text/turtle` (or use `?format=turtle`) to retrieve RDF.
+The local demo vocabulary now resolves under `http://127.0.0.1:8765/vocab/`,
+including `http://127.0.0.1:8765/vocab/awaitingTransport`. The reserved
+`example.org` domain is no longer used for ontology property URIs.
+Restart the server after pulling changes. Other imported vocabularies
+(WoT, HMAS, QUDT, BodyWeb) keep their standard public IRIs.
 
 ## Deliberate semantics and limits
 
@@ -61,6 +68,7 @@ The server is **local**, not a publicly deployed Linked Data endpoint.
 
 ## Files
 
+- `vocab.ttl` — local, dereferenceable descriptions of demonstration classes/properties.
 - `world-before.ttl` — Charlie, ability, goods, workspaces, signifier.
 - `shapes.ttl` — recommended context, precondition and postconditions.
 - `ontology-extension.ttl` — proposed schema changes (not active in main).

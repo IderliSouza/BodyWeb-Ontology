@@ -1,5 +1,5 @@
 @prefix ex: <http://127.0.0.1:8765/id/> .
-@prefix demo: <https://example.org/bodyweb-demo/> .
+@prefix demo: <http://127.0.0.1:8765/vocab/> .
 @prefix bw: <https://w3id.org/bodyWeb/> .
 @prefix hmas: <https://purl.org/hmas/> .
 @prefix td: <https://www.w3.org/2019/wot/td#> .
