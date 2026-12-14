@@ -39,7 +39,7 @@ for target in [BODY, DAVID, ALICE]:
     pre = body.value(observable, BW.hasPrecondition)
     assert (pre, RDF.type, SH.NodeShape) in body
     posts = {str(x).split("#")[-1] for x in body.objects(observable, BW.hasPostcondition)}
-    assert ("GoodsAtDestination" in posts) == (target == ALICE)
+    assert ("GoodsAtDestination" in posts) == (target == BODY)
 
 box = load("/workspaces/DockA/artifacts/box01")
 assert (BOX, DEMO.mass, None) in box, "Cargo must publish mass in RDF"

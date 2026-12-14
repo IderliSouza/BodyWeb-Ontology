@@ -33,10 +33,10 @@ docker compose down
 
 Expected Bob log:
 - 3 bodies discovered
-- Charlie: context=false, capacity=false, goalMatch=false
+- Charlie: context=true, capacity=true, goalMatch=true
 - David: context=true, capacity=true, goalMatch=false
-- Alice: context=true, capacity=true, goalMatch=true
-- only Alice registered as candidate.
+- Alice: context=false, capacity=false, goalMatch=false
+- only Charlie registered as candidate.
 
 Order is nondeterministic. Bob remains running as a Jason agent after finishing
 the initial discovery. `docker compose down` stops both containers.

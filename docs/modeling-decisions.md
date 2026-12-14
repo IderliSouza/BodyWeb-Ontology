@@ -27,8 +27,8 @@
   Bob, Charlie and David, as in its design scenario. Its 12 SPARQL competency
   queries and expected results are maintained against this dataset.
 - The **Docker JaCaMo + Yggdrasil** execution is an explicit controlled
-  variation: Bob sees Alice (matching), David (capable but mismatched effect)
-  and Charlie (insufficient capacity and context). It uses localhost HTTP IRIs
+  variation: Bob sees Charlie (matching), David (capable but mismatched effect)
+  and Alice (insufficient capacity and context). It uses localhost HTTP IRIs
   rather than the static SAMOD example namespace.
 - The executable example does not transport boxes or model live Yggdrasil
   agents. The Yggdrasil resources are static workspace/artifact descriptions;

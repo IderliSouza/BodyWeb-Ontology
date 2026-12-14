@@ -8,7 +8,7 @@
 - Align the consolidated SAMOD dataset, diagrams, competency queries and expected
   query results with the revised vocabulary.
 - Publish the reproducible **Docker Compose** experiment that builds upstream
-  Yggdrasil and JaCaMo/Jason/Jena and demonstrates Bob selecting only Alice
+  Yggdrasil and JaCaMo/Jason/Jena and demonstrates Bob selecting only Charlie
   among three bodies with distinct signifiers and abilities.
 - Expand semantic regression tests and distinguish the SAMOD design dataset
   from the controlled execution dataset.

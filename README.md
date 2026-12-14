@@ -33,20 +33,19 @@ The Jason agent makes the final candidate decision.
 
 | Body in Dock A | Signifier | Cargo capacity | Context | Capacity | Goal match | Bob's decision |
 | --- | --- | ---: | :---: | :---: | :---: | --- |
-| **Alice** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Potential collaborator** |
+| **Charlie** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Potential collaborator** |
 | David | FastHandlingSignifier | 30 kg | yes | yes | no | Not selected |
-| Charlie | SmallParcelSignifier | 10 kg | no | no | no | Not selected |
+| Alice | SmallParcelSignifier | 10 kg | no | no | no | Not selected |
 
-This is a **controlled three-body test**: the previous matching transport
-signifier is assigned to Alice, while Bob's AgentSpeak logic remains
-unchanged. Bob evaluates each body even when it rejects one. The order
+This is a **controlled three-body test**: the matching transport signifier belongs to Charlie, while Bob's
+AgentSpeak logic remains unchanged. Bob evaluates each body even when it rejects one. The order
 of discovered resources is not guaranteed.
 
 You should see log statements similar to:
 
 ```text
 [bob] BOB: found 3 body resource(s).
-[bob] BOB: candidate found: http://localhost:8080/workspaces/DockA/artifacts/aliceBody. No task accepted or executed.
+[bob] BOB: candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody. No task accepted or executed.
 [bob] BOB: discovery and evaluation completed.
 ```
 
@@ -60,7 +59,7 @@ stop it first to free port 8080.
 
 **Scope of the demonstration:** The bodies are static RDF resources in
 Yggdrasil; Bob is an actual Jason agent running in JaCaMo. Bob discovers
-and evaluates a *potential* collaborator; Alice does **not** accept a
+and evaluates a *potential* collaborator; Charlie does **not** accept a
 request or physically transport cargo. Goal matching currently recognizes
 a specific SHACL pattern, rather than performing general-purpose planning.
 
@@ -100,8 +99,9 @@ See [RDF Browser documentation](RDF_BROWSER.md).
 
 ## 🧩 SAMOD scenarios and competency questions
 
-The **SAMOD design dataset** contains Bob, Charlie and David, in contrast
-with the intentional **Alice/David/Charlie experiment variation** above.
+The **SAMOD design dataset** contains Bob, Charlie and David. The executable
+**Charlie/David/Alice variation** is distinct: it includes an additional
+Alice body and different abilities for David.
 
 - **[Scenario 1 — Warehouse observation](samod/scenario-01/scenario.md)**:
   agents, bodies and locations (3 competency questions).
@@ -138,7 +138,7 @@ python scripts/show_results.py --scenario 2
 The tests parse Turtle, execute the 12 SPARQL queries and compare their
 results to committed expected JSON. The Docker integration has a separate
 GitHub Actions test that builds both images and checks that Bob finds all
-three bodies and selects **only Alice**.
+three bodies and selects **only Charlie**.
 
 ## Other experiments
 

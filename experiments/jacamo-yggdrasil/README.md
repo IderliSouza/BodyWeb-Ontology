@@ -17,12 +17,12 @@ Full details: [docker/README.md](docker/README.md).
 
 **Status:** integration exercised manually with three bodies; Docker Compose
 build/run workflow provided. The existing Python SHACL experiment remains available
-in `../shacl-navigation/`. This branch does not change `main`.
+in `../shacl-navigation/`. This experiment is included on `main`.
 
 ## Architecture
 
 - **Yggdrasil** serves *real HTTP RDF resources*: Warehouse, DockA,
-  ZoneB, and the static artifacts CharlieBody, Box01 and a dereferenceable local vocabulary.
+  ZoneB, and the static artifacts CharlieBody, DavidBody, AliceBody, Box01 and a dereferenceable local vocabulary.
 - **Bob** runs in **Jason/JaCaMo** with an internal goal: box01 at ZoneB.
 - A **CArtAgO artifact** (`BodyWebClientArtifact.java`) performs HTTP GET,
   parses RDF using Apache Jena, evaluates the recommended-context and capacity
@@ -70,8 +70,7 @@ curl -H 'Accept: text/turtle' http://localhost:8080/workspaces/DockA/artifacts/b
 ```
 
 If your Yggdrasil build maps nested workspaces/artifacts differently, adapt
-the documented resource URLs in `bob.asl` and the RDF data files. Those
-exact deployed URLs have not been independently exercised here.
+the documented resource URLs in `bob.asl` and the RDF data files. The resource paths are verified in the Docker Compose integration test.
 
 ### 2. Run Bob in JaCaMo (second terminal)
 
@@ -117,31 +116,34 @@ browser can resolve their RDF definitions by fetching that artifact.
 
 ## Three-body discovery test (Bob code unchanged)
 
-The DockA environment now contains **three different bodies**. The previously
-matching `FragileTransportSignifier` has moved from Charlie to Alice:
+DockA publishes three distinct bodies. **Charlie** is the only compatible
+candidate; David has enough capacity but advertises a different outcome;
+Alice handles small parcels and cannot carry the requested 15 kg fragile box.
 
 | Body | Signifier | Declared ability | Context | Capacity SHACL | Postcondition matches Bob |
 | --- | --- | --- | --- | --- | --- |
-| Charlie | SmallParcelSignifier | LightParcelCarryingAbility, 10 kg | false (box01 is not a SmallParcel) | false (15 > 10 kg) | false |
-| David | FastHandlingSignifier | FastCargoCarryingAbility, 30 kg | true | true | false (only fast handling) |
-| Alice | FragileTransportSignifier | FragileGoodsCarryingAbility, 20 kg | true | true | true |
+| **Charlie** | FragileTransportSignifier | FragileGoodsCarryingAbility, 20 kg | true | true | true |
+| David | FastHandlingSignifier | FastCargoCarryingAbility, 30 kg | true | true | false |
+| Alice | SmallParcelSignifier | LightParcelCarryingAbility, 10 kg | false | false | false |
 
-**Expected Bob outcome:** find 3 bodies, evaluate each, and register **only
-`aliceBody`** as a potential collaborator. This tests that Bob does not
-hard-code Charlie or simply select the first encountered signifier.
-The order in the output is not guaranteed because RDF is a set of triples.
-Note that Bob's goal-compatibility check is deliberately a hard-coded
-recognition of a SHACL destination-equality pattern, not general planning.
+**Expected Bob outcome:** find 3 bodies and select **only `charlieBody`**.
+Bob's Jason program and Java artifact are unchanged. Discovery order is
+not guaranteed. The goal matcher recognizes an explicit SHACL pattern.
 
-No changes were made to `bob.asl` or `BodyWebClientArtifact.java`.
+This runnable experiment differs from the static SAMOD design dataset:
+Alice is an additional demonstrator body and David has a different capacity.
 
-**Important: restart the Yggdrasil server** after pulling changes. Its
-`config.local.json` is generated locally and must be rebuilt:
+### Refresh the Docker deployment
 
 ```bash
 cd ~/BodyWeb-Ontology
-git pull origin experiment/jacamo-yggdrasil
-python3 experiments/jacamo-yggdrasil/yggdrasil/prepare.py
+git switch main
+git pull origin main
+cd experiments/jacamo-yggdrasil
+docker compose down
+docker compose up --build --force-recreate
 ```
 
-Restart the Java Yggdrasil process, then run Bob again in a separate terminal.
+For manual Yggdrasil execution, regenerate the local config with
+`python3 experiments/jacamo-yggdrasil/yggdrasil/prepare.py` and restart
+Yggdrasil before running Bob.

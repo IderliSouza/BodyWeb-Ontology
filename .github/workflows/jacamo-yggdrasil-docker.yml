@@ -21,7 +21,7 @@ jobs:
         run: docker compose --progress plain build --parallel
       - name: Start Yggdrasil, wait until healthy, and run Bob
         run: docker compose up -d --no-build --wait --wait-timeout 180
-      - name: Assert all three bodies were evaluated and only Alice chosen
+      - name: Assert all three bodies were evaluated and only Charlie chosen
         run: |
           set -eu
           for i in $(seq 1 50); do
@@ -33,12 +33,12 @@ jobs:
           done
           cat /tmp/bodyweb-bob.log
           grep -q 'found 3 body resource(s)' /tmp/bodyweb-bob.log
-          grep -q 'candidate found: http://localhost:8080/workspaces/DockA/artifacts/aliceBody' /tmp/bodyweb-bob.log
-          grep -q 'charlieBody context=false capacity=false postcondition_matches_goal=false' /tmp/bodyweb-bob.log
+          grep -q 'candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody' /tmp/bodyweb-bob.log
+          grep -q 'charlieBody context=true capacity=true postcondition_matches_goal=true' /tmp/bodyweb-bob.log
           grep -q 'davidBody context=true capacity=true postcondition_matches_goal=false' /tmp/bodyweb-bob.log
-          grep -q 'aliceBody context=true capacity=true postcondition_matches_goal=true' /tmp/bodyweb-bob.log
+          grep -q 'aliceBody context=false capacity=false postcondition_matches_goal=false' /tmp/bodyweb-bob.log
           test "$(grep -c 'candidate found:' /tmp/bodyweb-bob.log)" -eq 1
-          echo 'PASS: full Docker environment; only Alice was selected.'
+          echo 'PASS: full Docker environment; only Charlie was selected.'
       - name: Show logs on failure
         if: failure()
         run: |
