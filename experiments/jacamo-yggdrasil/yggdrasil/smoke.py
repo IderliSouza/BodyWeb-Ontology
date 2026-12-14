@@ -10,6 +10,8 @@ SH = Namespace("http://www.w3.org/ns/shacl#")
 DEMO = Namespace(BASE + "/workspaces/warehouse/artifacts/vocabulary#")
 DOCK = URIRef(BASE + "/workspaces/DockA")
 BODY = URIRef(BASE + "/workspaces/DockA/artifacts/charlieBody")
+DAVID = URIRef(BASE + "/workspaces/DockA/artifacts/davidBody")
+ALICE = URIRef(BASE + "/workspaces/DockA/artifacts/aliceBody")
 BOX = URIRef(BASE + "/workspaces/DockA/artifacts/box01")
 
 def load(path):
@@ -22,16 +24,23 @@ def load(path):
 
 dock = load("/workspaces/DockA")
 assert (DOCK, HMAS.contains, BODY) in dock, "DockA must link to CharlieBody"
+assert (DOCK, HMAS.contains, DAVID) in dock
+assert (DOCK, HMAS.contains, ALICE) in dock
 assert (DOCK, HMAS.contains, BOX) in dock, "DockA must link to Box01"
-body = load("/workspaces/DockA/artifacts/charlieBody")
-assert (BODY, RDF.type, BW.Body) in body, "CharlieBody has bw:Body type"
-signifier = body.value(BODY, HMAS.exposesSignifier)
-assert signifier is not None, "A body must expose a signifier"
-observable = next((o for o in body.objects(signifier, BW.signifies)
-                   if (o, RDF.type, BW.ObservableAffordance) in body), None)
-assert observable is not None, "Signifier must expose an ObservableAffordance"
-pre = body.value(observable, BW.hasPrecondition)
-assert (pre, RDF.type, SH.NodeShape) in body, "The precondition must be SHACL"
+assert len(set(dock.objects(DOCK, HMAS.contains))) == 4
+for target in [BODY, DAVID, ALICE]:
+    body = load("/" + str(target).split(BASE + "/", 1)[1])
+    assert (target, RDF.type, BW.Body) in body
+    signifier = body.value(target, HMAS.exposesSignifier)
+    assert signifier is not None
+    observable = next((o for o in body.objects(signifier, BW.signifies)
+                       if (o, RDF.type, BW.ObservableAffordance) in body), None)
+    assert observable is not None
+    pre = body.value(observable, BW.hasPrecondition)
+    assert (pre, RDF.type, SH.NodeShape) in body
+    posts = {str(x).split("#")[-1] for x in body.objects(observable, BW.hasPostcondition)}
+    assert ("GoodsAtDestination" in posts) == (target == ALICE)
+
 box = load("/workspaces/DockA/artifacts/box01")
 assert (BOX, DEMO.mass, None) in box, "Cargo must publish mass in RDF"
 vocab = load("/workspaces/warehouse/artifacts/vocabulary")

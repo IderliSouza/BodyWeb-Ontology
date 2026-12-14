@@ -44,8 +44,12 @@ jobs:
           timeout 110s gradle -p experiments/jacamo-yggdrasil runBob --no-daemon > /tmp/bob.log 2>&1 &
           echo "$!" > /tmp/bob.pid
           for i in $(seq 1 65); do
-            if grep -q 'candidate found' /tmp/bob.log; then
-              echo 'PASS: Jason/Bob selected a potential collaborator.'
+            if grep -q 'discovery and evaluation completed' /tmp/bob.log; then
+              cat /tmp/bob.log
+              grep -q 'found 3 body resource(s)' /tmp/bob.log
+              grep -q 'candidate found: http://localhost:8080/workspaces/DockA/artifacts/aliceBody' /tmp/bob.log
+              test "$(grep -c 'candidate found:' /tmp/bob.log)" -eq 1
+              echo 'PASS: Bob found 3 bodies and selected ONLY Alice.'
               exit 0
             fi
             if grep -Ei 'Exception|NoClassDefFound|BUILD FAILED|Error creating' /tmp/bob.log; then
