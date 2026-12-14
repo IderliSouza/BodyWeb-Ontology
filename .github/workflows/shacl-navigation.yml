@@ -15,3 +15,5 @@ jobs:
       - run: python experiments/shacl-navigation/demo.py
       - run: python experiments/shacl-navigation/demo.py --after
       - run: python experiments/shacl-navigation/demo.py --overweight
+      - run: python experiments/shacl-navigation/bob.py --demo
+      - run: python experiments/shacl-navigation/bob.py --demo --overweight

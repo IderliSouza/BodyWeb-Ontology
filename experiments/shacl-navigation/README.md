@@ -91,3 +91,29 @@ curl -X POST http://127.0.0.1:8765/actions/send-message \
 
 The example keeps an in-memory demo inbox only. This is not a real autonomous
 Charlie and sending a message does not execute transport.
+
+## Bob enters DockA and evaluates Charlie
+
+For a self-contained demonstration (no separate server required):
+
+```bash
+python experiments/shacl-navigation/bob.py --demo
+python experiments/shacl-navigation/bob.py --demo --overweight
+```
+
+With a server already running (`demo.py --serve`), simply run
+`python experiments/shacl-navigation/bob.py` in another terminal.
+
+Bob's objective is locally represented as `box01 at ZoneB`.
+He retrieves the DockA RDF document through HTTP, discovers bodies and
+signifiers, validates the *recommended context* against the cargo,
+checks whether an ObservableAffordance advertises the expected destination
+postcondition (`sh:equals demo:destination`), prepares a local assessment
+from published QUDT values, and validates the capacity precondition with
+pySHACL. A TD SendMessage is observed but **not invoked**.
+
+**Important:** postcondition/goal matching is a deliberately small,
+hard-coded recognition rule for this one SHACL pattern. It is not generic
+goal-to-effect reasoning. This experiment validates *only the published
+capacity*; it cannot establish that Charlie will accept a task, that
+a route is available, or that transport will succeed.
