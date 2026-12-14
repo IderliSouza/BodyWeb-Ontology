@@ -51,3 +51,14 @@ To rebuild from scratch:
 `docker compose build --no-cache` (slow; rebuilding Yggdrasil may require
 significant network downloads). Images pin Yggdrasil to commit
 `9a4acef1d6741b84cf038146f7778d90ce8134f4`.
+
+## Headless Jason logging
+
+The Bob container has no X11 display. A dedicated `docker/bob-logging.properties`
+configures Java Util Logging's `ConsoleHandler` rather than Jason's GUI
+`MASConsoleLogHandler`. The Dockerfile explicitly supplies this config through
+`-Djava.util.logging.config.file` and sets `-Djava.awt.headless=true`.
+This preserves Bob's AgentSpeak logic and emits his output to `docker compose logs bob`.
+
+When upgrading the Dockerfile run `docker compose up --build --force-recreate`
+(not merely `docker compose up`) so Bob's image is rebuilt.
