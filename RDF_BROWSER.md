@@ -10,6 +10,21 @@ The browser supports **English, Português and Français** in the top navigation
 
 Translations are maintained in `scripts/rdf_browser_i18n.js` and copied into the generated site. Newly added RDF descriptions that have no translation remain in their original language until translated.
 
+## Reused external classes and anonymous OWL structures
+
+The browser distinguishes **BodyWeb-defined classes** from **reused external
+vocabulary classes**. External terms such as `td:InteractionAffordance`,
+`td:ActionAffordance`, `hmas:Agent` and `sh:NodeShape` appear in a
+separate **Reused external classes** section with links to their canonical
+IRIs. They are **not** falsely asserted as new `owl:Class` declarations
+in `bodyweb.ttl`.
+
+RDF blank nodes encoding `owl:unionOf` and the RDF list structures are
+not independent ontology resources. They are omitted from the top-level
+resource index; an `owl:unionOf` range is displayed inline as a readable
+`ObservableAffordance OR InteractionAffordance` expression on the relevant
+property page. The underlying RDF is unchanged.
+
 ## Browse RDF resources
 
 Select a resource such as `ex:charlie`, then follow `bw:hasBody` to `ex:charlieBody` and continue to its abilities or signifier. Ontology classes and properties have their own linked pages.

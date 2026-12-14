@@ -3,7 +3,7 @@
   "use strict";
   const UI = {
     en: {
-      navOntology: "Ontology", navDataset: "Warehouse dataset", navSource: "Source on GitHub",
+      navOntology: "Ontology", navExternal: "Reused vocabularies", externalHeading: "Reused external classes", externalIntro: "External vocabulary terms referenced by BodyWeb, not declared as BodyWeb classes.", externalOrigin: "Vocabulary", navDataset: "Warehouse dataset", navSource: "Source on GitHub",
       language: "Language", back: "← All resources", sourceLabel: "Source",
       outgoing: "Outgoing statements", incoming: "Incoming statements",
       predicate: "Predicate", object: "Object", subject: "Subject",
@@ -17,7 +17,7 @@
       translationNote: "Only display text is translated; RDF IRIs, types, and original language tags remain unchanged."
     },
     pt: {
-      navOntology: "Ontologia", navDataset: "Dataset do depósito", navSource: "Código no GitHub",
+      navOntology: "Ontologia", navExternal: "Vocabulários reutilizados", externalHeading: "Classes externas reutilizadas", externalIntro: "Termos de outras ontologias utilizados pela BodyWeb, sem serem declarados como classes próprias.", externalOrigin: "Vocabulário", navDataset: "Dataset do depósito", navSource: "Código no GitHub",
       language: "Idioma", back: "← Todos os recursos", sourceLabel: "Fonte",
       outgoing: "Triplas de saída", incoming: "Triplas de entrada",
       predicate: "Predicado", object: "Objeto", subject: "Sujeito",
@@ -31,7 +31,7 @@
       translationNote: "Somente a apresentação é traduzida; os IRIs, tipos e marcadores de idioma originais do RDF não mudam."
     },
     fr: {
-      navOntology: "Ontologie", navDataset: "Jeu de données de l’entrepôt", navSource: "Code sur GitHub",
+      navOntology: "Ontologie", navExternal: "Vocabulaires réutilisés", externalHeading: "Classes externes réutilisées", externalIntro: "Termes de vocabulaires externes utilisés par BodyWeb, sans être déclarés comme classes propres.", externalOrigin: "Vocabulaire", navDataset: "Jeu de données de l’entrepôt", navSource: "Code sur GitHub",
       language: "Langue", back: "← Toutes les ressources", sourceLabel: "Source",
       outgoing: "Triplets sortants", incoming: "Triplets entrants",
       predicate: "Prédicat", object: "Objet", subject: "Sujet",

@@ -109,7 +109,7 @@ advertises observable behaviors but does not deploy a callable WoT action.
 
 **[Open the BodyWeb RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/)**
 
-The static website lets you navigate classes, properties and warehouse
+The static website separates BodyWeb-defined terms from reused HMAS/WoT/SHACL/QUDT classes (including `td:InteractionAffordance`) and shows OWL class unions without listing anonymous RDF nodes as standalone resources.\n\nIt lets you navigate classes, properties and warehouse
 instances by following RDF hyperlinks; it is **not** a live view of Docker's
 Yggdrasil server. It is generated from the ontology and the static SAMOD
 dataset, and includes English, Portuguese and French interface text.

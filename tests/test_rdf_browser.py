@@ -10,6 +10,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RDFBrowserTests(unittest.TestCase):
+    def test_external_affordance_and_no_blank_node_index_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            build(path)
+            index = (path / "index.html").read_text(encoding="utf-8")
+            self.assertIn('id="external"', index)
+            self.assertIn("td:InteractionAffordance", index)
+            self.assertIn("td:ActionAffordance", index)
+            self.assertIn("HMAS", index)
+            self.assertNotIn("<code>_:", index)
+            ontology = (path / "resources" / (identifier(
+                URIRef("https://w3id.org/bodyWeb/signifies")) + ".html"))
+            self.assertTrue(ontology.exists())
+            content = ontology.read_text(encoding="utf-8")
+            self.assertIn("td:InteractionAffordance", content)
+            self.assertIn("bw:ObservableAffordance", content)
+            self.assertIn("OR", content)
+
     def test_build_and_internal_links(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)
