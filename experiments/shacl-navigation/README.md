@@ -31,9 +31,10 @@ curl -H 'Accept: text/turtle' http://127.0.0.1:8765/id/charlieBody
 curl -H 'Accept: text/turtle' http://127.0.0.1:8765/id/LoadWithinCapacity
 ```
 
-The server is **local**, not a publicly deployed Linked Data endpoint. Open
-`http://127.0.0.1:8765/` in a browser to follow **clickable HTML links**;
-request `Accept: text/turtle` (or use `?format=turtle`) to retrieve RDF.
+The server is **local**, not a publicly deployed Linked Data endpoint. Open `http://127.0.0.1:8765/` in a browser to see the **raw Turtle RDF code** by default.
+Semantic clients requesting `Accept: text/turtle` receive the correct RDF media type;
+`?format=turtle` also explicitly requests Turtle. The optional old table is only
+available using `?format=html`.
 The local demo vocabulary now resolves under `http://127.0.0.1:8765/vocab/`,
 including `http://127.0.0.1:8765/vocab/awaitingTransport`. The reserved
 `example.org` domain is no longer used for ontology property URIs.
