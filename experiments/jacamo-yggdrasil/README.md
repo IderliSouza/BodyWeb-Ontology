@@ -7,7 +7,7 @@ in `../shacl-navigation/`. This branch does not change `main`.
 ## Architecture
 
 - **Yggdrasil** serves *real HTTP RDF resources*: Warehouse, DockA,
-  ZoneB, and the two static artifacts CharlieBody and Box01.
+  ZoneB, and the static artifacts CharlieBody, Box01 and a dereferenceable local vocabulary.
 - **Bob** runs in **Jason/JaCaMo** with an internal goal: box01 at ZoneB.
 - A **CArtAgO artifact** (`BodyWebClientArtifact.java`) performs HTTP GET,
   parses RDF using Apache Jena, evaluates the recommended-context and capacity
@@ -86,11 +86,16 @@ Bob runs: `scanWorkspace(DockA)` → `bodyAt` → `assess`
    It does not claim general action-effect reasoning.
 4. Only the mass/capacity precondition is checked; route, reachability,
    availability, commitment and real transportation are out of scope.
-5. The TD `SendMessage` Form is *illustrative only* and its target is not a
-   deployed endpoint in Yggdrasil; Bob does not invoke it.
+5. The scenario focuses on ObservableAffordance. No nonfunctional TD action
+   endpoint is advertised here; direct InteractionAffordances can be added
+   when a real operation on Charlie is implemented.
 6. The external JaCaMo artifact and Yggdrasil workspace **are different
    runtimes**. Future work could enable Yggdrasil-side CArtAgO integration
    and register Charlie as a live agent.
 
 References: [Yggdrasil README](https://github.com/Interactions-HSG/yggdrasil),
 [JaCaMo Getting Started](https://jacamo-lang.github.io/getting-started).
+
+The domain-specific classes and properties use fragment IRIs under
+`http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#` so the
+browser can resolve their RDF definitions by fetching that artifact.

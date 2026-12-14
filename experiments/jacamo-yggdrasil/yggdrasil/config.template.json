@@ -13,7 +13,13 @@
     "workspaces": [
       {
         "name": "warehouse",
-        "representation": "__DATA__/warehouse.ttl"
+        "representation": "__DATA__/warehouse.ttl",
+        "artifacts": [
+          {
+            "name": "vocabulary",
+            "representation": "__DATA__/vocabulary.ttl"
+          }
+        ]
       },
       {
         "name": "DockA",

@@ -1,5 +1,5 @@
 @prefix td: <https://www.w3.org/2019/wot/td#> .
-@prefix demo: <http://localhost:8080/vocab/> .
+@prefix demo: <http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 <http://localhost:8080/workspaces/DockA/artifacts/box01>

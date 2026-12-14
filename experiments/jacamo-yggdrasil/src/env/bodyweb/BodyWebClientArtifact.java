@@ -19,7 +19,7 @@ import org.apache.jena.shacl.ShaclValidator;
 public class BodyWebClientArtifact extends Artifact {
     private static final String BW = "https://w3id.org/bodyWeb/";
     private static final String HMAS = "https://purl.org/hmas/";
-    private static final String DEMO = "http://localhost:8080/vocab/";
+    private static final String DEMO = "http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#";
     private static final String SH = "http://www.w3.org/ns/shacl#";
     private static final String QUDT = "http://qudt.org/schema/qudt/";
     private static final String TD = "https://www.w3.org/2019/wot/td#";

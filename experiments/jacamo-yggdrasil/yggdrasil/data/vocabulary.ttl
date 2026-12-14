@@ -1,0 +1,22 @@
+@prefix demo: <http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix bw: <https://w3id.org/bodyWeb/> .
+@prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+demo:FragileGoods a owl:Class; rdfs:subClassOf td:Thing;
+  rdfs:label "Fragile goods"@en .
+demo:CarryingAbility a owl:Class; rdfs:subClassOf bw:Ability;
+  rdfs:label "Carrying ability"@en .
+demo:awaitingTransport a owl:DatatypeProperty; rdfs:range xsd:boolean .
+demo:undamaged a owl:DatatypeProperty; rdfs:range xsd:boolean .
+demo:mass a owl:ObjectProperty; rdfs:label "Mass as QUDT quantity"@en .
+demo:payloadCapacity a owl:ObjectProperty; rdfs:label "Payload capacity as QUDT quantity"@en .
+demo:executor a owl:ObjectProperty; rdfs:range bw:Body .
+demo:cargo a owl:ObjectProperty; rdfs:range td:Thing .
+demo:destination a owl:ObjectProperty; rdfs:range hmas:Workspace .
+demo:currentWorkspace a owl:ObjectProperty; rdfs:range hmas:Workspace .
+demo:cargoMassKg a owl:DatatypeProperty; rdfs:range xsd:decimal .
+demo:capacityKg a owl:DatatypeProperty; rdfs:range xsd:decimal .
