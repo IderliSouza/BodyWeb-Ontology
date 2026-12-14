@@ -1,0 +1,35 @@
+name: JaCaMo-Yggdrasil experimental checks
+on:
+  push:
+    branches: [experiment/jacamo-yggdrasil]
+  workflow_dispatch:
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14'
+      - name: Validate RDF and Yggdrasil configuration
+        run: |
+          python -m pip install rdflib
+          python - <<'PY'
+          import json, pathlib
+          from rdflib import Graph
+          root = pathlib.Path('experiments/jacamo-yggdrasil/yggdrasil')
+          data = root/'data'
+          for path in sorted(data.glob('*.ttl')):
+              g = Graph().parse(path, format='turtle')
+              print(path, len(g), 'RDF triples')
+              assert len(g) > 0
+          config = json.loads((root/'config.template.json').read_text())
+          assert len(config['environment-config']['workspaces']) == 3
+          assert config['environment-config']['ontology'] == 'hmas'
+          PY
+      - name: Compile CArtAgO Java artifact
+        run: gradle -p experiments/jacamo-yggdrasil compileJava --stacktrace --no-daemon
