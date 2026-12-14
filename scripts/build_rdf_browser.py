@@ -27,6 +27,7 @@ PREFIXES = {
     "rdf": str(RDF),
     "rdfs": str(RDFS),
     "owl": str(OWL),
+    "sh": "http://www.w3.org/ns/shacl#",
 }
 
 STYLE = """
@@ -51,7 +52,7 @@ code, .iri { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflo
 .iri { color:#526074; font-size:.82rem; }
 .pill { display:inline-block; padding:.13rem .5rem; border-radius:999px; background:#e9f1fb; font-size:.8rem; color:#334b6e; }
 .tag { color:#738094; font-size:.8rem; }
-.card { padding:1.2rem; border:1px solid #dde5ed; border-radius:10px; background:#fff; }
+.expression { background:#edf2f8; padding:.25rem .4rem; border-radius:5px; }\n.card { padding:1.2rem; border:1px solid #dde5ed; border-radius:10px; background:#fff; }
 .stats { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
 .stats span { background:#e6edf6; padding:.35rem .7rem; border-radius:6px; }
 #filter { width:100%; padding:.75rem; border:1px solid #b5c5d7; border-radius:8px; font-size:1rem; }
@@ -92,6 +93,28 @@ def link(term, subjects, from_resource=False):
     return '<span class="rdf-literal">' + label + '</span>'
 
 
+def display_object(value, graph, subjects):
+    """Render anonymous OWL class unions as readable expressions."""
+    if isinstance(value, BNode):
+        union = graph.value(value, OWL.unionOf)
+        if union is not None:
+            options = []
+            seen = set()
+            while union != RDF.nil and union not in seen:
+                seen.add(union)
+                member = graph.value(union, RDF.first)
+                if member is None:
+                    break
+                options.append(link(member, subjects, True))
+                union = graph.value(union, RDF.rest)
+                if union is None:
+                    break
+            if options:
+                return '<span class="expression">(' + ' <strong>OR</strong> '.join(options) + ')</span>'
+        return '<span class="tag">Anonymous RDF/SHACL constraint</span>'
+    return link(value, subjects, True)
+
+
 def page(title, body, resource=False):
     home = "../index.html" if resource else "index.html"
     css = "../assets/style.css" if resource else "assets/style.css"
@@ -114,7 +137,7 @@ def build(output):
         graphs[title] = g
         merged += g
 
-    subjects = {s for s in merged.subjects() if isinstance(s, (URIRef, BNode))}
+    subjects = {s for s in merged.subjects() if isinstance(s, URIRef)}
     origin = defaultdict(set)
     for title, graph in graphs.items():
         for subject in graph.subjects():
@@ -133,7 +156,7 @@ def build(output):
         types = [short(o) for _, o in outgoing if _ == RDF.type]
         title = short(subject)
         rows = "".join("<tr><td>" + link(p, subjects, True) + "</td><td>" +
-                       link(o, subjects, True) + "</td></tr>" for p, o in outgoing)
+                       display_object(o, merged, subjects) + "</td></tr>" for p, o in outgoing)
         backlinks = "".join("<tr><td>" + link(s, subjects, True) + "</td><td>" +
                             link(p, subjects, True) + "</td></tr>" for s, p in incoming)
         body = "<p><a data-i18n=\"back\" href='../index.html'>← All resources</a></p><h1>" + escape(title) + "</h1>"
@@ -153,13 +176,35 @@ and other relations. The source Turtle files are not changed.</p>"""
     body += '<div class="stats"><span>' + str(len(subjects)) + ' <span data-i18n="resourcePages">resource pages</span></span><span>' + str(len(merged)) + ' <span data-i18n="distinctStatements">distinct RDF statements</span></span></div>'
     body += '<p><label data-i18n="filter" for="filter">Filter resources</label><input id="filter" type="search" data-i18n-placeholder="filterPlaceholder" placeholder="e.g. charlie, Body, Signifier" oninput="document.querySelectorAll(\'.resource\').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(this.value.toLowerCase()))"></p>'
     for title, anchor in (("Ontology", "ontology"), ("Warehouse dataset", "dataset")):
-        resources = sorted({s for s in graphs[title].subjects() if s in subjects}, key=short)
+        resources = sorted({s for s in graphs[title].subjects() if isinstance(s, URIRef)}, key=short)
         body += '<section id="' + anchor + '"><h2><span data-i18n="' + anchor + '">' + escape(title) + "</span> (" + str(len(resources)) + ")</h2>"
         body += "<table><thead><tr><th data-i18n=\"resource\">Resource</th><th data-i18n=\"rdfType\">RDF type</th></tr></thead><tbody>"
         for s in resources:
             kinds = ", ".join(sorted({short(x) for x in merged.objects(s, RDF.type)})) or "—"
             body += '<tr class="resource"><td>' + link(s, subjects) + '</td><td>' + escape(kinds) + "</td></tr>"
         body += "</tbody></table></section>"
+    # External imported/reused classes are intentionally listed separately.
+    # We do not invent owl:Class declarations in the BodyWeb ontology.
+    reused = [
+        ("td:Thing", "https://www.w3.org/2019/wot/td#Thing", "WoT TD"),
+        ("td:InteractionAffordance", "https://www.w3.org/2019/wot/td#InteractionAffordance", "WoT TD"),
+        ("td:ActionAffordance", "https://www.w3.org/2019/wot/td#ActionAffordance", "WoT TD"),
+        ("td:PropertyAffordance", "https://www.w3.org/2019/wot/td#PropertyAffordance", "WoT TD"),
+        ("td:EventAffordance", "https://www.w3.org/2019/wot/td#EventAffordance", "WoT TD"),
+        ("hmas:Agent", "https://purl.org/hmas/Agent", "HMAS"),
+        ("hmas:Artifact", "https://purl.org/hmas/Artifact", "HMAS"),
+        ("hmas:ResourceProfile", "https://purl.org/hmas/ResourceProfile", "HMAS"),
+        ("hmas:Signifier", "https://purl.org/hmas/Signifier", "HMAS"),
+        ("hmas:Workspace", "https://purl.org/hmas/Workspace", "HMAS"),
+        ("sh:NodeShape", "http://www.w3.org/ns/shacl#NodeShape", "SHACL"),
+        ("qudt:QuantityValue", "http://qudt.org/schema/qudt/QuantityValue", "QUDT")
+    ]
+    body += '<section id="external"><h2 data-i18n="externalHeading">Reused external classes</h2>'
+    body += '<p data-i18n="externalIntro">External vocabulary terms referenced by BodyWeb, not declared as BodyWeb classes.</p>'
+    body += '<table><thead><tr><th data-i18n="resource">Resource</th><th data-i18n="externalOrigin">Vocabulary</th></tr></thead><tbody>'
+    for name, uri, origin_label in reused:
+        body += '<tr class="resource"><td><a href="' + escape(uri, quote=True) + '" target="_blank" rel="noopener noreferrer"><code>' + escape(name) + '</code></a></td><td>' + escape(origin_label) + '</td></tr>'
+    body += '</tbody></table></section>'
     body += "<p class='tag' data-i18n='externalNote'>External IRIs link to their original addresses; these might not have human-readable pages. Local IRIs always open an internal resource page.</p><p class='tag' data-i18n='translationNote'>Only display text is translated; RDF IRIs, types, and original language tags remain unchanged.</p>"
     (output / "index.html").write_text(page("Home", body), encoding="utf-8")
     return len(subjects), len(merged)
