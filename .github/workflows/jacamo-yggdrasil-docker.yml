@@ -32,8 +32,23 @@ jobs:
           PY
       - name: Build both complete images
         run: docker compose --progress plain build --parallel
-      - name: Start Yggdrasil, wait until healthy, and run Bob
-        run: docker compose up -d --no-build --wait --wait-timeout 180
+      - name: Start only Yggdrasil and verify DockA has no bodies
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 180 yggdrasil
+          curl --fail --silent --show-error -H 'Accept: text/turtle' \
+            http://localhost:8080/workspaces/DockA > /tmp/empty-dock.ttl
+          cat /tmp/empty-dock.ttl
+          if grep -E 'charlieBody|davidBody|aliceBody' /tmp/empty-dock.ttl; then
+            echo 'Yggdrasil incorrectly preloaded body artifacts' >&2
+            exit 1
+          fi
+          for name in charlieBody davidBody aliceBody; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' \
+              "http://localhost:8080/workspaces/DockA/artifacts/$name")" = 404
+          done
+          echo 'PASS: DockA starts with no agent bodies.'
+      - name: Start four live JaCaMo agents
+        run: docker compose up -d --no-build --wait --wait-timeout 180 bob
       - name: Assert all three bodies were evaluated and only Charlie chosen
         run: |
           set -eu
