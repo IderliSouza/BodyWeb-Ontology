@@ -67,10 +67,11 @@ validated or that any action happened.
 
 The Docker integration under
 [`experiments/jacamo-yggdrasil`](../../experiments/jacamo-yggdrasil/)
-is deliberately a **different three-body test case**: it assigns the matching
-fragile-transport affordance to Alice, not Charlie, to establish that Bob's
-discovery is not name-based. Its vocabularies have demo-specific localhost IRIs.
-It is not a literal replay of this historical SAMOD scenario.
+is a separate **dynamic three-body test case**: Charlie, David and Alice
+publish their own RDF bodies to Yggdrasil as JaCaMo agents start. Bob finds
+Charlie compatible with his objective; David and Alice do not match all
+conditions. The environment uses demo-specific localhost IRIs and is not
+a literal replay of the static SAMOD design dataset.
 
 See [conceptual diagram](diagram.md) and
 [modeling decisions](../../docs/modeling-decisions.md).

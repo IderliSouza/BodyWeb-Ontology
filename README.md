@@ -1,150 +1,114 @@
 # BodyWeb — Embodied Agents on the Web
 
-**BodyWeb** is an OWL/RDF vocabulary for representing the Web embodiment
-of autonomous agents. A body's published description exposes abilities,
-signifiers, and advertised opportunities for interaction or autonomous
-behavior. The research combines **HMAS**, **W3C Web of Things Thing
-Descriptions**, **SHACL**, and the **SAMOD** ontology-development method.
+BodyWeb is an OWL/RDF vocabulary to describe the Web embodiment of autonomous
+agents: bodies, abilities, signifiers and advertised possibilities for autonomous
+behavior or Web interaction. The research combines HMAS, W3C WoT Thing
+Descriptions, SHACL and the SAMOD ontology-development method.
 
-## 🚀 Run the agent experiment: JaCaMo + Yggdrasil + Docker Compose
+## Run the JaCaMo + Yggdrasil experiment (Docker)
 
-**The runnable demonstration is a first-class part of this repository.**
-It builds real **Yggdrasil** (an HTTP/RDF hypermedia environment) and
-**JaCaMo** (Jason BDI agent + CArtAgO artifact + Apache Jena/SHACL)
-inside Docker. You do **not** need to install Java, Gradle or Yggdrasil
-on the host.
+This is the **supported executable multiagent proof of concept**. The project
+runs Yggdrasil, JaCaMo/Jason, CArtAgO and Apache Jena SHACL; no host Java,
+Gradle or Python is required.
 
 ```bash
 git clone https://github.com/IderliSouza/BodyWeb-Ontology.git
-cd BodyWeb-Ontology/experiments/jacamo-yggdrasil
+cd BodyWeb-Ontology
+git switch experiment/jacamo-yggdrasil
+cd experiments/jacamo-yggdrasil
 docker compose up --build
 ```
 
-Open [Dock A on the local Yggdrasil server](http://localhost:8080/workspaces/DockA)
-while the services are running. The Compose healthcheck waits for the
-workspace's RDF representation before starting Bob.
+If you are already in the experiment branch, use `git pull` before rebuilding.
 
-**What Bob does:** The Jason agent begins with a private goal, to get
-`box01` to `ZoneB`. Its CArtAgO artifact discovers three Web bodies
-using HTTP GET, reads the BodyWeb RDF descriptions, evaluates the
-signifier's recommended context and the transport-capacity precondition
-using Jena SHACL, and compares an advertised postcondition with its goal.
-The Jason agent makes the final candidate decision.
+**Agent-owned dynamic Web bodies:** DockA starts with only `box01`, not
+Alice's, David's or Charlie's body. Each agent enters the local **JaCaMo**
+workspace and publishes its own body RDF to Yggdrasil using HTTP POST.
+Yggdrasil updates DockA's `hmas:contains` links. Bob discovers the
+published bodies through HTTP and evaluates the descriptions using **Java/Jena
+SHACL inside a CArtAgO artifact**; the executable multiagent experiment does
+not use Python for SHACL.
 
-| Body in Dock A | Signifier | Cargo capacity | Context | Capacity | Goal match | Bob's decision |
+| Agent | Signifier | Capacity | Relevant context | Capacity | Goal match | Decision |
 | --- | --- | ---: | :---: | :---: | :---: | --- |
-| **Alice** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Potential collaborator** |
+| **Charlie** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Selected** |
 | David | FastHandlingSignifier | 30 kg | yes | yes | no | Not selected |
-| Charlie | SmallParcelSignifier | 10 kg | no | no | no | Not selected |
+| Alice | SmallParcelSignifier | 10 kg | no | no | no | Not selected |
 
-This is a **controlled three-body test**: the previous matching transport
-signifier is assigned to Alice, while Bob's AgentSpeak logic remains
-unchanged. Bob evaluates each body even when it rejects one. The order
-of discovered resources is not guaranteed.
-
-You should see log statements similar to:
+After selecting Charlie, Bob sends a **Jason `achieve` message**:
+`transport_fragile_goods(box01, zone_b)`. Charlie activates the goal and
+prints `CHARLIE: CHECK`. **No box is transported or commitment negotiated.**
 
 ```text
+[bob] BOB: 0 body resource(s) published; waiting for arrivals.
+[charlie] CHARLIE: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/charlieBody
 [bob] BOB: found 3 body resource(s).
-[bob] BOB: candidate found: http://localhost:8080/workspaces/DockA/artifacts/aliceBody. No task accepted or executed.
-[bob] BOB: discovery and evaluation completed.
+[bob] BOB: candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody
+[charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered
 ```
 
-Stop the application using `Ctrl+C` and `docker compose down` from the
-same directory. If you have an older manually run Yggdrasil instance,
-stop it first to free port 8080.
+Stop with `Ctrl+C` and `docker compose down` from the experiment folder.
+Inspect the running Yggdrasil DockA at
+http://localhost:8080/workspaces/DockA.
 
-**[Complete Docker setup, architecture and troubleshooting](experiments/jacamo-yggdrasil/docker/README.md)** ·
-[JaCaMo project](experiments/jacamo-yggdrasil/) ·
+**Architectural boundary:** Yggdrasil is configured with its native HTTP
+`join` route disabled. These agents join the JaCaMo workspace, then publish
+artifacts through Yggdrasil's HTTP API. Bob waits for three published bodies
+in this controlled demonstration; discovery is not yet a general event-driven
+algorithm for an unknown population. Yggdrasil's additional operational
+signifiers are filtered out when evaluating BodyWeb signifiers.
+
+[Experiment documentation](experiments/jacamo-yggdrasil/README.md) ·
+[Docker setup](experiments/jacamo-yggdrasil/docker/README.md) ·
 [Compose specification](experiments/jacamo-yggdrasil/compose.yaml)
 
-**Scope of the demonstration:** The bodies are static RDF resources in
-Yggdrasil; Bob is an actual Jason agent running in JaCaMo. Bob discovers
-and evaluates a *potential* collaborator; Alice does **not** accept a
-request or physically transport cargo. Goal matching currently recognizes
-a specific SHACL pattern, rather than performing general-purpose planning.
+## Ontology and SAMOD design
 
-## 📖 Ontology — current version 0.2.0
+- [BodyWeb ontology](ontology/bodyweb.ttl): classes, object properties and
+  semantic relations. `bw:ObservableAffordance` is disjoint from the reused
+  WoT `td:InteractionAffordance`.
+- [Warehouse RDF dataset](examples/warehouse.ttl): independent **static
+  SAMOD design example**, not the live Yggdrasil deployment.
+- [Modeling decisions](docs/modeling-decisions.md): scope, semantics and limits.
+- [Scenario 1 — Warehouse observation](samod/scenario-01/scenario.md)
+  (3 competency questions).
+- [Scenario 2 — Analysing agents](samod/scenario-02/scenario.md)
+  (9 competency questions).
 
-- **[BodyWeb ontology (Turtle)](ontology/bodyweb.ttl)** — primary vocabulary.
-- **[SAMOD warehouse dataset](examples/warehouse.ttl)** — example RDF
-  instances, QUDT mass/capacity values and SHACL NodeShapes.
-- **[Modeling decisions](docs/modeling-decisions.md)** — semantic boundaries,
-  implemented validations and research limitations.
+The SAMOD dataset and the executable experiment serve different purposes.
+The 12 competency queries, their expected answers and the illustrative
+SAMOD diagrams are **still actively validated** and have not been removed.
 
-The core modeling distinction is:
+## Browse the static RDF model
 
-| Term | Intended meaning |
-| --- | --- |
-| `bw:Body` | Embodied Web representation linked to an `hmas:Agent` |
-| `bw:Ability` | Ability manifested through a body |
-| `hmas:Signifier` | Descriptor exposed through the body |
-| `bw:ObservableAffordance` | Behavior/effect advertised by a body, **not** directly callable via HTTP |
-| `td:InteractionAffordance` | WoT Web interface (e.g. an actual callable action) |
-| `bw:RecommendedContext` | SHACL condition assessing signifier relevance |
-| `bw:Precondition` / `bw:Postcondition` | SHACL conditions associated with advertised observable behavior |
+[BodyWeb RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/) is
+generated from the OWL/Turtle ontology and SAMOD dataset. It is not a live
+view of the Yggdrasil Docker container.
 
-`bw:ObservableAffordance` and `td:InteractionAffordance` are declared
-disjoint. Signifiers may indicate either kind without equating them.
-A recommended context is not itself an execution precondition.
+[Browser documentation](RDF_BROWSER.md)
 
-## 🔎 Explore the RDF in your browser
-
-**[Open the BodyWeb RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/)**
-
-The static website lets you navigate classes, properties and warehouse
-instances by following RDF hyperlinks; it is **not** a live view of Docker's
-Yggdrasil server. It is generated from the ontology and the static SAMOD
-dataset, and includes English, Portuguese and French interface text.
-See [RDF Browser documentation](RDF_BROWSER.md).
-
-## 🧩 SAMOD scenarios and competency questions
-
-The **SAMOD design dataset** contains Bob, Charlie and David, in contrast
-with the intentional **Alice/David/Charlie experiment variation** above.
-
-- **[Scenario 1 — Warehouse observation](samod/scenario-01/scenario.md)**:
-  agents, bodies and locations (3 competency questions).
-- **[Scenario 2 — Analysing agents](samod/scenario-02/scenario.md)**:
-  signifiers, abilities, recommended contexts, observable affordances,
-  SHACL preconditions and postconditions (9 competency questions).
-- [Scenario 1 diagram](samod/scenario-01/diagram.md) ·
-  [Scenario 2 revised diagram](samod/scenario-02/diagram.md)
-
-Each competency question is provided as a SPARQL `.rq` query alongside
-expected JSON bindings. The revised Q6 distinguishes
-`bw:ObservableAffordance` from a WoT interface, and Q7–Q8 retrieve the
-linked SHACL conditions.
-
-## ✅ Validate the ontology, queries and browser
-
-For local Python-based validation (independent of Docker):
+## Tests and other tools
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 python -m unittest discover -s tests
 python scripts/show_results.py
 ```
 
-Or show only one SAMOD scenario:
+Python remains in use **only** for the independently maintained ontology,
+SPARQL competency-query and static RDF-browser tooling. The old standalone
+Python `shacl-navigation` prototype and its CI workflow were removed after
+its core discovery/SHACL functionality had been superseded by JaCaMo/Jena.
 
-```bash
-python scripts/show_results.py --scenario 1
-python scripts/show_results.py --scenario 2
-```
+Relevant GitHub Actions workflows:
+- `validate.yml`: OWL/Turtle, SAMOD queries, browser regression tests.
+- `rdf-browser-pages.yml`: static RDF browser publication.
+- `jacamo-yggdrasil.yml`: Java compilation and environment checks.
+- `jacamo-yggdrasil-docker.yml`: end-to-end Docker validation.
 
-The tests parse Turtle, execute the 12 SPARQL queries and compare their
-results to committed expected JSON. The Docker integration has a separate
-GitHub Actions test that builds both images and checks that Bob finds all
-three bodies and selects **only Alice**.
-
-## Other experiments
-
-- [SHACL hypermedia navigation prototype (Python)](experiments/shacl-navigation/):
-  a separate local HTTP RDF/SHACL example with a simulated Web action.
-- [Yggdrasil + JaCaMo implementation details](experiments/jacamo-yggdrasil/README.md).
-
-These experiments are prototypes, not claims of live multi-agent task
-execution or general semantic reasoning.
+The executable example is a research proof of concept: SHACL capacity and
+context checking is implemented, while checking goal compatibility uses a
+specific RDF/SHACL pattern, not a general planner. Completing a real transport
+is outside its current scope.

@@ -2,43 +2,49 @@
 
 ## Semantic distinctions
 
-- A `bw:Body` is the Web embodiment of a `hmas:Agent`, not an agent itself.
-  A body specializes `td:Thing`, `hmas:Artifact`, and `hmas:ResourceProfile`.
-- Abilities belong to **bodies** via `bw:hasAbility`. Signifiers are exposed
-  through `hmas:exposesSignifier`; `bw:recommendsAbility` names a recommended
-  observer ability, not a compulsory condition.
-- `bw:ObservableAffordance` describes a behavior/effect an agent might execute.
-  It is **disjoint with** `td:InteractionAffordance`, which describes a Web
-  interaction such as a callable TD action. `bw:signifies` does not force both
-  kinds to be the same RDF type.
+- A `bw:Body` is the Web embodiment of an `hmas:Agent`, not an agent
+  itself. A body specializes `td:Thing`, `hmas:Artifact`, and
+  `hmas:ResourceProfile`.
+- Abilities belong to **bodies** via `bw:hasAbility`. Signifiers are
+  exposed through `hmas:exposesSignifier`; `bw:recommendsAbility` names a
+  recommended observer ability, not a mandatory condition.
+- `bw:ObservableAffordance` describes a behavior/effect an agent might
+  execute. It is **disjoint with** `td:InteractionAffordance`, describing a
+  directly available Web interaction. `bw:signifies` does not equate them.
 - `bw:RecommendedContext`, `bw:Precondition` and `bw:Postcondition`
   specialize `sh:NodeShape`. Context assesses **relevance**, not eligibility;
-  preconditions describe eligibility; postconditions specify expected results.
-- The example uses QUDT kilograms and SHACL Core comparisons. Dynamic values
-  are projected by the evaluating agent into a local assessment graph before
-  SHACL validation. The ontology does not implement such data binding itself.
-- An agent's private goal belongs in the BDI agent. Comparing that goal with
-  RDF-described postconditions is an **application-level reasoning** decision;
-  the JaCaMo demo has a purpose-built match rule, not generic goal planning.
+  preconditions describe eligibility; postconditions specify expected effects.
+- QUDT kilograms and SHACL Core comparisons are used in the warehouse
+  examples. The evaluator explicitly projects comparable numeric values into
+  a local assessment graph before SHACL validation.
+- Private goals belong to the BDI agent. Comparing a goal with RDF-described
+  postconditions is an application-level decision: the JaCaMo experiment
+  recognizes a specific destination-equality SHACL pattern, not generic
+  goal/effect reasoning.
 
-## Source and execution boundaries
+## Design example versus executable experiment
 
-- The consolidated **SAMOD** example in `examples/warehouse.ttl` contains
-  Bob, Charlie and David, as in its design scenario. Its 12 SPARQL competency
-  queries and expected results are maintained against this dataset.
-- The **Docker JaCaMo + Yggdrasil** execution is an explicit controlled
-  variation: Bob sees Alice (matching), David (capable but mismatched effect)
-  and Charlie (insufficient capacity and context). It uses localhost HTTP IRIs
-  rather than the static SAMOD example namespace.
-- The executable example does not transport boxes or model live Yggdrasil
-  agents. The Yggdrasil resources are static workspace/artifact descriptions;
-  Bob is a live Jason/JaCaMo agent in a separate runtime.
-- An explicit agent runtime, message acceptance, reachable routes, dynamic
-  environmental state, and full OWL imports/reasoner consistency have **not**
-  been validated as generalized features. Executable SHACL support in the
-  Docker demo currently covers context and mass/capacity only.
-- RDF containment is workspace-to-body (`hmas:contains`); the inverse
-  `hmas:isContainedIn` is not silently inferred in the examples.
+- The static `examples/warehouse.ttl` is the **SAMOD design dataset** with
+  Bob, Charlie and David, and 12 SPARQL competency questions maintained
+  against that dataset.
+- The **JaCaMo + Yggdrasil Docker experiment** is a distinct live variant:
+  Bob evaluates Charlie (fragile transport, 20 kg), David (fast handling,
+  30 kg) and Alice (small parcels, 10 kg). Only Charlie satisfies all checks.
+- DockA starts without agent bodies. Each real Jason agent enters the
+  **JaCaMo local workspace** and publishes its body RDF to Yggdrasil with
+  HTTP POST, so the server's artifact resources are created dynamically.
+  This is not the native Yggdrasil `join` operation, which is disabled.
+- A CArtAgO Java artifact navigates Web RDF resources and invokes **Apache
+  Jena SHACL**, without Python. Yggdrasil can enrich descriptions with its
+  operational signifiers, which the evaluator must distinguish from the
+  agent-authored BodyWeb signifier.
+- Bob currently waits for **three** published bodies and sends the selected
+  Charlie a Jason `achieve` message. Charlie logs an activated goal, but
+  no physical transportation, autonomous acceptance protocol or Web
+  `td:ActionAffordance` endpoint is implemented.
+- SHACL checks demonstrate relevant context and mass/capacity only.
+  Route, reachability, priorities, commitments and generic postcondition
+  reasoning remain open research questions.
 
-The initial source scenarios and the original diagrams are historical design
-material; this repository now documents the revised ontology and implementation.
+The older standalone Python SHACL navigation prototype has been retired;
+only the separate ontology/SPARQL/static-browser Python tooling remains.

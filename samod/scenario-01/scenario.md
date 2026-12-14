@@ -19,7 +19,7 @@ Workspace containment is expressed with `hmas:contains`.
 
 These questions are implemented in [queries](queries/) and checked against
 [expected-results](expected-results/). Their answers come from the consolidated
-SAMOD dataset, **not** the controlled Alice/David/Charlie Docker variation.
+SAMOD dataset, **not** the dynamically published Charlie/David/Alice Docker experiment.
 
 ## Glossary
 
