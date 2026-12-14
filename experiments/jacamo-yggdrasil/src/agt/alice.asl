@@ -8,9 +8,13 @@ observable_affordance(handle_small_parcel).
 !ready.
 
 +!ready
-    <- .print("ALICE: READY — small parcel handling; capacity=10 kg.").
+    <- publishBody("alice", BodyURI);
+       .print("ALICE: BODY PUBLISHED at ", BodyURI);
+       .print("ALICE: READY — small parcel handling; capacity=10 kg.").
 
 // Triggered only if another Jason agent sends an achieve request for this goal.
 +!handle_small_parcel(Cargo)
     <- .print("ALICE: CHECK — goal handle_small_parcel triggered; cargo=",
               Cargo, ". No task executed.").
+
+{ include("$jacamo/templates/common-cartago.asl") }

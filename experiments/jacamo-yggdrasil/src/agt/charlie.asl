@@ -9,7 +9,9 @@ observable_affordance(transport_fragile_goods).
 !ready.
 
 +!ready
-    <- .print("CHARLIE: READY — fragile transport; capacity=20 kg.").
+    <- publishBody("charlie", BodyURI);
+       .print("CHARLIE: BODY PUBLISHED at ", BodyURI);
+       .print("CHARLIE: READY — fragile transport; capacity=20 kg.").
 
 // Jason achievement message: .send(charlie, achieve, transport_fragile_goods(...))
 // In this iteration the plan deliberately only records activation.
@@ -17,3 +19,5 @@ observable_affordance(transport_fragile_goods).
     <- .print("CHARLIE: CHECK — goal transport_fragile_goods triggered; cargo=",
               Cargo, " destination=", Destination,
               ". No task executed.").
+
+{ include("$jacamo/templates/common-cartago.asl") }

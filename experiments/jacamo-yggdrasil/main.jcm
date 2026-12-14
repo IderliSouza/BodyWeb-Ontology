@@ -2,10 +2,16 @@ mas bodyweb_demo {
     agent bob: bob.asl {
         focus: local.discovery
     }
-    // Real Jason agents. Their bodies are published separately as RDF in Yggdrasil.
-    agent charlie: charlie.asl
-    agent david: david.asl
-    agent alice: alice.asl
+    // Real Jason agents. They publish their own RDF bodies on workspace entry.
+    agent charlie: charlie.asl {
+        focus: local.discovery
+    }
+    agent david: david.asl {
+        focus: local.discovery
+    }
+    agent alice: alice.asl {
+        focus: local.discovery
+    }
 
     workspace local {
         artifact discovery: bodyweb.BodyWebClientArtifact

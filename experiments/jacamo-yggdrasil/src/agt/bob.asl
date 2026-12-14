@@ -3,8 +3,19 @@
 
 +!find_collaborator
     <- .print("BOB: entering DockA; my goal is box01 at ZoneB.");
-       scanWorkspace("http://localhost:8080/workspaces/DockA", Number);
-       .print("BOB: found ", Number, " body resource(s).");
+       !await_publications.
+
++!await_publications
+    <- scanWorkspace("http://localhost:8080/workspaces/DockA", Number);
+       !bodies_ready(Number).
+
++!bodies_ready(Number) : Number < 3
+    <- .print("BOB: ", Number, " body resource(s) published; waiting for arrivals.");
+       .wait(350);
+       !await_publications.
+
++!bodies_ready(Number) : Number >= 3
+    <- .print("BOB: found ", Number, " body resource(s).");
        !inspect(0, Number).
 
 +!inspect(Index, Number) : Index < Number

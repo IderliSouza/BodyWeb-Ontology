@@ -4,6 +4,16 @@ import cartago.Artifact;
 import cartago.OPERATION;
 import cartago.OpFeedbackParam;
 import java.math.BigDecimal;
+import java.io.InputStream;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -24,6 +34,9 @@ public class BodyWebClientArtifact extends Artifact {
     private static final String QUDT = "http://qudt.org/schema/qudt/";
     private static final String TD = "https://www.w3.org/2019/wot/td#";
     private final List<String> bodies = new ArrayList<>();
+    private static final String DOCK = "http://localhost:8080/workspaces/DockA";
+    private static final HttpClient HTTP = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5)).build();
 
     private static Property p(String uri) { return ResourceFactory.createProperty(uri); }
 
@@ -68,6 +81,67 @@ public class BodyWebClientArtifact extends Artifact {
     }
 
     /**
+     * A live Jason agent publishes its *owned* body description after joining
+     * the JaCaMo workspace. Yggdrasil does not preload these artifacts.
+     *
+     * This is a genuine HTTP POST to the Yggdrasil RDF store (not a local
+     * Turtle-file substitution). The service runs in static environment mode:
+     * POST /join is disabled, so workspace participation means JaCaMo entry
+     * followed by registering an artifact in Yggdrasil's DockA workspace.
+     */
+    @OPERATION
+    public void publishBody(String agentName, OpFeedbackParam<String> bodyOut) {
+        if (!Set.of("charlie", "david", "alice").contains(agentName)) {
+            throw new IllegalArgumentException("Unrecognized agent: " + agentName);
+        }
+        String artifactName = agentName + "Body";
+        String uri = DOCK + "/artifacts/" + artifactName;
+        String resource = "/bodies/" + agentName + ".ttl";
+        try (InputStream input = BodyWebClientArtifact.class.getResourceAsStream(resource)) {
+            if (input == null) throw new IllegalStateException("Missing agent body resource: " + resource);
+            String turtle = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+            Model expected = ModelFactory.createDefaultModel();
+            expected.read(new java.io.StringReader(turtle), uri, "TURTLE");
+            if (!expected.contains(expected.createResource(uri), RDF.type,
+                    expected.createResource(BW + "Body"))) {
+                throw new IllegalStateException("Published payload is missing bw:Body: " + uri);
+            }
+
+            // Repeat entry should not silently create an artifact with a random slug.
+            HttpRequest check = HttpRequest.newBuilder(URI.create(uri))
+                    .timeout(Duration.ofSeconds(10)).header("Accept", "text/turtle").GET().build();
+            HttpResponse<String> current = HTTP.send(check, HttpResponse.BodyHandlers.ofString());
+            if (current.statusCode() == 404) {
+                HttpRequest create = HttpRequest.newBuilder(URI.create(DOCK + "/artifacts/"))
+                        .timeout(Duration.ofSeconds(20))
+                        .header("Content-Type", "text/turtle")
+                        .header("Accept", "text/turtle")
+                        .header("X-Agent-WebID", "urn:bodyweb:agent:" + agentName)
+                        .header("Slug", artifactName)
+                        .POST(HttpRequest.BodyPublishers.ofString(turtle, StandardCharsets.UTF_8))
+                        .build();
+                HttpResponse<String> response = HTTP.send(create, HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() != 201) {
+                    throw new IllegalStateException("Yggdrasil POST failed for " + uri +
+                            ": HTTP " + response.statusCode() + ": " + response.body());
+                }
+            } else if (current.statusCode() != 200) {
+                throw new IllegalStateException("Yggdrasil GET failed for " + uri + ": HTTP " +
+                        current.statusCode());
+            }
+            Model stored = get(uri);
+            if (!stored.contains(stored.createResource(uri), RDF.type,
+                    stored.createResource(BW + "Body"))) {
+                throw new IllegalStateException("Server did not persist bw:Body at " + uri);
+            }
+            bodyOut.set(uri);
+        } catch (IOException | InterruptedException e) {
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            throw new IllegalStateException("Agent " + agentName + " could not publish body", e);
+        }
+    }
+
+    /**
      * Read DockA's hmas:contains links, then GET each contained resource and
      * identify bw:Body individuals. Nothing is hard-coded about Charlie here.
      */
@@ -75,15 +149,27 @@ public class BodyWebClientArtifact extends Artifact {
     public void scanWorkspace(String workspaceUri, OpFeedbackParam<Integer> count) {
         bodies.clear();
         Model dock = get(workspaceUri);
-        Resource workspace = dock.createResource(workspaceUri);
-        StmtIterator it = dock.listStatements(workspace, p(HMAS + "contains"), (RDFNode) null);
-        while (it.hasNext()) {
-            RDFNode candidate = it.nextStatement().getObject();
-            if (!candidate.isURIResource()) continue;
-            String candidateUri = candidate.asResource().getURI();
-            Model resourceGraph = get(candidateUri);
-            if (resourceGraph.contains(resourceGraph.createResource(candidateUri),
-                    RDF.type, resourceGraph.createResource(BW + "Body"))) {
+        // Yggdrasil POST enriches the workspace using workspace#workspace
+        // hmas:contains artifact#artifact. Normalize the object IRI to the
+        // HTTP resource before reading its bw:Body type. Static box01 remains.
+        Set<String> candidateUris = new LinkedHashSet<>();
+        StmtIterator contained = dock.listStatements(null, p(HMAS + "contains"), (RDFNode) null);
+        while (contained.hasNext()) {
+            Statement link = contained.nextStatement();
+            if (!link.getSubject().isURIResource()) continue;
+            String owner = link.getSubject().getURI();
+            if (!owner.equals(workspaceUri) && !owner.equals(workspaceUri + "#workspace")) continue;
+            if (!link.getObject().isURIResource()) continue;
+            String candidateUri = link.getResource().getURI();
+            if (candidateUri.endsWith("#artifact")) {
+                candidateUri = candidateUri.substring(0, candidateUri.length() - "#artifact".length());
+            }
+            candidateUris.add(candidateUri);
+        }
+        for (String candidateUri : candidateUris) {
+            Model bodyGraph = get(candidateUri);
+            if (bodyGraph.contains(bodyGraph.createResource(candidateUri), RDF.type,
+                    bodyGraph.createResource(BW + "Body"))) {
                 bodies.add(candidateUri);
             }
         }
