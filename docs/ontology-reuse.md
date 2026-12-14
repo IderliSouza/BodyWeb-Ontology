@@ -1,0 +1,79 @@
+# Reuse of external ontologies and vocabularies
+
+BodyWeb **does not redefine** HMAS, WoT, SHACL or QUDT concepts. It introduces
+the `bw:` terms and connects them to established external terms. This document
+distinguishes actual formal OWL links from vocabularies used by RDF examples
+and software integrations.
+
+## Structural reuse
+
+| Source | External RDF term(s) | BodyWeb usage | Modeling relation |
+| --- | --- | --- | --- |
+| HMAS Core | `hmas:Agent` | Autonomous entity that owns a body | `bw:hasBody rdfs:domain hmas:Agent` |
+| HMAS Core | `hmas:Workspace`, `hmas:contains` | A workspace locates/contains body resources | Used in instance datasets; not a new BodyWeb property |
+| HMAS Core | `hmas:Artifact`, `hmas:ResourceProfile` | Embodiment as environment artifact and exposed semantic profile | `bw:Body rdfs:subClassOf` each |
+| HMAS/signifiers vocabulary | `hmas:Signifier`, `hmas:exposesSignifier` | Body exposes signifiers; signifiers announce affordances | Domain of `bw:recommendsAbility`, `bw:recommendsContext`, `bw:signifies`; instance data uses `hmas:exposesSignifier` |
+| WoT TD | `td:Thing` | Web-described body | `bw:Body rdfs:subClassOf td:Thing` |
+| WoT TD | `td:InteractionAffordance` | Direct Web interaction, separate from autonomous behavior | Disjoint with `bw:ObservableAffordance`; alternative in `bw:signifies` range |
+| WoT TD | `td:ActionAffordance`, `td:PropertyAffordance`, `td:EventAffordance` | Possible specialized forms of Web interaction | External WoT terms; **not instantiated as real endpoints** in the Docker experiment |
+| SHACL | `sh:NodeShape` | Relevance, precondition and postcondition shape classes | `bw:RecommendedContext`, `bw:Precondition`, `bw:Postcondition` subclass `sh:NodeShape` |
+| SHACL | `sh:property`, `sh:path`, `sh:class`, `sh:hasValue`, `sh:lessThanOrEquals`, `sh:equals`, `sh:node` | Executable constraints over locally assembled assessment graphs | Referenced/used in warehouse and Docker RDF data |
+| QUDT | `qudt:QuantityValue`, `qudt:numericValue`, `qudt:unit`, `unit:KiloGM` | Describe weight and payload capacity | **Used by datasets**, not OWL class restrictions in the BodyWeb core ontology |
+| Dublin Core Terms | `dcterms:references`, `dcterms:description` | Ontology references and instance descriptions | Metadata, not new BodyWeb relations |
+| OWL/RDFS/RDF | `owl:imports`, `owl:unionOf`, `owl:disjointWith`, `rdfs:subClassOf`, `rdfs:domain`, `rdfs:range` | Formal vocabulary integration | OWL/RDFS structural axioms |
+
+## Actual imports vs references
+
+The OWL ontology file formally asserts `owl:imports` to HMAS Core and
+the W3C WoT TD ontology. The signifier work is linked with
+`dcterms:references`. SHACL and QUDT appear via `rdfs:seeAlso` in the
+ontology header and as actual RDF predicates/classes in the datasets.
+**These links are not interchangeable**: `rdfs:seeAlso` and
+`dcterms:references` do not imply OWL imports or import closure.
+
+External schema and document IRIs are third-party resources. The repository's
+tests parse the local graphs and execute competency queries; they do not
+automatically fetch all imported graphs or prove global ontology consistency.
+
+## Affordance alternatives
+
+A signifier may denote one of two **distinct** affordance kinds:
+
+```turtle
+bw:ObservableAffordance owl:disjointWith td:InteractionAffordance .
+
+bw:signifies rdfs:domain hmas:Signifier ;
+    rdfs:range [
+        a owl:Class ;
+        owl:unionOf (bw:ObservableAffordance td:InteractionAffordance)
+    ] .
+```
+
+A direct WoT interaction can be a `td:ActionAffordance`,
+`td:PropertyAffordance`, or `td:EventAffordance` when an actual
+corresponding interface is available. The **current Yggdrasil Docker demo**
+does **not** make a robot callable: Charlie only advertises an
+`bw:ObservableAffordance` as RDF. Bob reads and evaluates the description;
+no message is accepted and no physical transportation happens.
+
+The domains of `bw:hasPrecondition` and `bw:hasPostcondition` use the
+same OWL union, permitting conditions on either kind **without inferring that
+they are both kinds**. Two separate RDFS domain/range triples would imply
+the intersection and conflict with their disjointness. A union does not
+automatically classify an untyped instance into a particular alternative;
+explicit instance typing remains useful.
+
+## SHACL and QUDT in practice
+
+The `examples/warehouse.ttl` SAMOD dataset provides a capacity value as
+a `qudt:QuantityValue` with `qudt:numericValue 20.0` and
+`qudt:unit unit:KiloGM`. Its SHACL shape tests
+`sh:lessThanOrEquals` on local normalized decimal cargo/capacity values.
+The JaCaMo CArtAgO Java artifact retrieves distributed RDF resources,
+prepares the local comparison graph and runs Jena SHACL. Other described
+conditions (route, reachability, priorities) are not generally validated by
+the Docker proof-of-concept.
+
+See [the SAMOD conceptual structure](../samod/scenario-02/diagram.md),
+[modeling decisions](modeling-decisions.md) and
+[the running Docker experiment](../experiments/jacamo-yggdrasil/).

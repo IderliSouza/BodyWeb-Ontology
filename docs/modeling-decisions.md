@@ -7,10 +7,17 @@
 - Abilities belong to **bodies** via `bw:hasAbility`. Signifiers are exposed
   through `hmas:exposesSignifier`; `bw:recommendsAbility` names a recommended
   observer ability, not a compulsory condition.
+- The ontology structurally reuses HMAS Core and W3C WoT TD by OWL import;
+  it uses SHACL and QUDT terms by reference and in datasets without falsely
+  declaring them imported. The complete term/source mapping is in
+  [ontology-reuse.md](ontology-reuse.md).
 - `bw:ObservableAffordance` describes a behavior/effect an agent might execute.
   It is **disjoint with** `td:InteractionAffordance`, which describes a Web
   interaction such as a callable TD action. `bw:signifies` does not force both
-  kinds to be the same RDF type.
+  kinds to be the same RDF type. Its `rdfs:range` is an explicit `owl:unionOf`
+  these two alternatives. The domains of `bw:hasPrecondition` and
+  `bw:hasPostcondition` use the same union pattern, permitting either
+  affordance type without collapsing their disjointness.
 - `bw:RecommendedContext`, `bw:Precondition` and `bw:Postcondition`
   specialize `sh:NodeShape`. Context assesses **relevance**, not eligibility;
   preconditions describe eligibility; postconditions specify expected results.

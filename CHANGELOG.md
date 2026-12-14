@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 — Explicit ontology reuse and affordance alternatives
+
+- Expose HMAS Core, WoT Thing Description, SHACL, QUDT and Dublin Core
+  provenance in the ontology documentation and source-grouped SAMOD diagram.
+- Formalize the OWL union of observable and WoT interaction affordances
+  for signifiers and condition relations while retaining disjointness.
+- Clarify actual OWL imports versus external terms used in example datasets.
+- Add ontology-regression tests for imported terms and OWL union expressions.
+
 ## 0.2.0 — BodyWeb semantics and executable JaCaMo/Yggdrasil demo
 
 - Model observable agent behaviors with `bw:ObservableAffordance`, disjoint

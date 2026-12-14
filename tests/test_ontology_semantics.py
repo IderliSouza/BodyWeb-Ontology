@@ -22,6 +22,27 @@ class BodyWebSemantics(unittest.TestCase):
         self.assertNotIn((BW.signifies, RDFS.range,
                           TD.InteractionAffordance), self.ontology)
 
+    def test_external_ontology_reuse_is_explicit(self):
+        imports = set(self.ontology.objects(BW, OWL.imports))
+        self.assertIn(Namespace("https://purl.org/hmas/")["core"], imports)
+        self.assertIn(Namespace("https://www.w3.org/2019/wot/")["td"], imports)
+        self.assertIn((BW.Body, RDFS.subClassOf, TD.Thing), self.ontology)
+        self.assertIn((BW.Body, RDFS.subClassOf, HMAS.Artifact), self.ontology)
+        self.assertIn((BW.Body, RDFS.subClassOf, HMAS.ResourceProfile), self.ontology)
+
+    def test_affordance_unions_preserve_alternatives(self):
+        # The range/domain is an owl:unionOf, *not* multiple independent
+        # rdfs:range/domain statements which would impose intersection.
+        for prop, rel in ((BW.signifies, RDFS.range),
+                          (BW.hasPrecondition, RDFS.domain),
+                          (BW.hasPostcondition, RDFS.domain)):
+            alternatives = list(self.ontology.objects(prop, rel))
+            self.assertEqual(len(alternatives), 1)
+            union_nodes = list(self.ontology.objects(alternatives[0], OWL.unionOf))
+            self.assertEqual(len(union_nodes), 1)
+            members = set(self.ontology.items(union_nodes[0]))
+            self.assertEqual(members, {BW.ObservableAffordance, TD.InteractionAffordance})
+
     def test_context_pre_and_post_are_shacl_shapes(self):
         for kind in (BW.RecommendedContext, BW.Precondition, BW.Postcondition):
             self.assertIn((kind, RDFS.subClassOf, SH.NodeShape), self.ontology)

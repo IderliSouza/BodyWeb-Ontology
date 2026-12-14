@@ -63,11 +63,12 @@ and evaluates a *potential* collaborator; Charlie does **not** accept a
 request or physically transport cargo. Goal matching currently recognizes
 a specific SHACL pattern, rather than performing general-purpose planning.
 
-## 📖 Ontology — current version 0.2.0
+## 📖 Ontology — current version 0.2.1
 
 - **[BodyWeb ontology (Turtle)](ontology/bodyweb.ttl)** — primary vocabulary.
 - **[SAMOD warehouse dataset](examples/warehouse.ttl)** — example RDF
   instances, QUDT mass/capacity values and SHACL NodeShapes.
+- **[External ontology reuse and structural diagram](docs/ontology-reuse.md)** — HMAS, WoT TD, SHACL, QUDT and vocabulary provenance.
 - **[Modeling decisions](docs/modeling-decisions.md)** — semantic boundaries,
   implemented validations and research limitations.
 
@@ -84,8 +85,25 @@ The core modeling distinction is:
 | `bw:Precondition` / `bw:Postcondition` | SHACL conditions associated with advertised observable behavior |
 
 `bw:ObservableAffordance` and `td:InteractionAffordance` are declared
-disjoint. Signifiers may indicate either kind without equating them.
+disjoint. The range of `bw:signifies` is explicitly modeled as their OWL union, not their intersection. Pre- and postconditions may be associated with either kind through the same union-domain pattern.
 A recommended context is not itself an execution precondition.
+
+### Reused ontologies and vocabularies
+
+| Source | Terms used | Role |
+| --- | --- | --- |
+| **HMAS** | `hmas:Agent`, `hmas:Workspace`, `hmas:Artifact`, `hmas:ResourceProfile`, `hmas:Signifier`, `hmas:exposesSignifier` | Agent body, environment and signifier exposure |
+| **WoT TD** | `td:Thing`, `td:InteractionAffordance` (plus its Action/Property/Event specializations) | Web-described bodies and direct interaction interfaces |
+| **SHACL** | `sh:NodeShape`, `sh:property`, `sh:path`, `sh:hasValue`, `sh:equals`, `sh:lessThanOrEquals` | Relevant contexts, preconditions and postconditions |
+| **QUDT** | `qudt:QuantityValue`, `qudt:numericValue`, `qudt:unit`, `unit:KiloGM` | Weight/capacity descriptions in RDF datasets |
+| **Dublin Core Terms** | `dcterms:references`, `dcterms:description` | Documentation and metadata |
+
+**[See the structural diagram by ontology](samod/scenario-02/diagram.md)** · **[Full reuse and imports documentation](docs/ontology-reuse.md)**.
+
+HMAS and TD are declared via `owl:imports`. SHACL and QUDT are reused in
+the data and referenced by the ontology; they are not silently treated as
+new BodyWeb classes or additional OWL imports. The current Docker demo
+advertises observable behaviors but does not deploy a callable WoT action.
 
 ## 🔎 Explore the RDF in your browser
 
