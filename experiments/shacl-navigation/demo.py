@@ -110,15 +110,17 @@ def handler_for(g):
             if not any(g.triples((node, None, None))):
                 self.send_error(404, "RDF resource has no local description")
                 return
-            accept = self.headers.get("Accept", "")
-            human_view = ("text/html" in accept and
-                          "format=turtle" not in urlsplit(self.path).query)
-            if human_view:
+            # Default browser display is raw Turtle source, not a tabular HTML view.
+            # Keep RDF media type for semantic clients requesting text/turtle.
+            query = urlsplit(self.path).query
+            if "format=html" in query:
                 body = render_html(g, node)
                 content_type = "text/html; charset=utf-8"
             else:
                 body = resource_graph(g, node).serialize(format="turtle").encode("utf-8")
-                content_type = "text/turtle; charset=utf-8"
+                accept = self.headers.get("Accept", "")
+                content_type = ("text/turtle; charset=utf-8" if "text/turtle" in accept or "format=turtle" in query
+                                else "text/plain; charset=utf-8")
             self.send_response(200)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
