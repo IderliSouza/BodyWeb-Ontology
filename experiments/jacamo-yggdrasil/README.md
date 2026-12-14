@@ -99,3 +99,34 @@ References: [Yggdrasil README](https://github.com/Interactions-HSG/yggdrasil),
 The domain-specific classes and properties use fragment IRIs under
 `http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#` so the
 browser can resolve their RDF definitions by fetching that artifact.
+
+## Three-body discovery test (Bob code unchanged)
+
+The DockA environment now contains **three different bodies**. The previously
+matching `FragileTransportSignifier` has moved from Charlie to Alice:
+
+| Body | Signifier | Declared ability | Context | Capacity SHACL | Postcondition matches Bob |
+| --- | --- | --- | --- | --- | --- |
+| Charlie | SmallParcelSignifier | LightParcelCarryingAbility, 10 kg | false (box01 is not a SmallParcel) | false (15 > 10 kg) | false |
+| David | FastHandlingSignifier | FastCargoCarryingAbility, 30 kg | true | true | false (only fast handling) |
+| Alice | FragileTransportSignifier | FragileGoodsCarryingAbility, 20 kg | true | true | true |
+
+**Expected Bob outcome:** find 3 bodies, evaluate each, and register **only
+`aliceBody`** as a potential collaborator. This tests that Bob does not
+hard-code Charlie or simply select the first encountered signifier.
+The order in the output is not guaranteed because RDF is a set of triples.
+Note that Bob's goal-compatibility check is deliberately a hard-coded
+recognition of a SHACL destination-equality pattern, not general planning.
+
+No changes were made to `bob.asl` or `BodyWebClientArtifact.java`.
+
+**Important: restart the Yggdrasil server** after pulling changes. Its
+`config.local.json` is generated locally and must be rebuilt:
+
+```bash
+cd ~/BodyWeb-Ontology
+git pull origin experiment/jacamo-yggdrasil
+python3 experiments/jacamo-yggdrasil/yggdrasil/prepare.py
+```
+
+Restart the Java Yggdrasil process, then run Bob again in a separate terminal.

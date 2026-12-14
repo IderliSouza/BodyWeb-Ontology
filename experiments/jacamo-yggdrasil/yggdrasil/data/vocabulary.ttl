@@ -20,3 +20,10 @@ demo:destination a owl:ObjectProperty; rdfs:range hmas:Workspace .
 demo:currentWorkspace a owl:ObjectProperty; rdfs:range hmas:Workspace .
 demo:cargoMassKg a owl:DatatypeProperty; rdfs:range xsd:decimal .
 demo:capacityKg a owl:DatatypeProperty; rdfs:range xsd:decimal .
+
+demo:SmallParcel a owl:Class; rdfs:subClassOf td:Thing;
+  rdfs:label "Small parcel (not fragile goods)"@en .
+demo:LightCarryingAbility a owl:Class; rdfs:subClassOf bw:Ability .
+demo:FastCarryingAbility a owl:Class; rdfs:subClassOf bw:Ability .
+demo:FragileCarryingAbility a owl:Class; rdfs:subClassOf bw:Ability .
+demo:handledQuickly a owl:DatatypeProperty; rdfs:range xsd:boolean .

@@ -6,38 +6,38 @@
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-@prefix hctl: <https://www.w3.org/2019/wot/hypermedia#> .
-@prefix htv: <http://www.w3.org/2011/http#> .
 @prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/charlieBody#> .
 
+# Charlie now advertises SMALL-PARCEL handling, not fragile transport to a destination.
 <http://localhost:8080/workspaces/DockA/artifacts/charlieBody>
     a bw:Body, hmas:Artifact, td:Thing ;
-    bw:hasAbility ex:TransportUpTo20kg ;
-    hmas:exposesSignifier ex:FragileTransportSignifier .
+    bw:hasAbility ex:LightParcelCarryingAbility ;
+    hmas:exposesSignifier ex:SmallParcelSignifier .
 
-ex:TransportUpTo20kg a bw:Ability, demo:CarryingAbility ;
+ex:LightParcelCarryingAbility a bw:Ability, demo:LightCarryingAbility ;
     demo:payloadCapacity [
         a qudt:QuantityValue ;
-        qudt:numericValue 20.0 ;
+        qudt:numericValue 10.0 ;
         qudt:unit unit:KiloGM
     ] .
 
-ex:FragileTransportSignifier a hmas:Signifier ;
-    bw:recommendsContext ex:FragileGoodsContext ;
-    bw:signifies ex:TransportFragileGoods .
+ex:SmallParcelSignifier a hmas:Signifier ;
+    bw:recommendsContext ex:SmallParcelContext ;
+    bw:signifies ex:HandleSmallParcel .
 
-ex:TransportFragileGoods a bw:ObservableAffordance ;
+ex:HandleSmallParcel a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCapacity ;
-    bw:hasPostcondition ex:GoodsAtDestination, ex:GoodsUndamaged .
+    bw:hasPostcondition ex:GoodsUndamaged .
 
-ex:FragileGoodsContext a sh:NodeShape ;
-    sh:class demo:FragileGoods ;
+# This context does not match box01 (typed as demo:FragileGoods).
+ex:SmallParcelContext a sh:NodeShape ;
+    sh:class demo:SmallParcel ;
     sh:property [
         sh:path demo:awaitingTransport ;
         sh:hasValue true
     ] .
 
-# This shape is evaluated on Bob's LOCAL assessment graph, never on Charlie's body.
+# Kept so Bob can still evaluate the precondition WITHOUT a code change.
 ex:LoadWithinCapacity a sh:NodeShape ;
     sh:property [ sh:path demo:executor ;
         sh:minCount 1 ; sh:maxCount 1 ; sh:class bw:Body ] ;
@@ -50,10 +50,6 @@ ex:LoadWithinCapacity a sh:NodeShape ;
     sh:property [ sh:path demo:capacityKg ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:decimal ] .
-
-ex:GoodsAtDestination a sh:NodeShape ;
-    sh:property [ sh:path demo:currentWorkspace ;
-        sh:equals demo:destination ] .
 
 ex:GoodsUndamaged a sh:NodeShape ;
     sh:property [ sh:path demo:cargo ;
