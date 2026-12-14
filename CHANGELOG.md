@@ -1,13 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — BodyWeb semantics and executable JaCaMo/Yggdrasil demo
 
-- Added English, Portuguese and French selection to the static RDF Browser, with presentation-only translations of the interface and RDF descriptions.
+- Model observable agent behaviors with `bw:ObservableAffordance`, disjoint
+  from WoT `td:InteractionAffordance`.
+- Model context relevance, preconditions and postconditions as SHACL NodeShapes.
+- Align the consolidated SAMOD dataset, diagrams, competency queries and expected
+  query results with the revised vocabulary.
+- Publish the reproducible **Docker Compose** experiment that builds upstream
+  Yggdrasil and JaCaMo/Jason/Jena and demonstrates Bob selecting only Alice
+  among three bodies with distinct signifiers and abilities.
+- Expand semantic regression tests and distinguish the SAMOD design dataset
+  from the controlled execution dataset.
 
-- Generalized the fragile transport recommended context, preconditions and postconditions; updated scenario 2's expected results for Q5, Q7 and Q8.
-
-- Published a hyperlink-based RDF resource browser on GitHub Pages, generated from the ontology and warehouse dataset; added browser tests and deployment workflow from `main`.
-- Consolidated each SAMOD scenario, competency questions, glossary and recommendations into one document.
-- Removed `bw:requiresAbility` from ontology, dataset, conceptual diagram and the SPARQL dependency.
-- Revised Scenario 2 Q9 to report abilities Bob has that Charlie's signifier recommends.
-- Initial repository organization of the supplied BodyWeb ontology and warehouse scenarios.
+## 0.1.0 — Original warehouse BodyWeb model and static RDF browser

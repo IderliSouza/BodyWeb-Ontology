@@ -1,18 +1,14 @@
-# Scenario 1 — Conceptual diagram
-
-Reconstructed from the source figure in *Aplicação Cenário SAMOD*, p. 2. This is a conceptual view of the source, not a generated OWL class diagram.
+# Scenario 1 — Conceptual diagram (revised)
 
 ```mermaid
-flowchart TB
-    A["hmas:Agent"]
-    B["bw:Body"]
-    T["td:Thing"]
-    R["hmas:Artifact"]
-    W["hmas:Workspace"]
-    A -->|"bw:hasBody"| B
-    B -->|"rdfs:subClassOf"| T
-    B -->|"rdfs:subClassOf"| R
-    B -->|"hmas:isContainedIn (source figure)"| W
+flowchart TD
+    Agent["hmas:Agent"] -->|"bw:hasBody"| Body["bw:Body"]
+    Body -->|"rdfs:subClassOf"| Thing["td:Thing"]
+    Body -->|"rdfs:subClassOf"| Artifact["hmas:Artifact"]
+    Workspace["hmas:Workspace"] -->|"hmas:contains"| Body
+    Workspace -->|"hmas:contains"| Dock["Dock A / receiving area"]
 ```
 
-**Dataset implementation:** `ex:receivingArea hmas:contains ex:bobBody, ex:charlieBody, ex:davidBody`. The source figure labels the containment relation in the opposite direction; this distinction is retained rather than silently reconciled.
+This diagram illustrates the updated implementation, **not** an identical
+reproduction of the original SAMOD source illustration. Workspace containment
+uses the forward `hmas:contains` relationship, as in the dataset.

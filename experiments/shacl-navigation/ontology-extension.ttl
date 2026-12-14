@@ -1,25 +1,25 @@
 @prefix bw: <https://w3id.org/bodyWeb/> .
 @prefix hmas: <https://purl.org/hmas/> .
-@prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-# Experimental schema: NOT applied to ontology/bodyweb.ttl on main.
+# Compatibility shim for the earlier standalone Python experiment.
+# BodyWeb 0.2.0 already defines ObservableAffordance, disjointness and
+# the basic SHACL condition vocabulary in ontology/bodyweb.ttl.
+# This isolated experiment can load its own schema without fetching the
+# canonical vocabulary from the network.
+
 bw:ObservableAffordance a owl:Class ;
-  rdfs:label "Observable affordance"@en ;
   owl:disjointWith td:InteractionAffordance .
-
 bw:RecommendedContext rdfs:subClassOf sh:NodeShape .
-
-bw:signifies a owl:ObjectProperty ;
-  rdfs:domain hmas:Signifier ;
-  rdfs:range [ a owl:Class ;
-    owl:unionOf (bw:ObservableAffordance td:InteractionAffordance) ] .
-
+bw:Precondition rdfs:subClassOf sh:NodeShape .
+bw:Postcondition rdfs:subClassOf sh:NodeShape .
+bw:signifies a owl:ObjectProperty ; rdfs:domain hmas:Signifier .
 bw:hasPrecondition a owl:ObjectProperty ;
   rdfs:domain bw:ObservableAffordance ;
-  rdfs:range sh:NodeShape .
+  rdfs:range bw:Precondition .
 bw:hasPostcondition a owl:ObjectProperty ;
   rdfs:domain bw:ObservableAffordance ;
-  rdfs:range sh:NodeShape .
+  rdfs:range bw:Postcondition .
