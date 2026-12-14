@@ -1,0 +1,32 @@
+@prefix ex: <http://127.0.0.1:8765/id/> .
+@prefix demo: <https://example.org/bodyweb-demo/> .
+@prefix bw: <https://w3id.org/bodyWeb/> .
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Relevance of the signifier (Danai-style SHACL Core).
+ex:FragileGoodsContext a bw:RecommendedContext, sh:NodeShape ;
+  sh:class demo:FragileGoods ;
+  sh:property [ sh:path demo:awaitingTransport ; sh:hasValue true ] .
+
+# Generic assessment node: no URI of Charlie, box01 or ZoneB in either shape.
+# A caller must bind and normalize values from navigated RDF (same units).
+ex:LoadWithinCapacity a sh:NodeShape ;
+  sh:property [ sh:path demo:executor ; sh:minCount 1 ; sh:maxCount 1 ; sh:class bw:Body ] ;
+  sh:property [ sh:path demo:cargo ; sh:minCount 1 ; sh:maxCount 1 ; sh:class td:Thing ] ;
+  sh:property [ sh:path demo:cargoMassKg ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:datatype xsd:decimal ; sh:lessThanOrEquals demo:capacityKg ] ;
+  sh:property [ sh:path demo:capacityKg ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:datatype xsd:decimal ] .
+
+ex:GoodsAtDestination a sh:NodeShape ;
+  sh:property [ sh:path demo:currentWorkspace ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:class hmas:Workspace ; sh:equals demo:destination ] ;
+  sh:property [ sh:path demo:destination ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:class hmas:Workspace ] .
+
+ex:GoodsUndamaged a sh:NodeShape ;
+  sh:property [ sh:path demo:cargo ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:node [ sh:property [ sh:path demo:undamaged ; sh:hasValue true ] ] ] .

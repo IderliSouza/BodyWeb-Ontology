@@ -1,0 +1,42 @@
+@prefix ex: <http://127.0.0.1:8765/id/> .
+@prefix demo: <https://example.org/bodyweb-demo/> .
+@prefix bw: <https://w3id.org/bodyWeb/> .
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:warehouse a hmas:Workspace ; hmas:contains ex:DockA, ex:ZoneB .
+ex:DockA a hmas:Workspace ; hmas:contains ex:charlieBody, ex:box01 .
+ex:ZoneB a hmas:Workspace .
+
+ex:charlie a hmas:Agent ; bw:hasBody ex:charlieBody .
+ex:charlieBody a bw:Body ;
+  bw:hasAbility ex:TransportUpTo20kg ;
+  hmas:exposesSignifier ex:FragileTransportSignifier .
+
+ex:TransportUpTo20kg a bw:Ability, demo:CarryingAbility ;
+  demo:payloadCapacity [ a qudt:QuantityValue ;
+    qudt:numericValue 20.0 ; qudt:unit unit:KiloGM ] .
+
+ex:box01 a td:Thing, demo:FragileGoods ;
+  demo:awaitingTransport true ;
+  demo:undamaged true ;
+  demo:mass [ a qudt:QuantityValue ;
+    qudt:numericValue 15.0 ; qudt:unit unit:KiloGM ] .
+
+ex:FragileTransportSignifier a hmas:Signifier ;
+  bw:recommendsAbility ex:LogisticSupervisionAbility ;
+  bw:recommendsContext ex:FragileGoodsContext ;
+  bw:signifies ex:TransportFragileGoods, ex:SendMessage .
+
+ex:LogisticSupervisionAbility a bw:Ability .
+ex:TransportFragileGoods a bw:ObservableAffordance ;
+  bw:hasPrecondition ex:LoadWithinCapacity ;
+  bw:hasPostcondition ex:GoodsAtDestination, ex:GoodsUndamaged .
+
+# TD interaction is distinct; this proof of concept does NOT invoke SendMessage.
+ex:SendMessage a td:ActionAffordance ;
+  td:hasForm [ a <https://www.w3.org/2019/wot/hypermedia#Form> ;
+    <https://www.w3.org/2019/wot/hypermedia#hasTarget> <http://127.0.0.1:8765/disabled-message-endpoint> ] .
