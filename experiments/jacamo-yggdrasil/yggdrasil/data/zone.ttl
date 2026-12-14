@@ -1,0 +1,4 @@
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+<http://localhost:8080/workspaces/ZoneB> a hmas:Workspace ;
+  rdfs:label "Zone B (target of Bob's private goal)"@en .

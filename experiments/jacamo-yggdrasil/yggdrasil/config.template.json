@@ -1,0 +1,40 @@
+{
+  "http-config": {
+    "host": "localhost",
+    "port": 8080,
+    "base-uri": "http://localhost:8080/"
+  },
+  "notification-config": {
+    "enabled": false
+  },
+  "environment-config": {
+    "ontology": "hmas",
+    "enabled": false,
+    "workspaces": [
+      {
+        "name": "warehouse",
+        "representation": "__DATA__/warehouse.ttl"
+      },
+      {
+        "name": "DockA",
+        "parent-name": "warehouse",
+        "representation": "__DATA__/dock.ttl",
+        "artifacts": [
+          {
+            "name": "charlieBody",
+            "representation": "__DATA__/charlie.ttl"
+          },
+          {
+            "name": "box01",
+            "representation": "__DATA__/box.ttl"
+          }
+        ]
+      },
+      {
+        "name": "ZoneB",
+        "parent-name": "warehouse",
+        "representation": "__DATA__/zone.ttl"
+      }
+    ]
+  }
+}

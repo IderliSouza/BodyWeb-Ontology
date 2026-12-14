@@ -1,0 +1,8 @@
+mas bodyweb_demo {
+    agent bob: bob.asl {
+        focus: local.discovery
+    }
+    workspace local {
+        artifact discovery: bodyweb.BodyWebClientArtifact
+    }
+}

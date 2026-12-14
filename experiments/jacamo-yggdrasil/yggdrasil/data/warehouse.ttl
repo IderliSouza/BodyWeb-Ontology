@@ -1,0 +1,6 @@
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+<http://localhost:8080/workspaces/warehouse> a hmas:Workspace ;
+  rdfs:label "Warehouse"@en ;
+  hmas:contains <http://localhost:8080/workspaces/DockA>,
+                <http://localhost:8080/workspaces/ZoneB> .

@@ -1,0 +1,96 @@
+# JaCaMo + Yggdrasil + BodyWeb (experimental)
+
+**Status:** implementation prototype, not yet validated end-to-end against a live
+Yggdrasil instance. The existing Python SHACL experiment remains available
+in `../shacl-navigation/`. This branch does not change `main`.
+
+## Architecture
+
+- **Yggdrasil** serves *real HTTP RDF resources*: Warehouse, DockA,
+  ZoneB, and the two static artifacts CharlieBody and Box01.
+- **Bob** runs in **Jason/JaCaMo** with an internal goal: box01 at ZoneB.
+- A **CArtAgO artifact** (`BodyWebClientArtifact.java`) performs HTTP GET,
+  parses RDF using Apache Jena, evaluates the recommended-context and capacity
+  constraints through **Jena SHACL**, and returns three independent results.
+- **Jason** decides whether a discovered body is a potential collaborator.
+  No transport is performed, and Charlie does not accept a commitment.
+
+### 1. Start Yggdrasil (separate terminal)
+
+Requires Java 21+, Gradle 8.9+, and an Internet connection for dependencies.
+Clone the upstream platform separately, e.g.:
+
+```bash
+git clone https://github.com/Interactions-HSG/yggdrasil.git
+cd yggdrasil
+./gradlew shadowJar
+```
+
+From your BodyWeb-Ontology checkout, generate an absolute-path config:
+
+```bash
+python3 experiments/jacamo-yggdrasil/yggdrasil/prepare.py
+```
+
+Back in the upstream `yggdrasil` directory, launch the built Yggdrasil
+fat-JAR, using the **absolute path** printed by `prepare.py`:
+
+```bash
+java -jar build/libs/yggdrasil-0.0.0-SNAPSHOT-all.jar -conf /ABSOLUTE/PATH/TO/BodyWeb-Ontology/experiments/jacamo-yggdrasil/yggdrasil/config.local.json
+```
+
+The example uses `environment.enabled=false`, as documented by Yggdrasil,
+to create a **static RDF environment** for a first discovery-only experiment.
+This still uses real Yggdrasil workspace and artifact resources. It does NOT
+create Yggdrasil-side CArtAgO artifact instances or register Charlie as a
+running agent. JaCaMo runs Bob in a separate process.
+
+Verify the platform's actual resource paths before running Bob:
+
+```bash
+curl -H 'Accept: text/turtle' http://localhost:8080/workspaces/warehouse
+curl -H 'Accept: text/turtle' http://localhost:8080/workspaces/DockA
+curl -H 'Accept: text/turtle' http://localhost:8080/workspaces/DockA/artifacts/charlieBody
+curl -H 'Accept: text/turtle' http://localhost:8080/workspaces/DockA/artifacts/box01
+```
+
+If your Yggdrasil build maps nested workspaces/artifacts differently, adapt
+the documented resource URLs in `bob.asl` and the RDF data files. Those
+exact deployed URLs have not been independently exercised here.
+
+### 2. Run Bob in JaCaMo (second terminal)
+
+In `BodyWeb-Ontology/experiments/jacamo-yggdrasil`:
+
+```bash
+gradle runBob
+```
+
+The Gradle build uses JaCaMo 1.3.0 and Apache Jena 5.3.0.
+If Gradle is unavailable, you may use an existing compatible Gradle wrapper
+from a JaCaMo-generated project. Java 21 is required.
+
+Bob runs: `scanWorkspace(DockA)` → `bodyAt` → `assess`
+→ Jason decides `potential_collaborator(Body)`.
+
+### Design limitations
+
+1. The SHACL shapes are served together with the CharlieBody RDF document,
+   using dereferenceable fragment IRIs (`#FragileGoodsContext`,
+   `#LoadWithinCapacity`). The fragment is resolved from the fetched graph.
+2. The context is evaluated on Box01; the capacity precondition is evaluated on
+   Bob's *locally prepared* RDF assessment that joins QUDT mass/capacity data.
+   No SHACL-SPARQL query is used.
+3. Goal/postcondition matching is an **explicit implementation rule** looking
+   for `sh:path demo:currentWorkspace` and `sh:equals demo:destination`.
+   It does not claim general action-effect reasoning.
+4. Only the mass/capacity precondition is checked; route, reachability,
+   availability, commitment and real transportation are out of scope.
+5. The TD `SendMessage` Form is *illustrative only* and its target is not a
+   deployed endpoint in Yggdrasil; Bob does not invoke it.
+6. The external JaCaMo artifact and Yggdrasil workspace **are different
+   runtimes**. Future work could enable Yggdrasil-side CArtAgO integration
+   and register Charlie as a live agent.
+
+References: [Yggdrasil README](https://github.com/Interactions-HSG/yggdrasil),
+[JaCaMo Getting Started](https://jacamo-lang.github.io/getting-started).
