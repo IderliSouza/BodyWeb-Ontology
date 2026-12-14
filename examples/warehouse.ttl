@@ -2,27 +2,34 @@
 @prefix bw: <https://w3id.org/bodyWeb/> .
 @prefix hmas: <https://purl.org/hmas/> .
 @prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
-ex:warehouse a hmas:Workspace ;
-    hmas:contains ex:receivingArea, ex:ZoneB .
+# Consolidated SAMOD case (Bob, Charlie and David). The executable Docker
+# experiment is a controlled VARIANT with Alice as the matching candidate.
+ex:warehouse a hmas:Workspace ; hmas:contains ex:receivingArea, ex:ZoneB .
 ex:receivingArea a hmas:Workspace ;
     hmas:contains ex:DockA, ex:bobBody, ex:charlieBody, ex:davidBody .
-ex:DockA a hmas:Workspace ;
-    hmas:contains ex:electronicComponentBoxes .
+ex:DockA a hmas:Workspace ; hmas:contains ex:electronicComponentBoxes .
 ex:ZoneB a hmas:Workspace .
-ex:electronicComponentBoxes a td:Thing ;
-    rdfs:label "Five fragile electronic component boxes, approximately 15 kg each"@en .
 
-ex:bob a hmas:Agent ;
-    bw:hasBody ex:bobBody ;
+ex:electronicComponentBoxes a td:Thing, ex:FragileGoods ;
+    rdfs:label "Shipment of five fragile electronic-component boxes (15 kg each)"@en ;
+    ex:awaitingTransport true ; ex:undamaged true ;
+    ex:mass [ a qudt:QuantityValue ; qudt:numericValue 15.0 ; qudt:unit unit:KiloGM ] .
+ex:FragileGoods a rdfs:Class ; rdfs:label "Fragile goods"@en .
+ex:SmallParcel a rdfs:Class .
+
+ex:bob a hmas:Agent ; bw:hasBody ex:bobBody ;
     dcterms:description "Warehouse supervisor"@en .
 ex:charlie a hmas:Agent ; bw:hasBody ex:charlieBody .
 ex:david a hmas:Agent ; bw:hasBody ex:davidBody .
 
-ex:bobBody a bw:Body ;
-    bw:hasAbility ex:LogisticSupervisionAbility .
+ex:bobBody a bw:Body ; bw:hasAbility ex:LogisticSupervisionAbility .
 ex:charlieBody a bw:Body ;
     bw:hasAbility ex:TransportUpTo20kg, ex:GripperPressureControl, ex:TransportSpeedControl ;
     hmas:exposesSignifier ex:FragileTransportSignifier .
@@ -30,7 +37,8 @@ ex:davidBody a bw:Body ;
     bw:hasAbility ex:TransportUpTo20kg, ex:FastRoutePlanning, ex:CarryingAbility ;
     hmas:exposesSignifier ex:FastTransportSignifier .
 
-ex:TransportUpTo20kg a bw:Ability .
+ex:TransportUpTo20kg a bw:Ability ;
+    ex:payloadCapacity [ a qudt:QuantityValue ; qudt:numericValue 20.0 ; qudt:unit unit:KiloGM ] .
 ex:GripperPressureControl a bw:Ability .
 ex:TransportSpeedControl a bw:Ability .
 ex:FastRoutePlanning a bw:Ability .
@@ -40,32 +48,65 @@ ex:CarryingAbility a bw:Ability .
 ex:FragileTransportSignifier a hmas:Signifier ;
     bw:recommendsAbility ex:LogisticSupervisionAbility, ex:CarryingAbility ;
     bw:recommendsContext ex:FragileGoodsAwaitingTransport ;
-    bw:signifies ex:RequestFragileTransport, ex:JointFragileTransport .
-ex:FastTransportSignifier a hmas:Signifier .
-ex:FragileGoodsAwaitingTransport a bw:RecommendedContext ;
-    rdfs:label "Fragile goods awaiting transport"@en .
+    bw:signifies ex:TransportFragileGoods, ex:CooperativeFragileTransport .
+ex:FastTransportSignifier a hmas:Signifier ;
+    bw:recommendsContext ex:GoodsAwaitingTransport ;
+    bw:signifies ex:FastTransport .
+ex:GoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
+    sh:property [ sh:path ex:awaitingTransport ; sh:hasValue true ] .
+ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
+    rdfs:label "Fragile goods awaiting transport"@en ;
+    sh:class ex:FragileGoods ;
+    sh:property [ sh:path ex:awaitingTransport ; sh:hasValue true ] .
 
-ex:RequestFragileTransport a td:InteractionAffordance ;
-    bw:hasPrecondition ex:LoadWithinCarryingCapacity, ex:GoodsWithinGripperReach,
-        ex:RouteBetweenWorkspacesAvailable, ex:NoConflictingHigherPriorityTask ;
-    bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces, ex:GoodsRemainUndamaged .
-ex:JointFragileTransport a td:InteractionAffordance ;
-    bw:hasPrecondition ex:LoadWithinCarryingCapacity, ex:GoodsWithinGripperReach,
-        ex:CooperatingAgentAvailable, ex:RouteBetweenWorkspacesAvailable,
+# An observable behavior is not a remote Web API (td:ActionAffordance).
+ex:TransportFragileGoods a bw:ObservableAffordance ;
+    bw:hasPrecondition ex:LoadWithinCarryingCapacity,
+        ex:GoodsWithinGripperReach, ex:RouteBetweenWorkspacesAvailable,
         ex:NoConflictingHigherPriorityTask ;
     bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces, ex:GoodsRemainUndamaged .
+ex:CooperativeFragileTransport a bw:ObservableAffordance ;
+    bw:hasPrecondition ex:LoadWithinCarryingCapacity,
+        ex:GoodsWithinGripperReach, ex:RouteBetweenWorkspacesAvailable,
+        ex:NoConflictingHigherPriorityTask, ex:CooperatingAgentAvailable ;
+    bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces, ex:GoodsRemainUndamaged .
+ex:FastTransport a bw:ObservableAffordance ;
+    bw:hasPrecondition ex:LoadWithinCarryingCapacity ;
+    bw:hasPostcondition ex:GoodsHandledQuickly .
 
-ex:LoadWithinCarryingCapacity a bw:Precondition ;
-    rdfs:label "The load is within the executing body's carrying capacity"@en .
-ex:GoodsWithinGripperReach a bw:Precondition ;
-    rdfs:label "The goods are within reach of the executing body's gripper"@en .
-ex:RouteBetweenWorkspacesAvailable a bw:Precondition ;
-    rdfs:label "A permitted route between the requested source and destination workspaces is available"@en .
-ex:NoConflictingHigherPriorityTask a bw:Precondition ;
-    rdfs:label "The executing agent has no conflicting higher-priority task"@en .
-ex:CooperatingAgentAvailable a bw:Precondition ;
-    rdfs:label "A cooperating agent is available and agrees to assist with transport"@en .
-ex:GoodsTransferredBetweenWorkspaces a bw:Postcondition ;
-    rdfs:label "The goods have moved from the source workspace to the requested destination workspace"@en .
-ex:GoodsRemainUndamaged a bw:Postcondition ;
-    rdfs:label "The transported goods remain undamaged"@en .
+# Dynamic assessment parameters: the observer supplies a local focus node with
+# executor, cargo, mass, capacity, destination and currentWorkspace. SHACL Core
+# doesn't automatically join separate RDF documents or execute a transport task.
+ex:LoadWithinCarryingCapacity a bw:Precondition, sh:NodeShape ;
+    rdfs:label "Cargo mass is not greater than executor capacity"@en ;
+    sh:property [ sh:path ex:executor ; sh:minCount 1 ; sh:maxCount 1 ; sh:class bw:Body ] ;
+    sh:property [ sh:path ex:cargo ; sh:minCount 1 ; sh:maxCount 1 ; sh:class td:Thing ] ;
+    sh:property [ sh:path ex:cargoMassKg ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:decimal ; sh:lessThanOrEquals ex:capacityKg ] ;
+    sh:property [ sh:path ex:capacityKg ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:decimal ] .
+ex:GoodsWithinGripperReach a bw:Precondition, sh:NodeShape ;
+    rdfs:label "Goods must be within gripper reach"@en ;
+    sh:property [ sh:path ex:withinGripperReach ; sh:hasValue true ] .
+ex:RouteBetweenWorkspacesAvailable a bw:Precondition, sh:NodeShape ;
+    rdfs:label "An available permitted route must connect source and destination"@en ;
+    sh:property [ sh:path ex:routeAvailable ; sh:hasValue true ] .
+ex:NoConflictingHigherPriorityTask a bw:Precondition, sh:NodeShape ;
+    rdfs:label "No conflicting higher-priority task"@en ;
+    sh:property [ sh:path ex:hasPriorityConflict ; sh:hasValue false ] .
+ex:CooperatingAgentAvailable a bw:Precondition, sh:NodeShape ;
+    rdfs:label "Another willing and available agent must be present"@en ;
+    sh:property [ sh:path ex:cooperatorAvailable ; sh:hasValue true ] .
+
+ex:GoodsTransferredBetweenWorkspaces a bw:Postcondition, sh:NodeShape ;
+    rdfs:label "Cargo located in the requested destination workspace"@en ;
+    sh:property [ sh:path ex:currentWorkspace ; sh:minCount 1 ;
+                  sh:equals ex:destination ] ;
+    sh:property [ sh:path ex:destination ; sh:minCount 1 ; sh:class hmas:Workspace ] .
+ex:GoodsRemainUndamaged a bw:Postcondition, sh:NodeShape ;
+    rdfs:label "Goods remain undamaged"@en ;
+    sh:property [ sh:path ex:cargo ; sh:node [
+        sh:property [ sh:path ex:undamaged ; sh:hasValue true ]
+    ] ] .
+ex:GoodsHandledQuickly a bw:Postcondition, sh:NodeShape ;
+    sh:property [ sh:path ex:handledQuickly ; sh:hasValue true ] .

@@ -1,34 +1,28 @@
-# Scenario 2 — Conceptual diagram
+# Scenario 2 — Updated conceptual diagram
 
-Conceptual transcription of the figure in *Aplicação Cenário SAMOD*, p. 8. This diagram focuses on relationships rather than the multiplicity markers visible in the original illustration; no OWL cardinality restrictions are asserted in the published ontology.
+This diagram reflects the current BodyWeb vocabulary, **not** an untouched
+transcription of the earlier SAMOD source illustration.
 
 ```mermaid
-flowchart TB
-    A["hmas:Agent"]
-    B["bw:Body"]
-    T["td:Thing"]
-    Art["hmas:Artifact"]
-    RP["hmas:ResourceProfile"]
-    W["hmas:Workspace"]
-    S["hmas:Signifier"]
-    Ab["bw:Ability"]
-    C["bw:RecommendedContext"]
-    IA["td:InteractionAffordance"]
-    Pre["bw:Precondition"]
-    Post["bw:Postcondition"]
-
-    A -->|"bw:hasBody"| B
-    B -->|"rdfs:subClassOf"| T
-    B -->|"rdfs:subClassOf"| Art
-    B -->|"rdfs:subClassOf"| RP
-    W -->|"hmas:contains"| B
-    B -->|"bw:hasAbility"| Ab
-    B -->|"hmas:exposesSignifier"| S
-    S -->|"bw:recommendsAbility"| Ab
-    S -->|"bw:recommendsContext"| C
-    S -->|"bw:signifies"| IA
-    IA -->|"bw:hasPrecondition"| Pre
-    IA -->|"bw:hasPostcondition"| Post
+flowchart TD
+    Agent["hmas:Agent"] -->|"bw:hasBody"| Body["bw:Body"]
+    Body -->|"rdfs:subClassOf"| Thing["td:Thing"]
+    Body -->|"rdfs:subClassOf"| Artifact["hmas:Artifact"]
+    Body -->|"rdfs:subClassOf"| Profile["hmas:ResourceProfile"]
+    Workspace["hmas:Workspace"] -->|"hmas:contains"| Body
+    Body -->|"bw:hasAbility"| Ability["bw:Ability"]
+    Body -->|"hmas:exposesSignifier"| Signifier["hmas:Signifier"]
+    Signifier -->|"bw:recommendsAbility"| Ability
+    Signifier -->|"bw:recommendsContext"| Context["bw:RecommendedContext / sh:NodeShape"]
+    Signifier -->|"bw:signifies"| Observable["bw:ObservableAffordance"]
+    Signifier -.->|"bw:signifies (when an HTTP API exists)"| TD["td:InteractionAffordance"]
+    Observable -->|"bw:hasPrecondition"| Pre["bw:Precondition / sh:NodeShape"]
+    Observable -->|"bw:hasPostcondition"| Post["bw:Postcondition / sh:NodeShape"]
 ```
 
-**Implementation note:** the diagram adopts the predicates used by the currently published BodyWeb Turtle, including workspace-to-body `hmas:contains`, and uses the `bw:` namespace for its local relationships. This is an implementation-aligned transcription, not a pixel-identical reproduction of the PDF figure.
+**Important:** ObservableAffordance and TD InteractionAffordance are disjoint.
+A signifier may point to either, but a behavior observed through a body is
+not automatically a directly callable Web operation. Context shapes indicate
+relevance; precondition shapes describe requirements; postconditions describe
+expected effects. SHACL validation and goal matching take place in the
+observer, not as automated inference performed by the ontology.

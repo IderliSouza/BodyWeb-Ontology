@@ -1,134 +1,83 @@
 @prefix bw: <https://w3id.org/bodyWeb/> .
 @prefix hmas: <https://purl.org/hmas/> .
 @prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
-<https://w3id.org/bodyWeb/>
-    a owl:Ontology ;
+<https://w3id.org/bodyWeb/> a owl:Ontology ;
     rdfs:label "BodyWeb Ontology"@en ;
-    owl:versionInfo "0.1.0" ;
-    rdfs:comment """
-        An ontology for representing the embodiment of autonomous
-        agents on the Web, supporting the manifestation of bodily
-        abilities, interaction possibilities, autonomy and cooperation.
-    """@en ;
-    owl:imports
-        <https://purl.org/hmas/core>,
-        <https://www.w3.org/2019/wot/td> ;
-    dcterms:references
-        <https://arxiv.org/abs/2302.06970>,
-        <https://w3id.org/interactions/ontologies/signifiers/v1> .
+    owl:versionInfo "0.2.0" ;
+    rdfs:comment "An ontology for describing autonomous agents' Web bodies, their abilities, signifiers and advertised observable or Web-interaction affordances."@en ;
+    owl:imports <https://purl.org/hmas/core>, <https://www.w3.org/2019/wot/td> ;
+    dcterms:references <https://w3id.org/interactions/ontologies/signifiers/v1> .
 
-bw:Body
-    a owl:Class ;
+bw:Body a owl:Class ;
     rdfs:label "Body"@en ;
-    rdfs:comment """
-        An entity through which an agent manifests its characteristics,
-        abilities and interaction possibilities on the Web.
-    """@en ;
+    rdfs:comment "A Web representation of the embodied abilities and affordances of an autonomous agent; a body is not itself an agent."@en ;
     rdfs:subClassOf td:Thing, hmas:Artifact, hmas:ResourceProfile .
 
-bw:Ability
-    a owl:Class ;
+bw:Ability a owl:Class ;
     rdfs:label "Ability"@en ;
-    rdfs:comment """
-        An ability that enables an agent to perform a behavior
-        through its body.
-    """@en .
+    rdfs:comment "An ability manifested by an agent through its body."@en .
 
-bw:RecommendedContext
-    a owl:Class ;
+bw:ObservableAffordance a owl:Class ;
+    rdfs:label "Observable affordance"@en ;
+    rdfs:comment "An agent behavior or effect advertised by its body, without implying a directly invocable Web operation. This is distinct from a WoT InteractionAffordance."@en ;
+    owl:disjointWith td:InteractionAffordance .
+
+bw:RecommendedContext a owl:Class ;
     rdfs:label "Recommended context"@en ;
-    rdfs:comment """
-        A situation concerning agents and their environment
-        that supports the assessment of a signifier's relevance.
-    """@en .
+    rdfs:subClassOf sh:NodeShape ;
+    rdfs:comment "A SHACL node shape used to evaluate the relevance of a signifier in an observer's situation; relevance is not an affordance precondition."@en .
 
-bw:Precondition
-    a owl:Class ;
+bw:Precondition a owl:Class ;
     rdfs:label "Precondition"@en ;
-    rdfs:comment """
-        A condition established by an agent for the realization
-        of an interaction, concerning bodily, environmental,
-        mental or cooperative aspects.
-    """@en .
+    rdfs:subClassOf sh:NodeShape ;
+    rdfs:comment "A SHACL shape describing conditions to be checked before an advertised behavior."@en .
 
-bw:Postcondition
-    a owl:Class ;
+bw:Postcondition a owl:Class ;
     rdfs:label "Postcondition"@en ;
-    rdfs:comment """
-        A desired situation expected to hold after the
-        successful realization of an interaction.
-    """@en .
+    rdfs:subClassOf sh:NodeShape ;
+    rdfs:comment "A SHACL shape describing an expected state or effect of a behavior; it does not ensure the behavior is executed."@en .
 
-bw:hasBody
-    a owl:ObjectProperty ;
+bw:hasBody a owl:ObjectProperty ;
     rdfs:label "has body"@en ;
-    rdfs:domain hmas:Agent ;
-    rdfs:range bw:Body ;
-    rdfs:comment """
-        Associates an agent with a body through which it
-        perceives and interacts with the environment.
-    """@en .
+    rdfs:domain hmas:Agent ; rdfs:range bw:Body ;
+    rdfs:comment "Associates an autonomous agent with its Web body."@en .
 
-bw:hasAbility
-    a owl:ObjectProperty ;
+bw:hasAbility a owl:ObjectProperty ;
     rdfs:label "has ability"@en ;
-    rdfs:domain bw:Body ;
-    rdfs:range bw:Ability ;
-    rdfs:comment "Associates a body with an ability manifested by it."@en .
+    rdfs:domain bw:Body ; rdfs:range bw:Ability ;
+    rdfs:comment "Connects a body with an ability it manifests."@en .
 
-bw:recommendsAbility
-    a owl:ObjectProperty ;
+bw:recommendsAbility a owl:ObjectProperty ;
     rdfs:label "recommends ability"@en ;
-    rdfs:domain hmas:Signifier ;
-    rdfs:range bw:Ability ;
-    rdfs:comment """
-        Associates a signifier with an ability recommended
-        to other agents for assessing relevant interaction
-        and cooperation possibilities.
-    """@en .
+    rdfs:domain hmas:Signifier ; rdfs:range bw:Ability ;
+    rdfs:comment "Recommends an observer's ability for understanding or using a signifier, not a mandatory capability."@en .
 
-bw:recommendsContext
-    a owl:ObjectProperty ;
+bw:recommendsContext a owl:ObjectProperty ;
     rdfs:label "recommends context"@en ;
-    rdfs:domain hmas:Signifier ;
-    rdfs:range bw:RecommendedContext ;
-    rdfs:comment """
-        Associates a signifier with a situation in which
-        it is considered relevant.
-    """@en .
+    rdfs:domain hmas:Signifier ; rdfs:range bw:RecommendedContext ;
+    rdfs:comment "Connects a signifier with a SHACL shape indicating a relevant observation context."@en .
 
-bw:signifies
-    a owl:ObjectProperty ;
+# No rdfs:range td:InteractionAffordance here: that would incorrectly type
+# every observable behavior as a WoT interface, contradicting disjointness.
+bw:signifies a owl:ObjectProperty ;
     rdfs:label "signifies"@en ;
     rdfs:domain hmas:Signifier ;
-    rdfs:range td:InteractionAffordance ;
-    rdfs:comment """
-        Associates a signifier with an interaction possibility
-        manifested through the body of an agent.
-    """@en .
+    rdfs:comment "Connects a signifier to an observable affordance or a TD interaction affordance. The alternatives must remain distinguishable."@en .
 
-bw:hasPrecondition
-    a owl:ObjectProperty ;
+bw:hasPrecondition a owl:ObjectProperty ;
     rdfs:label "has precondition"@en ;
-    rdfs:domain td:InteractionAffordance ;
+    rdfs:domain bw:ObservableAffordance ;
     rdfs:range bw:Precondition ;
-    rdfs:comment """
-        Associates an interaction affordance with a condition
-        established for its realization.
-    """@en .
+    rdfs:comment "Associates an advertised observable behavior with a SHACL precondition."@en .
 
-bw:hasPostcondition
-    a owl:ObjectProperty ;
+bw:hasPostcondition a owl:ObjectProperty ;
     rdfs:label "has postcondition"@en ;
-    rdfs:domain td:InteractionAffordance ;
+    rdfs:domain bw:ObservableAffordance ;
     rdfs:range bw:Postcondition ;
-    rdfs:comment """
-        Associates an interaction affordance with a desired
-        situation expected after its successful realization.
-    """@en .
+    rdfs:comment "Associates an advertised observable behavior with a SHACL expected-state condition."@en .

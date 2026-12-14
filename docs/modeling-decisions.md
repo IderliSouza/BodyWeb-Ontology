@@ -1,12 +1,44 @@
-# Modeling decisions and limitations
+# Modeling decisions and limitations (v0.2)
 
-- Bodies, rather than agents directly, are contained in workspaces. Co-location is used as a proxy for observability.
-- Abilities are associated with bodies; signifiers recommend abilities and contexts; affordances specify preconditions and postconditions; recommended abilities are not mandatory interaction requirements.
-- Conditions are reusable named resources described by natural-language labels, independent of fixed actors, cargo sizes, or workspace names; their satisfaction is not evaluated.
-- Bob's Dock A → Storage Zone B shipment defines a concrete task objective. Source and destination are not yet bound as formal parameters of Charlie's affordances; descriptive RDF conditions alone do not enable automatic execution.
-- The supervisor role is a textual description. David’s signifier is only partially modeled.
-- Body is a subclass of Thing, Artifact and ResourceProfile; compatibility with imported axioms requires further validation.
-- The scenarios share a consolidated ontology and dataset; historical iteration snapshots are not available in the supplied archive.
-- Q9 checks the intersection between Bob's bodily abilities and the abilities recommended by Charlie's signifier. This indicates relevance, not guaranteed eligibility or acceptance.
+## Semantic distinctions
 
-The original Portuguese SAMOD documents remain available in the distributed project ZIP until their binary copies are uploaded to GitHub.
+- A `bw:Body` is the Web embodiment of a `hmas:Agent`, not an agent itself.
+  A body specializes `td:Thing`, `hmas:Artifact`, and `hmas:ResourceProfile`.
+- Abilities belong to **bodies** via `bw:hasAbility`. Signifiers are exposed
+  through `hmas:exposesSignifier`; `bw:recommendsAbility` names a recommended
+  observer ability, not a compulsory condition.
+- `bw:ObservableAffordance` describes a behavior/effect an agent might execute.
+  It is **disjoint with** `td:InteractionAffordance`, which describes a Web
+  interaction such as a callable TD action. `bw:signifies` does not force both
+  kinds to be the same RDF type.
+- `bw:RecommendedContext`, `bw:Precondition` and `bw:Postcondition`
+  specialize `sh:NodeShape`. Context assesses **relevance**, not eligibility;
+  preconditions describe eligibility; postconditions specify expected results.
+- The example uses QUDT kilograms and SHACL Core comparisons. Dynamic values
+  are projected by the evaluating agent into a local assessment graph before
+  SHACL validation. The ontology does not implement such data binding itself.
+- An agent's private goal belongs in the BDI agent. Comparing that goal with
+  RDF-described postconditions is an **application-level reasoning** decision;
+  the JaCaMo demo has a purpose-built match rule, not generic goal planning.
+
+## Source and execution boundaries
+
+- The consolidated **SAMOD** example in `examples/warehouse.ttl` contains
+  Bob, Charlie and David, as in its design scenario. Its 12 SPARQL competency
+  queries and expected results are maintained against this dataset.
+- The **Docker JaCaMo + Yggdrasil** execution is an explicit controlled
+  variation: Bob sees Alice (matching), David (capable but mismatched effect)
+  and Charlie (insufficient capacity and context). It uses localhost HTTP IRIs
+  rather than the static SAMOD example namespace.
+- The executable example does not transport boxes or model live Yggdrasil
+  agents. The Yggdrasil resources are static workspace/artifact descriptions;
+  Bob is a live Jason/JaCaMo agent in a separate runtime.
+- An explicit agent runtime, message acceptance, reachable routes, dynamic
+  environmental state, and full OWL imports/reasoner consistency have **not**
+  been validated as generalized features. Executable SHACL support in the
+  Docker demo currently covers context and mass/capacity only.
+- RDF containment is workspace-to-body (`hmas:contains`); the inverse
+  `hmas:isContainedIn` is not silently inferred in the examples.
+
+The initial source scenarios and the original diagrams are historical design
+material; this repository now documents the revised ontology and implementation.

@@ -9,13 +9,13 @@
       {
         "affordance": {
           "type": "uri",
-          "value": "https://example.org/warehouse/RequestFragileTransport"
+          "value": "https://example.org/warehouse/TransportFragileGoods"
         }
       },
       {
         "affordance": {
           "type": "uri",
-          "value": "https://example.org/warehouse/JointFragileTransport"
+          "value": "https://example.org/warehouse/CooperativeFragileTransport"
         }
       }
     ]
