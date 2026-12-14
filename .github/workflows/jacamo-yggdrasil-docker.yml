@@ -18,7 +18,7 @@ jobs:
       - name: Validate Compose model
         run: docker compose config --quiet
       - name: Build both complete images
-        run: docker compose build --parallel --progress plain
+        run: docker compose --progress plain build --parallel
       - name: Start Yggdrasil, wait until healthy, and run Bob
         run: docker compose up -d --no-build --wait --wait-timeout 180
       - name: Assert all three bodies were evaluated and only Alice chosen
