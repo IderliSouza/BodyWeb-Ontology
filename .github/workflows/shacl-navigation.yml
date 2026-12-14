@@ -1,7 +1,7 @@
 name: SHACL hypermedia navigation experiment
 on:
   push:
-    branches: [experiment/shacl-hypermedia-navigation]
+    branches: [main, experiment/shacl-hypermedia-navigation]
   workflow_dispatch:
 jobs:
   demo:

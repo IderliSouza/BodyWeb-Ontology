@@ -1,10 +1,7 @@
 name: Live Yggdrasil RDF integration
+# Legacy non-container workflow kept available for manual diagnosis.
+# Docker Compose is the supported end-to-end CI on main.
 on:
-  push:
-    branches: [experiment/jacamo-yggdrasil]
-    paths:
-      - 'experiments/jacamo-yggdrasil/**'
-      - '.github/workflows/jacamo-yggdrasil-live.yml'
   workflow_dispatch:
 jobs:
   live:
