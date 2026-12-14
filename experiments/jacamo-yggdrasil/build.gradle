@@ -25,3 +25,9 @@ tasks.register('runBob', JavaExec) {
     args 'main.jcm'
     workingDir projectDir
 }
+
+tasks.register('copyRuntimeDeps', Copy) {
+    group = 'build'
+    from configurations.runtimeClasspath
+    into layout.buildDirectory.dir('runtime-libs')
+}

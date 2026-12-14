@@ -1,0 +1,29 @@
+name: bodyweb-jacamo-yggdrasil
+
+services:
+  yggdrasil:
+    build:
+      context: .
+      dockerfile: docker/yggdrasil.Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "-H", "Accept: text/turtle", "http://127.0.0.1:8080/workspaces/DockA"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+      start_period: 45s
+    init: true
+
+  bob:
+    build:
+      context: .
+      dockerfile: docker/bob.Dockerfile
+    # Deliberately share Yggdrasil's network namespace:
+    # published RDF and the *unchanged* Bob agent refer to localhost:8080.
+    # In separate container networks localhost would point to Bob itself.
+    network_mode: "service:yggdrasil"
+    depends_on:
+      yggdrasil:
+        condition: service_healthy
+    init: true

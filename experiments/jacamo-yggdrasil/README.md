@@ -1,7 +1,22 @@
+## Docker Compose (recommended)
+
+```bash
+cd experiments/jacamo-yggdrasil
+docker compose up --build
+```
+
+This builds **both** Yggdrasil and JaCaMo/Jena from source, loads the complete
+RDF environment, waits for DockA to respond over HTTP, and runs unchanged Bob.
+First stop any existing host Yggdrasil on port 8080. Docker Compose alone is
+sufficient: no host Gradle, Java, or manually generated config is required.
+Full details: [docker/README.md](docker/README.md).
+
+---
+
 # JaCaMo + Yggdrasil + BodyWeb (experimental)
 
-**Status:** implementation prototype, not yet validated end-to-end against a live
-Yggdrasil instance. The existing Python SHACL experiment remains available
+**Status:** integration exercised manually with three bodies; Docker Compose
+build/run workflow provided. The existing Python SHACL experiment remains available
 in `../shacl-navigation/`. This branch does not change `main`.
 
 ## Architecture
