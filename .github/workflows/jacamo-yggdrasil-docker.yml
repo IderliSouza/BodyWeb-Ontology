@@ -1,0 +1,49 @@
+name: Docker Compose JaCaMo Yggdrasil integration
+on:
+  push:
+    branches: [experiment/jacamo-yggdrasil]
+    paths:
+      - 'experiments/jacamo-yggdrasil/**'
+      - '.github/workflows/jacamo-yggdrasil-docker.yml'
+  workflow_dispatch:
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: experiments/jacamo-yggdrasil
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose model
+        run: docker compose config --quiet
+      - name: Build both complete images
+        run: docker compose build --parallel --progress plain
+      - name: Start Yggdrasil, wait until healthy, and run Bob
+        run: docker compose up -d --no-build --wait --wait-timeout 180
+      - name: Assert all three bodies were evaluated and only Alice chosen
+        run: |
+          set -eu
+          for i in $(seq 1 50); do
+            docker compose logs --no-color bob > /tmp/bodyweb-bob.log
+            if grep -q 'discovery and evaluation completed' /tmp/bodyweb-bob.log; then
+              break
+            fi
+            sleep 3
+          done
+          cat /tmp/bodyweb-bob.log
+          grep -q 'found 3 body resource(s)' /tmp/bodyweb-bob.log
+          grep -q 'candidate found: http://localhost:8080/workspaces/DockA/artifacts/aliceBody' /tmp/bodyweb-bob.log
+          grep -q 'charlieBody context=false capacity=false postcondition_matches_goal=false' /tmp/bodyweb-bob.log
+          grep -q 'davidBody context=true capacity=true postcondition_matches_goal=false' /tmp/bodyweb-bob.log
+          grep -q 'aliceBody context=true capacity=true postcondition_matches_goal=true' /tmp/bodyweb-bob.log
+          test "$(grep -c 'candidate found:' /tmp/bodyweb-bob.log)" -eq 1
+          echo 'PASS: full Docker environment; only Alice was selected.'
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker compose ps || true
+          docker compose logs --no-color || true
+      - name: Shut down Compose
+        if: always()
+        run: docker compose down --remove-orphans
