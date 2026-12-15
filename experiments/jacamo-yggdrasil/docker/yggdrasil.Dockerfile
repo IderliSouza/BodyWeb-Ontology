@@ -9,6 +9,9 @@ RUN git init . \
     && git fetch --depth 1 origin "${YGGDRASIL_REV}" \
     && git checkout --detach FETCH_HEAD \
     && chmod +x ./gradlew
+COPY docker/bodyweb-yggdrasil.patch /tmp/bodyweb-yggdrasil.patch
+RUN git apply --check /tmp/bodyweb-yggdrasil.patch \
+    && git apply /tmp/bodyweb-yggdrasil.patch
 RUN ./gradlew shadowJar --no-daemon
 
 # Generate a container-specific Yggdrasil configuration from the SAME

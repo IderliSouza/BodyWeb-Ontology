@@ -29,6 +29,15 @@ semantic description. Other JaCaMo agents can focus on the body artifact to
 perceive `bodyURI`, HTTP GET the RDF and navigate the links. Remote Web
 agents need only the Yggdrasil workspace containment links.
 
+The Docker build applies a small checked-in patch to the pinned upstream
+Yggdrasil. A Turtle POST whose allocated resource IRI has type `bw:Body`
+stores the agent's RDF graph without generic ResourceProfile, management
+signifiers, HTTP forms, or the extra `#artifact` identity. The workspace
+retains a direct `hmas:contains` link to the canonical body IRI, so discovery
+still works. Generic non-body resources preserve their standard representation.
+The publisher verifies RDF graph isomorphism after HTTP GET (including
+blank nodes), so extra or missing triples cause publication to fail.
+
 The following relationships belong **only to RDF**, not Java fields:
 - `bw:hasBody` links the `hmas:Agent` resource to its `bw:Body`.
 - `bw:hasLocation` links the body to DockA (an `hmas:Workspace`).

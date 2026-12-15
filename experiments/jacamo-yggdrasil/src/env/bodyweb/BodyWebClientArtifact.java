@@ -134,9 +134,11 @@ public class BodyWebClientArtifact extends Artifact {
                         current.statusCode());
             }
             Model stored = get(uri);
-            if (!stored.contains(stored.createResource(uri), RDF.type,
-                    stored.createResource(BW + "Body"))) {
-                throw new IllegalStateException("Server did not persist bw:Body at " + uri);
+            // Graph equality ignores blank node labels and Turtle formatting.
+            // Any generated management triples (or missing triples) fail publication.
+            if (!expected.isIsomorphicWith(stored)) {
+                throw new IllegalStateException("Server RDF differs from the owned body at " + uri
+                        + " (expected " + expected.size() + " triples, received " + stored.size() + ")");
             }
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
@@ -153,9 +155,8 @@ public class BodyWebClientArtifact extends Artifact {
                               OpFeedbackParam<Integer> count) {
         bodies.clear();
         Model dock = get(workspaceUri);
-        // Yggdrasil POST enriches the workspace using workspace#workspace
-        // hmas:contains artifact#artifact. Normalize the object IRI to the
-        // HTTP resource before reading its bw:Body type. Static box01 remains.
+        // BodyWeb bodies are contained by their canonical body URI. Generic
+        // artifacts may still use #artifact; normalize those for HTTP GET.
         Set<String> candidateUris = new LinkedHashSet<>();
         StmtIterator contained = dock.listStatements(null, p(HMAS + "contains"), (RDFNode) null);
         while (contained.hasNext()) {

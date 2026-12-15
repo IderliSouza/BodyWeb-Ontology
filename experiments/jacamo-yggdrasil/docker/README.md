@@ -21,7 +21,11 @@ and box01 represents one 15 kg fragile shipment item. See the parent
 README for the deliberate minimal subset of the SAMOD model.
 
 Native Yggdrasil HTTP agent join is disabled; agents join JaCaMo and
-publish RDF artifacts to Yggdrasil by HTTP POST. JaCaMo shares Yggdrasil's
+publish RDF body descriptions to Yggdrasil by HTTP POST. The Docker image
+applies `docker/bodyweb-yggdrasil.patch` to its pinned upstream revision.
+Only `bw:Body` publications bypass the generic profile builder. Their RDF
+is checked against the original agent-owned graph, and containment is
+registered on the workspace with the body URI directly. JaCaMo shares Yggdrasil's
 network namespace to resolve `localhost:8080` consistently.
 
 For logs: `docker compose logs -f bob`.
