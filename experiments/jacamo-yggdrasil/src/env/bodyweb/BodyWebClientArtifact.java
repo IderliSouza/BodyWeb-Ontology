@@ -179,6 +179,17 @@ public class BodyWebClientArtifact extends Artifact {
                     && observerAgent.equals(recipient.getString())) {
                 continue;
             }
+            // The description must expose an agent-to-body link. This also
+            // lets external agents navigate back from body RDF to its owner.
+            StmtIterator owners = bodyGraph.listStatements(null, p(BW + "hasBody"), candidateBody);
+            if (!owners.hasNext()) {
+                throw new IllegalStateException("Body has no RDF agent association: " + candidateUri);
+            }
+            // Workspace location is part of the RDF model, not Java fields.
+            if (!bodyGraph.contains(candidateBody, p(BW + "hasLocation"),
+                    bodyGraph.createResource(workspaceUri))) {
+                throw new IllegalStateException("Body location does not match workspace: " + candidateUri);
+            }
             bodies.add(candidateUri);
         }
         count.set(bodies.size());

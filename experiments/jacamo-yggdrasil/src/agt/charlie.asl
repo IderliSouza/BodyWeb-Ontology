@@ -1,17 +1,10 @@
-// Charlie's BDI beliefs mirror his published BodyWeb body.
+// The CArtAgO charlieBody artifact holds the URI to Charlie's RDF body.
+// Abilities, signifiers and advertised affordances are described in RDF.
 // Being requested does not mean transport has been executed.
-body_uri("http://localhost:8080/workspaces/DockA/artifacts/charlieBody").
-ability(transport_up_to_20kg).
-ability(gripper_pressure_control).
-ability(transport_speed_control).
-capacity_kg(20).
-signifier(fragile_transport_signifier).
-observable_affordance(transport_fragile_goods).
-
 !ready.
 
 +!ready
-    <- publishBody("charlie", BodyURI);
+    <- publish(BodyURI)[artifact_name(charlieBody)];
        .print("CHARLIE: BODY PUBLISHED at ", BodyURI);
        .print("CHARLIE: READY — fragile transport; capacity=20 kg.").
 

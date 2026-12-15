@@ -1,16 +1,10 @@
-// David advertises fast handling, not a destination guarantee.
-body_uri("http://localhost:8080/workspaces/DockA/artifacts/davidBody").
-ability(transport_up_to_20kg).
-ability(fast_route_planning).
-ability(carrying).
-capacity_kg(20).
-signifier(fast_transport_signifier).
-observable_affordance(fast_transport).
-
+// The CArtAgO davidBody artifact holds the URI to David's RDF body.
+// BodyWeb semantics are obtained by dereferencing that URI, not by
+// mirroring abilities and signifiers in Jason beliefs.
 !ready.
 
 +!ready
-    <- publishBody("david", BodyURI);
+    <- publish(BodyURI)[artifact_name(davidBody)];
        .print("DAVID: BODY PUBLISHED at ", BodyURI);
        .print("DAVID: READY — fast transport; capacity=20 kg.").
 

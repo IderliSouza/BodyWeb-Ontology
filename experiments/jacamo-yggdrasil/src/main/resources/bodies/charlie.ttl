@@ -9,9 +9,13 @@
 @prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/charlieBody#> .
 
 # Minimum executable subset of the SAMOD Charlie model.
+<http://localhost:8080/workspaces/DockA/artifacts/charlieBody#agent> a hmas:Agent ;
+    bw:hasBody <http://localhost:8080/workspaces/DockA/artifacts/charlieBody> .
+
 <http://localhost:8080/workspaces/DockA/artifacts/charlieBody>
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "charlie" ;
+    bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
     bw:hasAbility ex:TransportUpTo20kg,
                   ex:GripperPressureControl, ex:TransportSpeedControl ;
     hmas:exposesSignifier ex:FragileTransportSignifier .

@@ -5,9 +5,13 @@
 @prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/bobBody#> .
 
 # SAMOD warehouse supervisor. Bob is not a potential transport collaborator.
+<http://localhost:8080/workspaces/DockA/artifacts/bobBody#agent> a hmas:Agent ;
+    bw:hasBody <http://localhost:8080/workspaces/DockA/artifacts/bobBody> .
+
 <http://localhost:8080/workspaces/DockA/artifacts/bobBody>
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "bob" ;
+    bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
     bw:hasAbility ex:LogisticSupervisionAbility .
 
 ex:LogisticSupervisionAbility a bw:Ability .

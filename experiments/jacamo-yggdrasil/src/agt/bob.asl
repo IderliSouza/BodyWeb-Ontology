@@ -3,7 +3,7 @@
 
 +!find_collaborator
     <- .print("BOB: entering DockA; my goal is box01 at ZoneB.");
-       publishBody("bob", MyBody);
+       publish(MyBody)[artifact_name(bobBody)];
        .print("BOB: BODY PUBLISHED at ", MyBody);
        !await_publications.
 

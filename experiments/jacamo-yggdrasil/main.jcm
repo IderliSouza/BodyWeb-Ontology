@@ -1,16 +1,23 @@
 mas bodyweb_demo {
-    // Only the three agents from the SAMOD warehouse scenarios.
+    // Each agent owns one CArtAgO body artifact. Discovery is a shared service,
+    // not the body of any particular agent.
     agent bob: bob.asl {
         focus: local.discovery
+        focus: local.bobBody
     }
     agent charlie: charlie.asl {
         focus: local.discovery
+        focus: local.charlieBody
     }
     agent david: david.asl {
         focus: local.discovery
+        focus: local.davidBody
     }
 
     workspace local {
         artifact discovery: bodyweb.BodyWebClientArtifact
+        artifact bobBody: bodyweb.BodyArtifact("bob")
+        artifact charlieBody: bodyweb.BodyArtifact("charlie")
+        artifact davidBody: bodyweb.BodyArtifact("david")
     }
 }

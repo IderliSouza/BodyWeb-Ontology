@@ -9,9 +9,13 @@
 @prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/davidBody#> .
 
 # Minimum executable subset of the SAMOD David model.
+<http://localhost:8080/workspaces/DockA/artifacts/davidBody#agent> a hmas:Agent ;
+    bw:hasBody <http://localhost:8080/workspaces/DockA/artifacts/davidBody> .
+
 <http://localhost:8080/workspaces/DockA/artifacts/davidBody>
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "david" ;
+    bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
     bw:hasAbility ex:TransportUpTo20kg,
                   ex:FastRoutePlanning, ex:CarryingAbility ;
     hmas:exposesSignifier ex:FastTransportSignifier .

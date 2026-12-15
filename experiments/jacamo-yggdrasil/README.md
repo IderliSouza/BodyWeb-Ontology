@@ -2,11 +2,10 @@
 
 **Experimental branch:** `experiment/jacamo-yggdrasil` (not `main`).
 
-This branch runs the same **three agents** named in the SAMOD warehouse
-scenarios: **Bob** (logistics supervisor), **Charlie** (fragile transport),
-and **David** (fast transport). Alice has been removed. This is a deliberately
-**minimal executable subset**, not a full implementation of all SAMOD shapes,
-routes or interactions.
+Bob, Charlie and David each have their **own CArtAgO `BodyArtifact` instance**:
+`bobBody`, `charlieBody`, `davidBody`. The JaCaMo workspace still has
+a single `discovery` (`BodyWebClientArtifact`) for generic remote RDF
+navigation and SHACL assessment, but **discovery is not their body**.
 
 ## Run
 
@@ -20,66 +19,83 @@ docker compose up --build
 
 Later runs without code changes: `docker compose down && docker compose up`.
 
+## Body/Web identity and semantics
+
+Each CArtAgO `BodyArtifact` has only an observable `bodyURI` (and one
+`publish` operation). Its URI is also returned when the owner publishes the
+RDF document via the Yggdrasil HTTP API. The individual Java artifact is the
+agent's CArtAgO body; the same agent's `bw:Body` resource is its Web-facing
+semantic description. Other JaCaMo agents can focus on the body artifact to
+perceive `bodyURI`, HTTP GET the RDF and navigate the links. Remote Web
+agents need only the Yggdrasil workspace containment links.
+
+The following relationships belong **only to RDF**, not Java fields:
+- `bw:hasBody` links the `hmas:Agent` resource to its `bw:Body`.
+- `bw:hasLocation` links the body to DockA (an `hmas:Workspace`).
+- `bw:hasAbility` describes abilities.
+- `hmas:exposesSignifier` exposes signifiers.
+- `bw:signifies` links each signifier to an observable affordance; the
+  affordance's pre/postconditions remain in RDF/SHACL.
+
+`bw:hasLocation` is used by this experiment instance as discussed for the
+BodyWeb model; if publishing ontology-level axioms, declare that predicate
+there as well. The example `#agent` resources are HTTP-fragment IRIs
+present in the corresponding body Turtle document, so their `bw:hasBody`
+links can be retrieved by dereferencing each body resource.
+
+The Jason plans no longer keep local duplicate `ability`, `signifier`,
+`capacity_kg` or `body_uri` beliefs. Java does not repeat those semantic
+facts. Bob's evaluation still obtains signifiers, SHACL context, mass,
+carrying ability and postcondition patterns from live Yggdrasil RDF.
+
 ## Scenario
 
-DockA starts with only `box01`, representing **one 15 kg fragile shipment
-item** from the five-box SAMOD scenario. ZoneB is Bob's intended destination.
-The bodies are **not preloaded** into Yggdrasil.
+DockA starts with only `box01`, one 15 kg fragile shipment item from the
+SAMOD warehouse scenario. ZoneB is Bob's intended destination. Body RDF
+documents are **not preloaded**; each live agent calls `publish` on its
+own body artifact after joining the JaCaMo local workspace. The three body
+URIs are:
+- `http://localhost:8080/workspaces/DockA/artifacts/bobBody`
+- `http://localhost:8080/workspaces/DockA/artifacts/charlieBody`
+- `http://localhost:8080/workspaces/DockA/artifacts/davidBody`
 
-On JaCaMo workspace entry, all three agents POST agent-owned Turtle bodies
-(`bobBody`, `charlieBody`, `davidBody`) to Yggdrasil. Bob's own body
-exposes `LogisticSupervisionAbility`; it is excluded from collaborator
-discovery. Bob waits to discover **two other bodies** and evaluates both.
+Bob excludes his own body from discovery and assesses Charlie and David.
+Charlie advertises fragile transport (20 kg) and matches the postcondition
+pattern; David advertises fast transport (20 kg) but not that destination
+pattern. Bob sends a Jason `achieve` message to Charlie, whose plan logs
+`CHECK`; **no actual transport executes**.
 
-| Agent | SAMOD-inspired abilities | BodyWeb signifier | SHACL context | SHACL capacity | Goal pattern | Bob |
-| --- | --- | --- | --- | --- | --- | --- |
-| Bob | LogisticSupervisionAbility | No candidate signifier | n/a | n/a | n/a | Observer, excluded |
-| Charlie | TransportUpTo20kg, GripperPressureControl, TransportSpeedControl | FragileTransportSignifier | true | 15 ≤ 20 kg | true | **Selected** |
-| David | TransportUpTo20kg, FastRoutePlanning, CarryingAbility | FastTransportSignifier | true | 15 ≤ 20 kg | false | Rejected |
-
-The CArtAgO Java artifact navigates real HTTP RDF in Yggdrasil and uses
-**Apache Jena SHACL** to validate relevant context and mass/capacity. With
-several abilities in each body, the evaluator specifically finds the one
-that publishes `demo:payloadCapacity`, rather than relying on arbitrary
-RDF statement order. The postcondition/goal result still **recognizes a
-SHACL equality pattern**, not a guaranteed effect or an executed action.
-
-Only `TransportFragileGoods` is represented for Charlie, with
-`LoadWithinCarryingCapacity`, `GoodsTransferredBetweenWorkspaces`,
-and `GoodsRemainUndamaged`. The SAMOD cooperative affordance and the
-route, reachability and priority constraints are intentionally left out:
-there is no measured world state for validating them.
-
-Bob sends `.send(charlie, achieve, transport_fragile_goods(box01, zone_b))`.
-Charlie's Jason plan logs `CHARLIE: CHECK`. **No cargo actually moves.**
-
-## Expected logs
+## Expected runtime evidence
 
 ```text
+[Cartago] artifact bobBody: bodyweb.BodyArtifact(bob) at local created.
+[Cartago] artifact charlieBody: bodyweb.BodyArtifact(charlie) at local created.
+[Cartago] artifact davidBody: bodyweb.BodyArtifact(david) at local created.
 [bob] BOB: BODY PUBLISHED at .../bobBody
 [charlie] CHARLIE: BODY PUBLISHED at .../charlieBody
 [david] DAVID: BODY PUBLISHED at .../davidBody
 [bob] BOB: found 2 body resource(s).
 [bob] BOB: body=.../charlieBody context=true capacity=true postcondition_matches_goal=true
 [bob] BOB: body=.../davidBody context=true capacity=true postcondition_matches_goal=false
-[bob] BOB: request sent to charlie for box01 at zone_b.
 [charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered
-[bob] BOB: discovery and evaluation completed.
 ```
 
-Body discovery order is not guaranteed. Initial HTTP 404 responses from
-Yggdrasil are expected when each agent checks whether its body URI exists.
+Artifact startup log formatting is runtime-dependent; discovery order is
+not guaranteed. Initial Yggdrasil 404s when checking unpublished resources
+are expected.
 
 ## Boundaries
 
-Agents join the **JaCaMo local** workspace. Yggdrasil's native `join`
-endpoint is disabled; the body artifacts are registered independently using
-Yggdrasil's HTTP POST API. Bob waits for two peer bodies in this controlled
-example; discovery is not yet a general event-driven algorithm.
+JaCaMo uses its local workspace, not the disabled Yggdrasil `/join`
+endpoint. The CArtAgO artifact and the Yggdrasil HTTP resource are
+**linked by URI**, not synchronized bidirectionally with a native CArtAgO
+body extension. The Yggdrasil Web resource is an RDF projection, not a
+second independent Java data model.
 
-The static `examples/warehouse.ttl` plus SAMOD competency-question
-tests remain unchanged; this executable instance uses localhost IRIs
-and only the evidence needed to demonstrate body publication, RDF
-discovery, SHACL context/capacity and Jason goal activation.
+This is still a minimal SHACL/BDI collaboration example: no route,
+reachability or priority validation, no generic Web affordance invocation,
+and no cargo transport. `localhost:8080` works across the two Docker
+services only because JaCaMo shares Yggdrasil's network namespace;
+other hosts need an accessible public base URI.
 
 [Docker notes](docker/README.md)
