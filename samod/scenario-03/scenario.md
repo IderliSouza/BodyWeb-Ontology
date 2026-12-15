@@ -1,39 +1,28 @@
 # Scenario 3 — Requesting transport through a message
 
-After observing the receiving area (Scenario 1) and analysing the available
-agents (Scenario 2), Bob identifies Charlie as a suitable candidate to load
-and transport the five fragile boxes (15 kg each) from Dock A to Zone B
-without damage. Bob wants to request the task rather than directly operate
-Charlie's body.
+The five fragile boxes are still waiting at Dock A and need to be moved
+to Zone B. Bob, the logistics supervisor, has identified Charlie as a
+suitable agent for the task because of his ability to handle fragile goods.
 
-Bob follows Charlie's body description to the exposed
-`FragileTransportSignifier`. Alongside the observable transport affordances,
-the signifier indicates `SendMessageToCharlie`, a WoT
-`td:ActionAffordance` (a specialization of `td:InteractionAffordance`).
-Its form specifies an invocation target and its input schema accepts a
-JSON string. Bob submits a message such as:
+Bob needs to coordinate the transport with Charlie. When observing Charlie's
+body, Bob notices that, in addition to indicating his ability to transport
+fragile goods, Charlie provides a means of receiving messages.
+
+Bob uses this means of communication to send Charlie a request:
 
 > Please load the five fragile boxes at Dock A and transport them to Zone B
-> without damage.
+> without damaging them.
 
-Submitting a message is the direct interaction; loading and transporting
-the goods is a separate observable behavior that Charlie may decide to
-perform. The interaction does not imply acceptance, commitment, or
-successful transport. Its input schema describes the message representation,
-not the preconditions of the transport. BodyWeb preconditions and
-postconditions remain exclusively on observable affordances.
-
-The consolidated RDF dataset also describes separate message actions on Bob's
-and David's bodies, so messages can be addressed independently to each agent.
-The example.org form targets are illustrative, not deployed services. For
-an HTTP binding, the WoT default for invokeaction is POST; the example
-message is a JSON string in the request body.
+Upon receiving the request, Charlie evaluates whether he is able to carry
+out the task, considering the weight of the boxes, the availability of the
+route and his other ongoing activities. Charlie may accept or decline the
+request. Sending the message does not mean that the boxes have been transported.
 
 ## Competency question
 
 | ID | Question | Expected answer |
 |---|---|---|
-| Q1 | How can Bob discover, through Charlie's body and its signifier, the interaction affordance that allows him to send a loading request, and what is its class, invocation target and input type? | `ex:FragileTransportSignifier` → `ex:SendMessageToCharlie` (`td:ActionAffordance`, a `td:InteractionAffordance`); target `https://example.org/warehouse/charlie/messages`; input `jsonschema:StringSchema` |
+| Q1 | What means of interaction does Charlie's body indicate for Bob to send a loading request, and how can Bob use it? | `ex:FragileTransportSignifier` → `ex:SendMessageToCharlie` (`td:ActionAffordance`, a `td:InteractionAffordance`); target `https://example.org/warehouse/charlie/messages`; input `jsonschema:StringSchema` |
 
 See [SPARQL query](queries/q01.rq) and [expected result](expected-results/q01.json).
 
@@ -60,6 +49,6 @@ discovering and selecting Charlie. That message activates a goal but
 does not execute transport. The static scenario describes the equivalent
 request as a discoverable Web interaction; the Docker demo does not yet
 publish or implement the proposed HTTP message forms. The query validates
-discovery in RDF, not message delivery.
+discovery in RDF, not message delivery. The illustrative forms describe\nseparate message actions for Bob, Charlie and David; for HTTP invocation,\nthe example uses a JSON string and the WoT default POST method.
 
 See [conceptual diagram](diagram.md).
