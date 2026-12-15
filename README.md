@@ -22,27 +22,31 @@ docker compose up --build
 If you are already in the experiment branch, use `git pull` before rebuilding.
 
 **Agent-owned dynamic Web bodies:** DockA starts with only `box01`, not
-Alice's, David's or Charlie's body. Each agent enters the local **JaCaMo**
+Bob's, Charlie's or David's body. This branch is a **minimal executable
+SAMOD subset**: Bob, Charlie and David only, with the same ability and
+signifier names, but without unimplemented cooperative transport or route
+constraints. Each agent enters the local **JaCaMo**
 workspace and publishes its own body RDF to Yggdrasil using HTTP POST.
-Yggdrasil updates DockA's `hmas:contains` links. Bob discovers the
-published bodies through HTTP and evaluates the descriptions using **Java/Jena
+Yggdrasil updates DockA's `hmas:contains` links. Bob excludes his own
+supervisor body and discovers the two other published bodies through HTTP and evaluates the descriptions using **Java/Jena
 SHACL inside a CArtAgO artifact**; the executable multiagent experiment does
 not use Python for SHACL.
 
 | Agent | Signifier | Capacity | Relevant context | Capacity | Goal match | Decision |
 | --- | --- | ---: | :---: | :---: | :---: | --- |
+| Bob | Supervisor (no candidate signifier) | — | — | — | — | Observer |
 | **Charlie** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Selected** |
-| David | FastHandlingSignifier | 30 kg | yes | yes | no | Not selected |
-| Alice | SmallParcelSignifier | 10 kg | no | no | no | Not selected |
+| David | FastTransportSignifier | 20 kg | yes | yes | no | Not selected |
 
 After selecting Charlie, Bob sends a **Jason `achieve` message**:
 `transport_fragile_goods(box01, zone_b)`. Charlie activates the goal and
 prints `CHARLIE: CHECK`. **No box is transported or commitment negotiated.**
 
 ```text
-[bob] BOB: 0 body resource(s) published; waiting for arrivals.
+[bob] BOB: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/bobBody
 [charlie] CHARLIE: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/charlieBody
-[bob] BOB: found 3 body resource(s).
+[david] DAVID: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/davidBody
+[bob] BOB: found 2 body resource(s).
 [bob] BOB: candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody
 [charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered
 ```
@@ -53,7 +57,7 @@ http://localhost:8080/workspaces/DockA.
 
 **Architectural boundary:** Yggdrasil is configured with its native HTTP
 `join` route disabled. These agents join the JaCaMo workspace, then publish
-artifacts through Yggdrasil's HTTP API. Bob waits for three published bodies
+artifacts through Yggdrasil's HTTP API. Bob publishes his own supervisor body but excludes it from candidate selection; he waits for two peer bodies
 in this controlled demonstration; discovery is not yet a general event-driven
 algorithm for an unknown population. Yggdrasil's additional operational
 signifiers are filtered out when evaluating BodyWeb signifiers.

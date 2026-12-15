@@ -67,11 +67,14 @@ validated or that any action happened.
 
 The Docker integration under
 [`experiments/jacamo-yggdrasil`](../../experiments/jacamo-yggdrasil/)
-is a separate **dynamic three-body test case**: Charlie, David and Alice
-publish their own RDF bodies to Yggdrasil as JaCaMo agents start. Bob finds
-Charlie compatible with his objective; David and Alice do not match all
-conditions. The environment uses demo-specific localhost IRIs and is not
-a literal replay of the static SAMOD design dataset.
+is a deliberately **minimal executable subset** with the same agents as
+SAMOD: Bob, Charlie and David. All three publish their own RDF bodies to
+Yggdrasil. Bob excludes his supervisor body from collaborator evaluation
+and finds Charlie compatible with his objective; David fails goal
+compatibility. The running example checks SHACL context and 15 kg versus
+20 kg capacity, but does **not** implement the cooperative affordance,
+route, reachability or priority constraints from the full SAMOD scenario.
+It uses demo-specific localhost IRIs rather than the static SAMOD namespace.
 
 See [conceptual diagram](diagram.md) and
 [modeling decisions](../../docs/modeling-decisions.md).

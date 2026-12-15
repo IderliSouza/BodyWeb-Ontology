@@ -27,9 +27,12 @@
 - The static `examples/warehouse.ttl` is the **SAMOD design dataset** with
   Bob, Charlie and David, and 12 SPARQL competency questions maintained
   against that dataset.
-- The **JaCaMo + Yggdrasil Docker experiment** is a distinct live variant:
-  Bob evaluates Charlie (fragile transport, 20 kg), David (fast handling,
-  30 kg) and Alice (small parcels, 10 kg). Only Charlie satisfies all checks.
+- The **JaCaMo + Yggdrasil Docker experiment** uses the same three
+  agent names as the SAMOD scenario: Bob (supervisor), Charlie (fragile
+  transport, 20 kg), and David (fast transport, 20 kg). Bob publishes
+  a supervisor body but excludes it from collaborator assessment. Charlie
+  is selected over David because his postcondition pattern matches Bob's
+  intended destination.
 - DockA starts without agent bodies. Each real Jason agent enters the
   **JaCaMo local workspace** and publishes its body RDF to Yggdrasil with
   HTTP POST, so the server's artifact resources are created dynamically.
@@ -38,10 +41,14 @@
   Jena SHACL**, without Python. Yggdrasil can enrich descriptions with its
   operational signifiers, which the evaluator must distinguish from the
   agent-authored BodyWeb signifier.
-- Bob currently waits for **three** published bodies and sends the selected
+- Bob currently waits for **two other** published bodies and sends the selected
   Charlie a Jason `achieve` message. Charlie logs an activated goal, but
   no physical transportation, autonomous acceptance protocol or Web
   `td:ActionAffordance` endpoint is implemented.
+- The executable example keeps SAMOD abilities and signifier names, but
+  implements only the independently measurable transport-capacity condition
+  and goal-pattern matching. The single 15 kg cargo item stands for one
+  unit in the SAMOD five-box shipment.
 - SHACL checks demonstrate relevant context and mass/capacity only.
   Route, reachability, priorities, commitments and generic postcondition
   reasoning remain open research questions.
