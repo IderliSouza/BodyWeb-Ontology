@@ -25,8 +25,11 @@ This is **dynamic Web publication**, not preloading or inserting a hard-coded
 list of bodies in Bob's discovery logic.
 
 Bob polls DockA until it sees all **3 dynamically published bodies**, then
-reads each live RDF resource and assesses signifier context, capacity (SHACL)
-and a pattern-matched goal postcondition. Charlie alone matches the fragile
+reads each live RDF resource and assesses signifier context and capacity
+with Jena SHACL. Bob's destination is bound to the local assessment graph,
+but the postcondition comparison only recognizes the advertised SHACL
+destination-equality pattern; it does not prove a future effect.
+Charlie alone matches the fragile
 15 kg shipment. Bob sends him a Jason `achieve` message; Charlie prints a
 `CHARLIE: CHECK` when `transport_fragile_goods(box01, zone_b)` is activated.
 No movement or commitment is executed.

@@ -16,7 +16,6 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import org.apache.jena.rdf.model.*;
 import org.apache.jena.vocabulary.RDF;
 import org.apache.jena.shacl.Shapes;
@@ -32,7 +31,6 @@ public class BodyWebClientArtifact extends Artifact {
     private static final String DEMO = "http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#";
     private static final String SH = "http://www.w3.org/ns/shacl#";
     private static final String QUDT = "http://qudt.org/schema/qudt/";
-    private static final String TD = "https://www.w3.org/2019/wot/td#";
     private final List<String> bodies = new ArrayList<>();
     private static final String DOCK = "http://localhost:8080/workspaces/DockA";
     private static final HttpClient HTTP = HttpClient.newBuilder()
@@ -205,7 +203,10 @@ public class BodyWebClientArtifact extends Artifact {
     /**
      * Context: SHACL of the signifier against cargo.
      * Capacity: a SHACL precondition evaluated on projected numbers from RDF.
-     * GoalMatch: explicit recognition of the described destination equality shape.
+     * GoalMatch: recognition of a destination equality SHACL pattern, NOT a
+     * post-action SHACL validation or proof that cargo reached destinationUri.
+     * destinationUri is Bob's task-specific target, included in the local
+     * assessment projection without writing it into the published body.
      * No assumption about Charlie accepting/executing a task.
      */
     @OPERATION
@@ -218,6 +219,11 @@ public class BodyWebClientArtifact extends Artifact {
         Model data = ModelFactory.createDefaultModel().add(bodyGraph).add(cargoGraph);
         Resource body = data.createResource(bodyUri);
         Resource cargo = data.createResource(cargoUri);
+        // Keep the destination as Bob's explicit task parameter, not a
+        // fixed fact belonging to the candidate body. The goal compatibility
+        // check below recognizes a SHACL equality *pattern*; it does not
+        // validate that the cargo is already at this destination.
+        Resource destination = data.createResource(destinationUri);
 
         // Yggdrasil enriches a POSTed body with its own operational signifiers
         // (e.g. #updateArtifact). Never assume the first hmas:exposesSignifier
@@ -279,6 +285,7 @@ public class BodyWebClientArtifact extends Artifact {
             Resource focus = assessment.createResource("urn:bodyweb:bob:assessment");
             assessment.add(focus, p(DEMO + "executor"), body);
             assessment.add(focus, p(DEMO + "cargo"), cargo);
+            assessment.add(focus, p(DEMO + "destination"), destination);
             assessment.add(focus, p(DEMO + "capacityKg"),
                     assessment.createTypedLiteral(max));
             assessment.add(focus, p(DEMO + "cargoMassKg"),
