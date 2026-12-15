@@ -12,12 +12,25 @@ Translations are maintained in `scripts/rdf_browser_i18n.js` and copied into the
 
 ## Reused external classes and anonymous OWL structures
 
-The browser distinguishes **BodyWeb-defined classes** from **reused external
-vocabulary classes**. External terms such as `td:InteractionAffordance`,
-`td:ActionAffordance`, `hmas:Agent` and `sh:NodeShape` appear in a
-separate **Reused external classes** section with links to their canonical
-IRIs. They are **not** falsely asserted as new `owl:Class` declarations
-in `bodyweb.ttl`.
+The browser distinguishes **BodyWeb-defined terms** from **reused external
+vocabulary terms**. Every referenced named external class, property and
+other IRI has a local reference page generated from the source graphs.
+It links to the original canonical IRI and separately shows actual ontology
+connections and warehouse example statements. It is not a copy or a new
+declaration of the external ontology.
+
+The **Connections** section lists asserted cross-vocabulary relationships:
+subclasses, domains, ranges, disjointness, imports and references. The
+**Reused external terms** index groups terms by vocabulary (HMAS, WoT TD,
+SHACL, QUDT and others) and links to the named resources using them.
+
+For example, opening `hmas:Agent` reveals `bw:hasBody`'s domain and
+agent instances; opening `td:InteractionAffordance` reveals the OWL union
+alternatives and disjointness; opening `sh:lessThanOrEquals` reveals the
+capacity shape even though the constraint is inside a blank node.
+QUDT terms link to named resources containing the nested quantities.
+The reference tables are generated from actual RDF triples, not inferred
+relationships or invented semantics.
 
 RDF blank nodes encoding `owl:unionOf` and the RDF list structures are
 not independent ontology resources. They are omitted from the top-level
@@ -29,7 +42,7 @@ property page. The underlying RDF is unchanged.
 
 Select a resource such as `ex:charlie`, then follow `bw:hasBody` to `ex:charlieBody` and continue to its abilities or signifier. Ontology classes and properties have their own linked pages.
 
-Each page displays outgoing RDF statements, incoming RDF references, RDF types and shortened IRIs. The index includes a resource filter. Local resources link to their corresponding HTML pages; external IRIs link to their original addresses, which might not have human-readable pages.
+Each page displays outgoing RDF statements, incoming RDF references, RDF types and shortened IRIs. The index includes a resource filter. Every referenced term links to its corresponding HTML page, including external predicates, types, and nested SHACL terms. External reference pages also retain a canonical-IRI link. Some external IRIs might not have human-readable pages.
 
 ## Local preview
 

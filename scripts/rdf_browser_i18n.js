@@ -3,7 +3,7 @@
   "use strict";
   const UI = {
     en: {
-      navOntology: "Ontology", navExternal: "Reused vocabularies", externalHeading: "Reused external classes", externalIntro: "External vocabulary terms referenced by BodyWeb, not declared as BodyWeb classes.", externalOrigin: "Vocabulary", navDataset: "Warehouse dataset", navSource: "Source on GitHub",
+      navOntology: "Ontology", navExternal: "Reused vocabularies", externalHeading: "Reused external terms", externalIntro: "Open a term to see its actual ontology references and warehouse uses, or follow its canonical IRI. No external ontology is copied or redefined.", externalOrigin: "Vocabulary", navDataset: "Warehouse dataset", navSource: "Source on GitHub",
       language: "Language", back: "← All resources", sourceLabel: "Source",
       outgoing: "Outgoing statements", incoming: "Incoming statements",
       predicate: "Predicate", object: "Object", subject: "Subject",
@@ -13,11 +13,20 @@
       resourcePages: "resource pages", distinctStatements: "distinct RDF statements",
       filter: "Filter resources", filterPlaceholder: "e.g. charlie, Body, Signifier",
       ontology: "Ontology", dataset: "Warehouse dataset", resource: "Resource", rdfType: "RDF type",
-      externalNote: "External IRIs link to their original addresses; these might not have human-readable pages. Local IRIs always open an internal resource page.",
-      translationNote: "Only display text is translated; RDF IRIs, types, and original language tags remain unchanged."
+      externalNote: "External term pages summarize local references and link to their original IRIs. The source graphs are unchanged.",
+      translationNote: "Only display text is translated; RDF IRIs, types, and original language tags remain unchanged.",
+      navConnections: "Connections",
+      connectionsHeading: "How BodyWeb connects to other vocabularies",
+      connectionsIntro: "These are asserted ontology links. An OWL union is an alternative, not two independent domain or range assertions. References and imports are distinguished by their RDF predicates.",
+      ontologyUsage: "Ontology connections",
+      datasetUsage: "Warehouse examples",
+      externalPageIntro: "This page shows how this external term is used in the local RDF. It is not a declaration of the external ontology.",
+      canonical: "Open canonical IRI ↗",
+      notDeclared: "No local definition is asserted for this term.",
+      noUsage: "No references in this source."
     },
     pt: {
-      navOntology: "Ontologia", navExternal: "Vocabulários reutilizados", externalHeading: "Classes externas reutilizadas", externalIntro: "Termos de outras ontologias utilizados pela BodyWeb, sem serem declarados como classes próprias.", externalOrigin: "Vocabulário", navDataset: "Dataset do depósito", navSource: "Código no GitHub",
+      navOntology: "Ontologia", navExternal: "Vocabulários reutilizados", externalHeading: "Termos externos reutilizados", externalIntro: "Abra um termo para consultar seus vínculos na ontologia e usos no depósito, ou acesse seu IRI canônico. Nenhuma ontologia externa é copiada ou redefinida.", externalOrigin: "Vocabulário", navDataset: "Dataset do depósito", navSource: "Código no GitHub",
       language: "Idioma", back: "← Todos os recursos", sourceLabel: "Fonte",
       outgoing: "Triplas de saída", incoming: "Triplas de entrada",
       predicate: "Predicado", object: "Objeto", subject: "Sujeito",
@@ -27,11 +36,20 @@
       resourcePages: "páginas de recursos", distinctStatements: "triplas RDF distintas",
       filter: "Filtrar recursos", filterPlaceholder: "ex.: charlie, Body, Signifier",
       ontology: "Ontologia", dataset: "Dataset do depósito", resource: "Recurso", rdfType: "Tipo RDF",
-      externalNote: "IRIs externos apontam para seus endereços originais, que podem não apresentar páginas legíveis. IRIs locais abrem páginas internas.",
-      translationNote: "Somente a apresentação é traduzida; os IRIs, tipos e marcadores de idioma originais do RDF não mudam."
+      externalNote: "As páginas de termos externos resumem referências locais e apontam para seus IRIs originais. Os grafos de origem não mudam.",
+      translationNote: "Somente a apresentação é traduzida; os IRIs, tipos e marcadores de idioma originais do RDF não mudam.",
+      navConnections: "Conexões",
+      connectionsHeading: "Como a BodyWeb se conecta a outros vocabulários",
+      connectionsIntro: "Estes vínculos são declarados na ontologia. Uma união OWL representa alternativas, não duas declarações independentes de domínio ou alcance. Os predicados RDF distinguem referências de importações.",
+      ontologyUsage: "Conexões na ontologia",
+      datasetUsage: "Exemplos do depósito",
+      externalPageIntro: "Esta página mostra como o termo externo é utilizado no RDF local. Ela não declara novamente a ontologia externa.",
+      canonical: "Abrir IRI canônico ↗",
+      notDeclared: "Não há definição local declarada para este termo.",
+      noUsage: "Nenhuma referência nesta fonte."
     },
     fr: {
-      navOntology: "Ontologie", navExternal: "Vocabulaires réutilisés", externalHeading: "Classes externes réutilisées", externalIntro: "Termes de vocabulaires externes utilisés par BodyWeb, sans être déclarés comme classes propres.", externalOrigin: "Vocabulaire", navDataset: "Jeu de données de l’entrepôt", navSource: "Code sur GitHub",
+      navOntology: "Ontologie", navExternal: "Vocabulaires réutilisés", externalHeading: "Termes externes réutilisés", externalIntro: "Ouvrez un terme pour voir ses liens dans l’ontologie et ses usages dans l’entrepôt, ou suivez son IRI canonique. Aucune ontologie externe n’est copiée ni redéfinie.", externalOrigin: "Vocabulaire", navDataset: "Jeu de données de l’entrepôt", navSource: "Code sur GitHub",
       language: "Langue", back: "← Toutes les ressources", sourceLabel: "Source",
       outgoing: "Triplets sortants", incoming: "Triplets entrants",
       predicate: "Prédicat", object: "Objet", subject: "Sujet",
@@ -41,8 +59,17 @@
       resourcePages: "pages de ressources", distinctStatements: "triplets RDF distincts",
       filter: "Filtrer les ressources", filterPlaceholder: "ex. : charlie, Body, Signifier",
       ontology: "Ontologie", dataset: "Jeu de données de l’entrepôt", resource: "Ressource", rdfType: "Type RDF",
-      externalNote: "Les IRI externes renvoient à leurs adresses d’origine, qui ne fournissent pas toujours une page lisible. Les IRI locaux ouvrent des pages internes.",
-      translationNote: "Seul le texte affiché est traduit ; les IRI, les types et les étiquettes de langue RDF d’origine ne changent pas."
+      externalNote: "Les pages de termes externes résument les références locales et renvoient à leurs IRI d’origine. Les graphes sources restent inchangés.",
+      translationNote: "Seul le texte affiché est traduit ; les IRI, les types et les étiquettes de langue RDF d’origine ne changent pas.",
+      navConnections: "Connexions",
+      connectionsHeading: "Comment BodyWeb se connecte aux autres vocabulaires",
+      connectionsIntro: "Ces liens sont déclarés dans l’ontologie. Une union OWL représente des alternatives, pas deux déclarations indépendantes de domaine ou de portée. Les prédicats RDF distinguent les références des imports.",
+      ontologyUsage: "Connexions dans l’ontologie",
+      datasetUsage: "Exemples de l’entrepôt",
+      externalPageIntro: "Cette page montre comment ce terme externe est utilisé dans le RDF local. Elle ne redéfinit pas l’ontologie externe.",
+      canonical: "Ouvrir l’IRI canonique ↗",
+      notDeclared: "Aucune définition locale n’est déclarée pour ce terme.",
+      noUsage: "Aucune référence dans cette source."
     }
   };
 

@@ -9,7 +9,6 @@ from collections import defaultdict
 from hashlib import sha256
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
 
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS
@@ -28,6 +27,10 @@ PREFIXES = {
     "rdfs": str(RDFS),
     "owl": str(OWL),
     "sh": "http://www.w3.org/ns/shacl#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "unit": "http://qudt.org/vocab/unit/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
 }
 
 STYLE = """
@@ -57,6 +60,12 @@ code, .iri { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflo
 .stats span { background:#e6edf6; padding:.35rem .7rem; border-radius:6px; }
 #filter { width:100%; padding:.75rem; border:1px solid #b5c5d7; border-radius:8px; font-size:1rem; }
 td:last-child { min-width:28%; }
+.usage-summary { font-size:.88rem; line-height:1.6; }
+.usage-summary a { display:inline; }
+.source-link { margin: .4rem 0 1rem; }
+.external-group { margin-top:1.6rem; }
+.no-assertions { color:#526074; }
+section { scroll-margin-top:1rem; }
 @media(max-width:680px) { th,td { padding:.45rem; font-size:.86rem; } }
 """
 
@@ -93,10 +102,10 @@ def link(term, subjects, from_resource=False):
     return '<span class="rdf-literal">' + label + '</span>'
 
 
-def display_object(value, graph, subjects, seen=None):
+def display_object(value, graph, subjects, seen=None, from_resource=True):
     """Describe OWL unions and nested SHACL constraints without _: identifiers."""
     if not isinstance(value, BNode):
-        return link(value, subjects, True)
+        return link(value, subjects, from_resource)
     seen = set() if seen is None else seen
     if value in seen:
         return '<span class="tag">[recursive reference]</span>'
@@ -110,7 +119,7 @@ def display_object(value, graph, subjects, seen=None):
             member = graph.value(union, RDF.first)
             if member is None:
                 break
-            options.append(display_object(member, graph, subjects, seen))
+            options.append(display_object(member, graph, subjects, seen, from_resource))
             union = graph.value(union, RDF.rest)
             if union is None:
                 break
@@ -120,11 +129,83 @@ def display_object(value, graph, subjects, seen=None):
     for predicate, obj in sorted(graph.predicate_objects(value), key=lambda x: (short(x[0]), short(x[1]))):
         if predicate == RDF.type and obj == OWL.Class:
             continue
-        terms.append(escape(short(predicate)) + " = " +
-                     display_object(obj, graph, subjects, seen))
+        terms.append(link(predicate, subjects, from_resource) + " = " +
+                     display_object(obj, graph, subjects, seen, from_resource))
     if terms:
         return '<span class="expression">[ ' + '; '.join(terms) + ' ]</span>'
     return '<span class="tag">[anonymous RDF node]</span>'
+
+
+def vocabulary(term):
+    """Origin labels are presentation metadata, not imported RDF assertions."""
+    value = str(term)
+    if value == "https://w3id.org/interactions/ontologies/signifiers/v1":
+        return "Signifiers"
+    for prefix, label in (("hmas", "HMAS"), ("td", "WoT TD"), ("sh", "SHACL"),
+                          ("qudt", "QUDT"), ("unit", "QUDT"), ("dcterms", "Dublin Core"),
+                          ("rdf", "RDF / RDFS / OWL"), ("rdfs", "RDF / RDFS / OWL"),
+                          ("owl", "RDF / RDFS / OWL"), ("xsd", "XML Schema")):
+        if value.startswith(PREFIXES[prefix]) or (prefix == "td" and
+                value == "https://www.w3.org/2019/wot/td"):
+            return label
+    return "Other"
+
+
+def local_term(term):
+    return any(str(term).startswith(PREFIXES[p]) for p in ("bw", "ex"))
+
+
+def nested_terms(graph, value, seen=None):
+    """Find URI references through anonymous OWL lists and SHACL expressions."""
+    if isinstance(value, URIRef):
+        return {value}
+    if isinstance(value, Literal):
+        return {value.datatype} if value.datatype else set()
+    seen = set() if seen is None else seen
+    if not isinstance(value, BNode) or value in seen:
+        return set()
+    seen = seen | {value}
+    result = set()
+    for predicate, obj in graph.predicate_objects(value):
+        result.add(predicate)
+        result.update(nested_terms(graph, obj, seen))
+    return result
+
+
+def collect_usage(graph):
+    """Index references by *named* root statement, even inside blank nodes."""
+    usage = defaultdict(set)
+    for subject in set(graph.subjects()):
+        if not isinstance(subject, URIRef):
+            continue
+        for predicate, obj in graph.predicate_objects(subject):
+            for term in {predicate} | nested_terms(graph, obj):
+                usage[term].add((subject, predicate, obj))
+    return usage
+
+
+def statements_table(statements, graph, resources):
+    rows = "".join(
+        "<tr><td>" + link(s, resources, True) + "</td><td>" +
+        link(p, resources, True) + "</td><td>" +
+        display_object(o, graph, resources) + "</td></tr>"
+        for s, p, o in sorted(statements, key=lambda t: tuple(short(x) for x in t))
+    )
+    return ('<table><thead><tr><th data-i18n="subject">Subject</th>'
+            '<th data-i18n="predicate">Predicate</th><th data-i18n="object">Object</th>'
+            '</tr></thead><tbody>' + rows + '</tbody></table>')
+
+
+def usage_summary(term, usage, resources, limit=3):
+    """Compact named-root links and a count; the resource page shows all evidence."""
+    roots = sorted({s for s, _, _ in usage.get(term, ())}, key=short)
+    if not roots:
+        return "—"
+    result = ", ".join(link(s, resources) for s in roots[:limit])
+    if len(roots) > limit:
+        result += ' <span class="tag">+' + str(len(roots) - limit) + '</span>'
+    return '<div class="usage-summary">' + result + '</div>'
+
 
 
 def page(title, body, resource=False):
@@ -136,7 +217,7 @@ def page(title, body, resource=False):
 <title>""" + escape(title) + """ · BodyWeb RDF Browser</title>
 <link rel="stylesheet" href='""" + css + """'><script src='""" + script + """' defer></script></head><body>
 <header><a class="brand" href='""" + home + """'>BodyWeb · RDF Browser</a>
-<nav><a data-i18n="navOntology" href='""" + home + """#ontology'>Ontology</a><a data-i18n="navExternal" href='""" + home + """#external'>Reused vocabularies</a><a data-i18n="navDataset" href='""" + home + """#dataset'>Warehouse dataset</a><a data-i18n="navSource" href="https://github.com/IderliSouza/BodyWeb-Ontology">Source on GitHub</a>
+<nav><a data-i18n="navConnections" href='""" + home + """#connections'>Connections</a><a data-i18n="navOntology" href='""" + home + """#ontology'>Ontology</a><a data-i18n="navExternal" href='""" + home + """#external'>Reused vocabularies</a><a data-i18n="navDataset" href='""" + home + """#dataset'>Warehouse dataset</a><a data-i18n="navSource" href="https://github.com/IderliSouza/BodyWeb-Ontology">Source on GitHub</a>
 <div class="language-control"><label data-i18n="language" for="rdf-language">Language</label><select id="rdf-language" aria-label="Language"><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option></select></div></nav>
 </header><main>""" + body + "</main></body></html>"
 
@@ -149,7 +230,11 @@ def build(output):
         graphs[title] = g
         merged += g
 
-    subjects = {s for s in merged.subjects() if isinstance(s, URIRef)}
+    named_subjects = {s for s in merged.subjects() if isinstance(s, URIRef)}
+    usage = {title: collect_usage(graph) for title, graph in graphs.items()}
+    referenced = set().union(*(set(index) for index in usage.values()))
+    subjects = named_subjects | referenced
+    external = {term for term in subjects if not local_term(term)}
     origin = defaultdict(set)
     for title, graph in graphs.items():
         for subject in graph.subjects():
@@ -164,21 +249,40 @@ def build(output):
 
     for subject in sorted(subjects, key=short):
         outgoing = sorted(merged.predicate_objects(subject), key=lambda x: (short(x[0]), short(x[1])))
-        incoming = sorted(merged.subject_predicates(subject), key=lambda x: (short(x[1]), short(x[0])))
-        types = [short(o) for _, o in outgoing if _ == RDF.type]
+        types = [o for p, o in outgoing if p == RDF.type]
         title = short(subject)
         rows = "".join("<tr><td>" + link(p, subjects, True) + "</td><td>" +
                        display_object(o, merged, subjects) + "</td></tr>" for p, o in outgoing)
-        backlinks = "".join("<tr><td>" + link(s, subjects, True) + "</td><td>" +
-                            link(p, subjects, True) + "</td></tr>" for s, p in incoming)
         body = "<p><a data-i18n=\"back\" href='../index.html'>← All resources</a></p><h1>" + escape(title) + "</h1>"
         body += "<p class='iri'>" + escape(str(subject)) + "</p>"
-        body += "<p>" + " ".join('<span class="pill">' + escape(x) + "</span>" for x in types) + "</p>"
-        body += "<p class='tag'><span data-i18n=\"sourceLabel\">Source</span>: " + escape(", ".join(sorted(origin[subject]))) + "</p>"
-        body += "<h2><span data-i18n=\"outgoing\">Outgoing statements</span> (" + str(len(outgoing)) + ")</h2>"
-        body += "<table><thead><tr><th data-i18n=\"predicate\">Predicate</th><th data-i18n=\"object\">Object</th></tr></thead><tbody>" + rows + "</tbody></table>"
-        body += "<h2><span data-i18n=\"incoming\">Incoming statements</span> (" + str(len(incoming)) + ")</h2>"
-        body += "<table><thead><tr><th data-i18n=\"subject\">Subject</th><th data-i18n=\"predicate\">Predicate</th></tr></thead><tbody>" + backlinks + "</tbody></table>" if incoming else "<p data-i18n=\"noIncoming\">No incoming statements in these local files.</p>"
+        body += "<p>" + " ".join('<span class="pill">' + link(x, subjects, True) + "</span>" for x in types) + "</p>"
+        if subject in external:
+            body += ('<p class="tag"><span data-i18n="externalOrigin">Vocabulary</span>: ' +
+                     escape(vocabulary(subject)) + '</p><p data-i18n="externalPageIntro">'
+                     'This page shows how this external term is used in the local RDF. '
+                     'It is not a declaration of the external ontology.</p>')
+            body += ('<p class="source-link"><a data-i18n="canonical" href="' +
+                     escape(str(subject), quote=True) +
+                     '" target="_blank" rel="noopener noreferrer">Open canonical IRI ↗</a></p>')
+        elif subject in named_subjects:
+            body += "<p class='tag'><span data-i18n=\"sourceLabel\">Source</span>: " + escape(", ".join(sorted(origin[subject]))) + "</p>"
+        else:
+            body += '<p class="no-assertions" data-i18n="notDeclared">No local definition is asserted for this term.</p>' 
+        if outgoing:
+            body += "<h2><span data-i18n=\"outgoing\">Outgoing statements</span> (" + str(len(outgoing)) + ")</h2>"
+            body += "<table><thead><tr><th data-i18n=\"predicate\">Predicate</th><th data-i18n=\"object\">Object</th></tr></thead><tbody>" + rows + "</tbody></table>"
+        elif subject in external:
+            body += '<p class="no-assertions" data-i18n="notDeclared">No local definition is asserted for this term.</p>'
+        # These are actual root statements from the source graph, not inferred axioms.
+        for source_title, key, heading in (("Ontology", "ontologyUsage", "Ontology connections"),
+                                           ("Warehouse dataset", "datasetUsage", "Warehouse examples")):
+            references = usage[source_title].get(subject, set())
+            body += '<section id="' + key + '"><h2 data-i18n="' + key + '">' + heading + '</h2>'
+            if references:
+                body += statements_table(references, graphs[source_title], subjects)
+            else:
+                body += '<p class="no-assertions" data-i18n="noUsage">No references in this source.</p>'
+            body += '</section>'
         (output / "resources" / (identifier(subject) + ".html")).write_text(page(title, body, True), encoding="utf-8")
 
     body = """<h1 data-i18n="heading">Browse BodyWeb RDF as Linked Data</h1>
@@ -187,37 +291,58 @@ follow <code>bw:hasBody</code>, <code>bw:hasAbility</code>, <code>bw:signifies</
 and other relations. The source Turtle files are not changed.</p>"""
     body += '<div class="stats"><span>' + str(len(subjects)) + ' <span data-i18n="resourcePages">resource pages</span></span><span>' + str(len(merged)) + ' <span data-i18n="distinctStatements">distinct RDF statements</span></span></div>'
     body += '<p><label data-i18n="filter" for="filter">Filter resources</label><input id="filter" type="search" data-i18n-placeholder="filterPlaceholder" placeholder="e.g. charlie, Body, Signifier" oninput="document.querySelectorAll(\'.resource\').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(this.value.toLowerCase()))"></p>'
-    for title, anchor in (("Ontology", "ontology"), ("Warehouse dataset", "dataset")):
+    for title, anchor in (("Ontology", "ontology"),):
         resources = sorted({s for s in graphs[title].subjects() if isinstance(s, URIRef)}, key=short)
         body += '<section id="' + anchor + '"><h2><span data-i18n="' + anchor + '">' + escape(title) + "</span> (" + str(len(resources)) + ")</h2>"
         body += "<table><thead><tr><th data-i18n=\"resource\">Resource</th><th data-i18n=\"rdfType\">RDF type</th></tr></thead><tbody>"
         for s in resources:
-            kinds = ", ".join(sorted({short(x) for x in merged.objects(s, RDF.type)})) or "—"
-            body += '<tr class="resource"><td>' + link(s, subjects) + '</td><td>' + escape(kinds) + "</td></tr>"
+            kinds = ", ".join(link(x, subjects) for x in sorted(set(merged.objects(s, RDF.type)), key=short)) or "—"
+            body += '<tr class="resource"><td>' + link(s, subjects) + '</td><td>' + kinds + "</td></tr>"
         body += "</tbody></table></section>"
-    # External imported/reused classes are intentionally listed separately.
-    # We do not invent owl:Class declarations in the BodyWeb ontology.
-    reused = [
-        ("td:Thing", "https://www.w3.org/2019/wot/td#Thing", "WoT TD"),
-        ("td:InteractionAffordance", "https://www.w3.org/2019/wot/td#InteractionAffordance", "WoT TD"),
-        ("td:ActionAffordance", "https://www.w3.org/2019/wot/td#ActionAffordance", "WoT TD"),
-        ("td:PropertyAffordance", "https://www.w3.org/2019/wot/td#PropertyAffordance", "WoT TD"),
-        ("td:EventAffordance", "https://www.w3.org/2019/wot/td#EventAffordance", "WoT TD"),
-        ("hmas:Agent", "https://purl.org/hmas/Agent", "HMAS"),
-        ("hmas:Artifact", "https://purl.org/hmas/Artifact", "HMAS"),
-        ("hmas:ResourceProfile", "https://purl.org/hmas/ResourceProfile", "HMAS"),
-        ("hmas:Signifier", "https://purl.org/hmas/Signifier", "HMAS"),
-        ("hmas:Workspace", "https://purl.org/hmas/Workspace", "HMAS"),
-        ("sh:NodeShape", "http://www.w3.org/ns/shacl#NodeShape", "SHACL"),
-        ("qudt:QuantityValue", "http://qudt.org/schema/qudt/QuantityValue", "QUDT")
-    ]
-    body += '<section id="external"><h2 data-i18n="externalHeading">Reused external classes</h2>'
-    body += '<p data-i18n="externalIntro">External vocabulary terms referenced by BodyWeb, not declared as BodyWeb classes.</p>'
-    body += '<table><thead><tr><th data-i18n="resource">Resource</th><th data-i18n="externalOrigin">Vocabulary</th></tr></thead><tbody>'
-    for name, uri, origin_label in reused:
-        body += '<tr class="resource"><td><a href="' + escape(uri, quote=True) + '" target="_blank" rel="noopener noreferrer"><code>' + escape(name) + '</code></a></td><td>' + escape(origin_label) + '</td></tr>'
+    # Formal cross-vocabulary links asserted by the ontology (including union members).
+    ontology = graphs["Ontology"]
+    bridges = []
+    for subject in sorted({s for s in ontology.subjects() if isinstance(s, URIRef)}, key=short):
+        for predicate, obj in ontology.predicate_objects(subject):
+            if predicate in (RDFS.subClassOf, RDFS.domain, RDFS.range, OWL.disjointWith,
+                             RDFS.seeAlso, OWL.imports, URIRef(PREFIXES["dcterms"] + "references")) and nested_terms(ontology, obj) & external:
+                bridges.append((subject, predicate, obj))
+    body += '<section id="connections"><h2 data-i18n="connectionsHeading">How BodyWeb connects to other vocabularies</h2>'
+    body += '<p data-i18n="connectionsIntro">These are asserted ontology links. An OWL union is an alternative, not two independent domain or range assertions. References and imports are distinguished by their RDF predicates.</p>'
+    # display_object produces links relative to resources/; make them index-relative.
+    body += '<table><thead><tr><th data-i18n="subject">Subject</th><th data-i18n="predicate">Predicate</th><th data-i18n="object">Object</th></tr></thead><tbody>'
+    for subject, predicate, obj in sorted(bridges, key=lambda t: tuple(short(x) for x in t)):
+        rendered = display_object(obj, ontology, subjects, from_resource=False)
+        body += '<tr><td>' + link(subject, subjects) + '</td><td>' + link(predicate, subjects) + '</td><td>' + rendered + '</td></tr>'
     body += '</tbody></table></section>'
-    body += "<p class='tag' data-i18n='externalNote'>External IRIs link to their original addresses; these might not have human-readable pages. Local IRIs always open an internal resource page.</p><p class='tag' data-i18n='translationNote'>Only display text is translated; RDF IRIs, types, and original language tags remain unchanged.</p>"
+
+    body += '<section id="external"><h2 data-i18n="externalHeading">Reused external terms</h2>'
+    body += '<p data-i18n="externalIntro">Open a term to see its actual ontology references and warehouse uses, or follow its canonical IRI. No external ontology is copied or redefined.</p>'
+    groups = defaultdict(list)
+    for term in external:
+        groups[vocabulary(term)].append(term)
+    for group in ("HMAS", "WoT TD", "SHACL", "QUDT", "Signifiers", "Dublin Core",
+                  "RDF / RDFS / OWL", "XML Schema", "Other"):
+        if not groups[group]:
+            continue
+        body += '<h3 class="external-group">' + escape(group) + '</h3>'
+        body += ('<table><thead><tr><th data-i18n="resource">Resource</th>'
+                 '<th data-i18n="ontologyUsage">Ontology connections</th>'
+                 '<th data-i18n="datasetUsage">Warehouse examples</th></tr></thead><tbody>')
+        for term in sorted(groups[group], key=short):
+            body += ('<tr class="resource"><td>' + link(term, subjects) + '</td><td>' +
+                     usage_summary(term, usage["Ontology"], subjects) + '</td><td>' +
+                     usage_summary(term, usage["Warehouse dataset"], subjects) + '</td></tr>')
+        body += '</tbody></table>'
+    body += '</section>'
+
+    body += '<section id="dataset"><h2 data-i18n="dataset">Warehouse dataset</h2>'
+    body += '<table><thead><tr><th data-i18n="resource">Resource</th><th data-i18n="rdfType">RDF type</th></tr></thead><tbody>'
+    for term in sorted({x for x in graphs["Warehouse dataset"].subjects() if isinstance(x, URIRef)}, key=short):
+        kinds = ", ".join(link(t, subjects) for t in sorted(set(merged.objects(term, RDF.type)), key=short)) or "—"
+        body += '<tr class="resource"><td>' + link(term, subjects) + '</td><td>' + kinds + '</td></tr>'
+    body += '</tbody></table></section>'
+    body += "<p class='tag' data-i18n='externalNote'>External term pages summarize local references and link to their original IRIs. The source graphs are unchanged.</p><p class='tag' data-i18n='translationNote'>Only display text is translated; RDF IRIs, types, and original language tags remain unchanged.</p>"
     (output / "index.html").write_text(page("Home", body), encoding="utf-8")
     return len(subjects), len(merged)
 

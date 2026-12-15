@@ -127,7 +127,7 @@ advertises observable behaviors but does not deploy a callable WoT action.
 
 **[Open the BodyWeb RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/)**
 
-The static website separates BodyWeb-defined terms from reused HMAS/WoT/SHACL/QUDT classes (including `td:InteractionAffordance`) and shows OWL class unions without listing anonymous RDF nodes as standalone resources.
+The static website separates BodyWeb-defined terms from reused HMAS, WoT TD, SHACL and QUDT resources. Its **Connections** section displays the actual cross-vocabulary OWL/RDFS links, and each referenced external term opens an internal page with ontology references, warehouse examples and a canonical IRI link. OWL unions and nested SHACL constraints remain inline, rather than being presented as standalone anonymous resources.
 
 It lets you navigate classes, properties and warehouse
 instances by following RDF hyperlinks; it is **not** a live view of Docker's

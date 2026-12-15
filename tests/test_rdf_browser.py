@@ -1,6 +1,8 @@
 import tempfile
 import unittest
 from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
 
 from rdflib import Graph, URIRef
 
@@ -50,3 +52,64 @@ class RDFBrowserTests(unittest.TestCase):
             self.assertIn(identifier(body) + ".html", content)
             self.assertIn("bw:hasBody", content)
             self.assertNotIn("vis-network", content)
+
+    def test_external_terms_have_bidirectional_links_and_source_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            before = Graph().parse(ROOT / "ontology/bodyweb.ttl", format="turtle")
+            build(path)
+
+            def resource(iri):
+                return (path / "resources" / (identifier(URIRef(iri)) + ".html")).read_text(encoding="utf-8")
+
+            bw = "https://w3id.org/bodyWeb/"
+            hmas = "https://purl.org/hmas/"
+            td = "https://www.w3.org/2019/wot/td#"
+            sh = "http://www.w3.org/ns/shacl#"
+            ex = "https://example.org/warehouse/"
+            qudt = "http://qudt.org/schema/qudt/"
+            for external, expected in (
+                (hmas + "Agent", ("bw:hasBody", "rdfs:domain", "ex:charlie")),
+                (hmas + "exposesSignifier", ("ex:charlieBody", "ex:FragileTransportSignifier")),
+                (td + "InteractionAffordance", ("bw:signifies", "bw:hasPrecondition", "bw:hasPostcondition", "OR")),
+                (sh + "NodeShape", ("bw:RecommendedContext", "bw:Precondition", "bw:Postcondition")),
+                (sh + "lessThanOrEquals", ("ex:LoadWithinCarryingCapacity", "ex:capacityKg")),
+                (qudt + "numericValue", ("ex:TransportUpTo20kg", "20.0")),
+            ):
+                html = resource(external)
+                self.assertIn('href="' + external + '"', html)
+                self.assertIn('id="ontologyUsage"', html)
+                self.assertIn('id="datasetUsage"', html)
+                for term in expected:
+                    self.assertIn(term, html)
+                self.assertNotIn("<code>_:", html)
+
+            # Axiom and instance pages lead to the same external-term page.
+            self.assertIn(identifier(URIRef(td + "Thing")) + ".html", resource(bw + "Body"))
+            self.assertIn(identifier(URIRef(hmas + "exposesSignifier")) + ".html", resource(ex + "charlieBody"))
+            self.assertIn(identifier(URIRef(sh + "lessThanOrEquals")) + ".html", resource(ex + "LoadWithinCarryingCapacity"))
+            index = (path / "index.html").read_text(encoding="utf-8")
+            self.assertIn('id="connections"', index)
+            self.assertIn('resources/' + identifier(URIRef(hmas + "Agent")) + ".html", index)
+            after = Graph().parse(ROOT / "ontology/bodyweb.ttl", format="turtle")
+            self.assertTrue(before.isomorphic(after))
+
+    def test_every_generated_internal_link_resolves(self):
+        class Links(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.urls = []
+
+            def handle_starttag(self, tag, attrs):
+                self.urls.extend(value for key, value in attrs if key in ("href", "src") and value)
+
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            build(path)
+            for page in path.rglob("*.html"):
+                parser = Links()
+                parser.feed(page.read_text(encoding="utf-8"))
+                for url in parser.urls:
+                    target = urlsplit(url)
+                    if not target.scheme and not target.netloc and target.path:
+                        self.assertTrue((page.parent / target.path).is_file(), (page, url))
