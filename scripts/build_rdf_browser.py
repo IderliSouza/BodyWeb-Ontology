@@ -24,6 +24,8 @@ PREFIXES = {
     "ex": "https://example.org/warehouse/",
     "hmas": "https://purl.org/hmas/",
     "td": "https://www.w3.org/2019/wot/td#",
+    "hctl": "https://www.w3.org/2019/wot/hypermedia#",
+    "jsonschema": "https://www.w3.org/2019/wot/json-schema#",
     "rdf": str(RDF),
     "rdfs": str(RDFS),
     "owl": str(OWL),
@@ -163,7 +165,8 @@ def vocabulary(term):
     value = str(term)
     if value == "https://w3id.org/interactions/ontologies/signifiers/v1":
         return "Signifiers"
-    for prefix, label in (("hmas", "HMAS"), ("td", "WoT TD"), ("sh", "SHACL"),
+    for prefix, label in (("hmas", "HMAS"), ("td", "WoT TD"), ("hctl", "WoT Hypermedia Controls"),
+                          ("jsonschema", "WoT JSON Schema"), ("sh", "SHACL"),
                           ("qudt", "QUDT"), ("unit", "QUDT"), ("dcterms", "Dublin Core"),
                           ("rdf", "RDF / RDFS / OWL"), ("rdfs", "RDF / RDFS / OWL"),
                           ("owl", "RDF / RDFS / OWL"), ("xsd", "XML Schema")):
@@ -452,6 +455,7 @@ def build(output):
     for key, label, href in (
         ("scenarioOne", "Scenario 1 — Warehouse observation", "samod/scenario-01"),
         ("scenarioTwo", "Scenario 2 — Analysing agents", "samod/scenario-02"),
+        ("scenarioThree", "Scenario 3 — Requesting transport through a message", "samod/scenario-03"),
         ("experiment", "JaCaMo + Yggdrasil experiment", "experiments/jacamo-yggdrasil"),
     ):
         dataset_body += '<li><a href="' + github + href + '">' + ui(key, label) + '</a></li>'

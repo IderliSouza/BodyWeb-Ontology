@@ -2,6 +2,8 @@
 @prefix bw: <https://w3id.org/bodyWeb/> .
 @prefix hmas: <https://purl.org/hmas/> .
 @prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix hctl: <https://www.w3.org/2019/wot/hypermedia#> .
+@prefix jsonschema: <https://www.w3.org/2019/wot/json-schema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
@@ -10,7 +12,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 # Consolidated SAMOD case (Bob, Charlie and David). The executable Docker
-# experiment is a controlled VARIANT with Alice as the matching candidate.
+# experiment implements a minimal subset; the Web message forms below are illustrative.
 ex:warehouse a hmas:Workspace ; hmas:contains ex:receivingArea, ex:ZoneB .
 ex:receivingArea a hmas:Workspace ;
     hmas:contains ex:DockA, ex:bobBody, ex:charlieBody, ex:davidBody .
@@ -29,13 +31,17 @@ ex:bob a hmas:Agent ; bw:hasBody ex:bobBody ;
 ex:charlie a hmas:Agent ; bw:hasBody ex:charlieBody .
 ex:david a hmas:Agent ; bw:hasBody ex:davidBody .
 
-ex:bobBody a bw:Body ; bw:hasAbility ex:LogisticSupervisionAbility .
+ex:bobBody a bw:Body ; bw:hasAbility ex:LogisticSupervisionAbility ;
+    hmas:exposesSignifier ex:BobCommunicationSignifier ;
+    td:hasActionAffordance ex:SendMessageToBob .
 ex:charlieBody a bw:Body ;
     bw:hasAbility ex:TransportUpTo20kg, ex:GripperPressureControl, ex:TransportSpeedControl ;
-    hmas:exposesSignifier ex:FragileTransportSignifier .
+    hmas:exposesSignifier ex:FragileTransportSignifier ;
+    td:hasActionAffordance ex:SendMessageToCharlie .
 ex:davidBody a bw:Body ;
     bw:hasAbility ex:TransportUpTo20kg, ex:FastRoutePlanning, ex:CarryingAbility ;
-    hmas:exposesSignifier ex:FastTransportSignifier .
+    hmas:exposesSignifier ex:FastTransportSignifier ;
+    td:hasActionAffordance ex:SendMessageToDavid .
 
 ex:TransportUpTo20kg a bw:Ability ;
     ex:payloadCapacity [ a qudt:QuantityValue ; qudt:numericValue 20.0 ; qudt:unit unit:KiloGM ] .
@@ -48,10 +54,13 @@ ex:CarryingAbility a bw:Ability .
 ex:FragileTransportSignifier a hmas:Signifier ;
     bw:recommendsAbility ex:LogisticSupervisionAbility, ex:CarryingAbility ;
     bw:recommendsContext ex:FragileGoodsAwaitingTransport ;
-    bw:signifies ex:TransportFragileGoods, ex:CooperativeFragileTransport .
+    bw:signifies ex:TransportFragileGoods, ex:CooperativeFragileTransport,
+        ex:SendMessageToCharlie .
 ex:FastTransportSignifier a hmas:Signifier ;
     bw:recommendsContext ex:GoodsAwaitingTransport ;
-    bw:signifies ex:FastTransport .
+    bw:signifies ex:FastTransport, ex:SendMessageToDavid .
+ex:BobCommunicationSignifier a hmas:Signifier ;
+    bw:signifies ex:SendMessageToBob .
 ex:GoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
     sh:property [ sh:path ex:awaitingTransport ; sh:hasValue true ] .
 ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
@@ -110,3 +119,40 @@ ex:GoodsRemainUndamaged a bw:Postcondition, sh:NodeShape ;
     ] ] .
 ex:GoodsHandledQuickly a bw:Postcondition, sh:NodeShape ;
     sh:property [ sh:path ex:handledQuickly ; sh:hasValue true ] .
+
+# Scenario 3: a direct message submission is distinct from autonomous transport.
+# The example.org targets describe a proposed interface, not deployed endpoints.
+ex:MessageInput a jsonschema:StringSchema .
+
+ex:SendMessageToBob a td:InteractionAffordance, td:ActionAffordance ;
+    td:name "sendMessage" ;
+    rdfs:label "Send message to Bob"@en ;
+    td:hasInputSchema ex:MessageInput ;
+    td:hasForm [
+        a hctl:Form ;
+        hctl:hasTarget "https://example.org/warehouse/bob/messages" ;
+        hctl:hasOperationType td:invokeAction ;
+        hctl:forContentType "application/json"
+    ] .
+
+ex:SendMessageToCharlie a td:InteractionAffordance, td:ActionAffordance ;
+    td:name "sendMessage" ;
+    rdfs:label "Send message to Charlie"@en ;
+    td:hasInputSchema ex:MessageInput ;
+    td:hasForm [
+        a hctl:Form ;
+        hctl:hasTarget "https://example.org/warehouse/charlie/messages" ;
+        hctl:hasOperationType td:invokeAction ;
+        hctl:forContentType "application/json"
+    ] .
+
+ex:SendMessageToDavid a td:InteractionAffordance, td:ActionAffordance ;
+    td:name "sendMessage" ;
+    rdfs:label "Send message to David"@en ;
+    td:hasInputSchema ex:MessageInput ;
+    td:hasForm [
+        a hctl:Form ;
+        hctl:hasTarget "https://example.org/warehouse/david/messages" ;
+        hctl:hasOperationType td:invokeAction ;
+        hctl:forContentType "application/json"
+    ] .

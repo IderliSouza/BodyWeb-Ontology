@@ -71,7 +71,7 @@ class RDFBrowserTests(unittest.TestCase):
             for external, expected in (
                 (hmas + "Agent", ("bw:hasBody", "rdfs:domain", "ex:charlie")),
                 (hmas + "exposesSignifier", ("ex:charlieBody", "ex:FragileTransportSignifier")),
-                (td + "InteractionAffordance", ("bw:signifies", "bw:ObservableAffordance", "OR")),
+                (td + "InteractionAffordance", ("bw:signifies", "bw:ObservableAffordance", "OR", "ex:SendMessageToCharlie")),
                 (sh + "NodeShape", ("bw:RecommendedContext", "bw:Precondition", "bw:Postcondition")),
                 (sh + "lessThanOrEquals", ("ex:LoadWithinCarryingCapacity", "ex:capacityKg")),
                 (qudt + "numericValue", ("ex:TransportUpTo20kg", "20.0")),
@@ -80,8 +80,7 @@ class RDFBrowserTests(unittest.TestCase):
                 self.assertIn('href="' + external + '"', html)
                 if external != qudt + "numericValue":
                     self.assertIn('id="ontologyUsage"', html)
-                if external != td + "InteractionAffordance":
-                    self.assertIn('id="datasetUsage"', html)
+                self.assertIn('id="datasetUsage"', html)
                 for term in expected:
                     self.assertIn(term, html)
                 if external == td + "InteractionAffordance":
@@ -139,6 +138,9 @@ class RDFBrowserTests(unittest.TestCase):
                          "hmas:exposesSignifier", "td:InteractionAffordance", "sh:NodeShape"):
                 self.assertIn(term, home)
             self.assertIn("ex:charlie", dataset)
+            self.assertIn("ex:SendMessageToCharlie", dataset)
+            self.assertIn("samod/scenario-03", dataset)
+            self.assertNotIn("ex:SendMessageToCharlie", home)
             self.assertNotIn("ex:charlie", about)
             self.assertIn('data-i18n="importsHeading"', about)
             self.assertIn('data-i18n="referencesHeading"', about)

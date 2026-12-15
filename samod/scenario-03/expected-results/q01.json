@@ -1,0 +1,16 @@
+{
+  "head": {
+    "vars": ["signifier", "affordance", "interactionClass", "target", "inputClass"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "signifier": {"type": "uri", "value": "https://example.org/warehouse/FragileTransportSignifier"},
+        "affordance": {"type": "uri", "value": "https://example.org/warehouse/SendMessageToCharlie"},
+        "interactionClass": {"type": "uri", "value": "https://www.w3.org/2019/wot/td#ActionAffordance"},
+        "target": {"type": "literal", "value": "https://example.org/warehouse/charlie/messages"},
+        "inputClass": {"type": "uri", "value": "https://www.w3.org/2019/wot/json-schema#StringSchema"}
+      }
+    ]
+  }
+}

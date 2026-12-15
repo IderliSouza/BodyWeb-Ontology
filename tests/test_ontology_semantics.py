@@ -1,11 +1,13 @@
 import unittest
 from pathlib import Path
-from rdflib import Graph, Namespace, URIRef
+from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SH
 
 ROOT = Path(__file__).resolve().parents[1]
 BW = Namespace("https://w3id.org/bodyWeb/")
 TD = Namespace("https://www.w3.org/2019/wot/td#")
+HCTL = Namespace("https://www.w3.org/2019/wot/hypermedia#")
+JSONSCHEMA = Namespace("https://www.w3.org/2019/wot/json-schema#")
 HMAS = Namespace("https://purl.org/hmas/")
 EX = Namespace("https://example.org/warehouse/")
 
@@ -62,6 +64,39 @@ class BodyWebSemantics(unittest.TestCase):
             self.assertNotIn((behavior, RDF.type, TD.InteractionAffordance), self.world)
             self.assertGreater(len(list(self.world.objects(behavior, BW.hasPrecondition))), 0)
             self.assertGreater(len(list(self.world.objects(behavior, BW.hasPostcondition))), 0)
+
+    def test_agent_message_actions_are_distinct_and_discoverable(self):
+        for agent, signifier in (
+            ("bob", EX.BobCommunicationSignifier),
+            ("charlie", EX.FragileTransportSignifier),
+            ("david", EX.FastTransportSignifier),
+        ):
+            body = EX[agent + "Body"]
+            action = EX["SendMessageTo" + agent.capitalize()]
+            self.assertIn((EX[agent], BW.hasBody, body), self.world)
+            self.assertIn((body, HMAS.exposesSignifier, signifier), self.world)
+            self.assertIn((signifier, BW.signifies, action), self.world)
+            self.assertIn((body, TD.hasActionAffordance, action), self.world)
+            self.assertIn((action, RDF.type, TD.InteractionAffordance), self.world)
+            self.assertIn((action, RDF.type, TD.ActionAffordance), self.world)
+            self.assertNotIn((action, RDF.type, BW.ObservableAffordance), self.world)
+            self.assertIn((action, TD.name, Literal("sendMessage")), self.world)
+            self.assertIn((action, TD.hasInputSchema, EX.MessageInput), self.world)
+            self.assertIn((EX.MessageInput, RDF.type, JSONSCHEMA.StringSchema), self.world)
+            forms = list(self.world.objects(action, TD.hasForm))
+            self.assertEqual(len(forms), 1)
+            self.assertIn((forms[0], HCTL.hasOperationType, TD.invokeAction), self.world)
+            self.assertIn((forms[0], HCTL.hasTarget,
+                           Literal(f"https://example.org/warehouse/{agent}/messages")), self.world)
+            for prop in (BW.hasPrecondition, BW.hasPostcondition):
+                self.assertFalse(list(self.world.objects(action, prop)))
+
+    def test_all_dataset_condition_subjects_are_observable(self):
+        for prop in (BW.hasPrecondition, BW.hasPostcondition):
+            for subject in self.world.subjects(prop, None):
+                self.assertIn((subject, RDF.type, BW.ObservableAffordance), self.world)
+                self.assertNotIn((subject, RDF.type, TD.InteractionAffordance), self.world)
+                self.assertNotIn((subject, RDF.type, TD.ActionAffordance), self.world)
 
     def test_bodies_have_signifiers_and_relevant_q_udt(self):
         self.assertIn((EX.charlieBody, HMAS.exposesSignifier,

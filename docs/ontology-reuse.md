@@ -15,7 +15,7 @@ and software integrations.
 | HMAS/signifiers vocabulary | `hmas:Signifier`, `hmas:exposesSignifier` | Body exposes signifiers; signifiers announce affordances | Domain of `bw:recommendsAbility`, `bw:recommendsContext`, `bw:signifies`; instance data uses `hmas:exposesSignifier` |
 | WoT TD | `td:Thing` | Web-described body | `bw:Body rdfs:subClassOf td:Thing` |
 | WoT TD | `td:InteractionAffordance` | Direct Web interaction, separate from autonomous behavior | Disjoint with `bw:ObservableAffordance`; alternative in `bw:signifies` range |
-| WoT TD | `td:ActionAffordance`, `td:PropertyAffordance`, `td:EventAffordance` | Possible specialized forms of Web interaction | External WoT terms; **not instantiated as real endpoints** in the Docker experiment |
+| WoT TD | `td:ActionAffordance`, `td:PropertyAffordance`, `td:EventAffordance` | Specialized forms of Web interaction; Scenario 3 instantiates message actions | External WoT terms; illustrative forms in the static dataset, **not deployed endpoints** in Docker |
 | SHACL | `sh:NodeShape` | Relevance, precondition and postcondition shape classes | `bw:RecommendedContext`, `bw:Precondition`, `bw:Postcondition` subclass `sh:NodeShape` |
 | SHACL | `sh:property`, `sh:path`, `sh:class`, `sh:hasValue`, `sh:lessThanOrEquals`, `sh:equals`, `sh:node` | Executable constraints over locally assembled assessment graphs | Referenced/used in warehouse and Docker RDF data |
 | QUDT | `qudt:QuantityValue`, `qudt:numericValue`, `qudt:unit`, `unit:KiloGM` | Describe weight and payload capacity | **Used by datasets**, not OWL class restrictions in the BodyWeb core ontology |
@@ -49,6 +49,13 @@ bw:signifies rdfs:domain hmas:Signifier ;
         owl:unionOf (bw:ObservableAffordance td:InteractionAffordance)
     ] .
 ```
+
+In [Scenario 3](../samod/scenario-03/scenario.md), each body exposes a
+message action using `td:hasActionAffordance`, `td:hasInputSchema`,
+`td:hasForm`, [WoT Hypermedia Controls](https://www.w3.org/2019/wot/hypermedia)
+and [WoT JSON Schema](https://www.w3.org/2019/wot/json-schema). Charlie’s
+fragile transport signifier signifies both the message action and the
+observable transport affordances. The form targets are illustrative.
 
 A direct WoT interaction can be a `td:ActionAffordance`,
 `td:PropertyAffordance`, or `td:EventAffordance` when an actual

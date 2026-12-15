@@ -120,8 +120,9 @@ A recommended context is not itself an execution precondition.
 
 HMAS and TD are declared via `owl:imports`. SHACL and QUDT are reused in
 the data and referenced by the ontology; they are not silently treated as
-new BodyWeb classes or additional OWL imports. The current Docker demo
-advertises observable behaviors but does not deploy a callable WoT action.
+new BodyWeb classes or additional OWL imports. Scenario 3 describes WoT message actions on each body in the static
+warehouse dataset, with illustrative form targets. The current Docker demo
+advertises observable behaviors but does not deploy these Web actions.
 
 ## 🔎 Explore the RDF in your browser
 
@@ -151,7 +152,11 @@ experiment uses the same agents but only a minimal subset of the full scenario.
 - **[Scenario 2 — Analysing agents](samod/scenario-02/scenario.md)**:
   signifiers, abilities, recommended contexts, observable affordances,
   SHACL preconditions and postconditions (9 competency questions).
-- [Scenario 1 diagram](samod/scenario-01/diagram.md) ·
+- **[Scenario 3 — Requesting transport through a message](samod/scenario-03/scenario.md)**:
+  discovering a signified WoT action and its form/input for sending Charlie a
+  loading request (1 competency question).
+- [Scenario 3 diagram](samod/scenario-03/diagram.md) ·
+  [Scenario 1 diagram](samod/scenario-01/diagram.md) ·
   [Scenario 2 revised diagram](samod/scenario-02/diagram.md)
 
 Each competency question is provided as a SPARQL `.rq` query alongside
@@ -177,5 +182,5 @@ python scripts/show_results.py
 
 GitHub Actions validate the ontology and browser, compile the Java artifact,
 run the full Docker Compose scenario, and publish the static RDF Browser.
-The SAMOD dataset and its 12 competency queries remain separate from the
+The SAMOD dataset and its 13 competency queries remain separate from the
 dynamic Yggdrasil environment.

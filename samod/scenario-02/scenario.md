@@ -12,10 +12,10 @@ Charlie's body exposes `FragileTransportSignifier`, which recommends the
 `FragileGoodsAwaitingTransport` SHACL shape specifies when the signifier is
 relevant. The signifier indicates **two observable affordances**:
 `TransportFragileGoods` and `CooperativeFragileTransport`. Neither is
-a directly invocable WoT `td:ActionAffordance`. In the general ontology,
-a signifier can also signify a `td:InteractionAffordance`, including as a
-separate target alongside an observable affordance. BodyWeb preconditions
-and postconditions apply only to observable affordances.
+a directly invocable WoT `td:ActionAffordance`. In the consolidated dataset,
+the same signifier also signifies the separate `SendMessageToCharlie`
+interaction affordance introduced in [Scenario 3](../scenario-03/scenario.md).
+BodyWeb preconditions and postconditions apply only to observable affordances.
 
 Transport preconditions include capacity, gripper reach, route availability,
 and no higher-priority conflict. The cooperative variant additionally requires
@@ -38,8 +38,8 @@ hard-coded into Charlie's reusable affordance description.
 | Q9 | Which abilities of Bob are recommended by Charlie's signifier? | LogisticSupervisionAbility |
 
 Queries are in [queries](queries/) and their expected JSON bindings in
-[expected-results](expected-results/). The 12-query suite comprises these
-nine and Scenario 1's three queries.
+[expected-results](expected-results/). These nine queries, Scenario 1's three queries, and Scenario 3's
+communication query form the 13-query suite.
 
 ## Glossary
 

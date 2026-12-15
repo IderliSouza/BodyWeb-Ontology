@@ -1,5 +1,14 @@
 # Changelog
 
+## SAMOD Scenario 3 — Message interaction
+
+- Describe an individually addressed `td:ActionAffordance` on each agent body
+  in the static warehouse dataset.
+- Add a competency question for discovering Charlie’s message action, form
+  target and input type, with regression tests and an instance diagram.
+- Keep the ontology at 0.2.2 and distinguish illustrative Web message forms
+  from the existing Jason achievement request in the executable experiment.
+
 ## 0.2.2 — Observable affordance conditions
 
 - Restrict `bw:hasPrecondition` and `bw:hasPostcondition` to

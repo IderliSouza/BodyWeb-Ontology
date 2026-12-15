@@ -12,7 +12,7 @@ class CompetencyQuestions(unittest.TestCase):
     def test_queries(self):
         graph = Graph().parse(ROOT / "examples/warehouse.ttl")
         queries = sorted((ROOT / "samod").glob("*/queries/*.rq"))
-        self.assertEqual(len(queries), 12)
+        self.assertEqual(len(queries), 13)
         for query in queries:
             with self.subTest(query=query):
                 expected = json.loads((query.parent.parent / "expected-results" / (query.stem + ".json")).read_text())

@@ -19,7 +19,9 @@ reference annotations and example statements.
 
 The overview explicitly distinguishes the two alternatives of `bw:signifies`
 from the condition properties, whose domain is exclusively
-`bw:ObservableAffordance`.
+`bw:ObservableAffordance`. The dataset view links to Scenario 3 and the
+three message actions, including Charlie’s signified action. Its WoT forms
+are illustrative interface descriptions, not deployed request endpoints.
 
 The following views have different purposes:
 

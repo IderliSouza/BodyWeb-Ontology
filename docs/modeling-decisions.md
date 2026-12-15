@@ -33,7 +33,9 @@
 ## Source and execution boundaries
 
 - `examples/warehouse.ttl` is the static SAMOD design dataset, with Bob,
-  Charlie and David, and 12 maintained competency-query tests.
+  Charlie and David, and 13 maintained competency queries. Scenario 3 describes message submission
+  using distinct WoT action affordances and illustrative form targets; it
+  does not add BodyWeb conditions or require new ontology terms.
 - The Docker JaCaMo + Yggdrasil demonstration uses these same three agents:
   Bob (supervisor), Charlie (fragile transport, 20 kg), David (fast transport,
   20 kg). Bob publishes a body but excludes it from candidate evaluation.

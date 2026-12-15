@@ -1,0 +1,22 @@
+PREFIX ex: <https://example.org/warehouse/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX hmas: <https://purl.org/hmas/>
+PREFIX td: <https://www.w3.org/2019/wot/td#>
+PREFIX hctl: <https://www.w3.org/2019/wot/hypermedia#>
+PREFIX jsonschema: <https://www.w3.org/2019/wot/json-schema#>
+
+SELECT DISTINCT ?signifier ?affordance ?interactionClass ?target ?inputClass WHERE {
+    ex:charlie bw:hasBody ?body .
+    ?body hmas:exposesSignifier ?signifier ;
+          td:hasActionAffordance ?affordance .
+    ?signifier bw:signifies ?affordance .
+    ?affordance a td:InteractionAffordance, ?interactionClass ;
+                td:name "sendMessage" ;
+                td:hasForm ?form ;
+                td:hasInputSchema ?input .
+    VALUES ?interactionClass { td:ActionAffordance }
+    ?form hctl:hasOperationType td:invokeAction ;
+          hctl:hasTarget ?target .
+    ?input a ?inputClass .
+}
+ORDER BY ?signifier ?affordance ?target

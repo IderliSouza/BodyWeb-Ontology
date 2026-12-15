@@ -49,10 +49,10 @@ def display(scenario):
 
 def main():
     parser = argparse.ArgumentParser(description="Show BodyWeb competency-question SPARQL results")
-    parser.add_argument("--scenario", type=int, choices=[1, 2],
-                        help="Show only scenario 1 or 2 (default: both)")
+    parser.add_argument("--scenario", type=int, choices=[1, 2, 3],
+                        help="Show only scenario 1, 2 or 3 (default: all)")
     args = parser.parse_args()
-    for scenario in ([args.scenario] if args.scenario else [1, 2]):
+    for scenario in ([args.scenario] if args.scenario else [1, 2, 3]):
         display(scenario)
 
 
