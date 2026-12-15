@@ -127,7 +127,13 @@ advertises observable behaviors but does not deploy a callable WoT action.
 
 **[Open the BodyWeb RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/)**
 
-The static website separates BodyWeb-defined terms from reused HMAS, WoT TD, SHACL and QUDT resources. Its **Connections** section displays the actual cross-vocabulary OWL/RDFS links, and each referenced external term opens an internal page with ontology references, warehouse examples and a canonical IRI link. OWL unions and nested SHACL constraints remain inline, rather than being presented as standalone anonymous resources.
+The static website prioritizes BodyWeb-defined classes, properties and formal
+relations, with links to key HMAS, WoT TD and SHACL terms. The [SAMOD example
+dataset](https://iderlisouza.github.io/BodyWeb-Ontology/dataset.html),
+[ontology metadata](https://iderlisouza.github.io/BodyWeb-Ontology/about.html)
+and [complete technical RDF index](https://iderlisouza.github.io/BodyWeb-Ontology/technical.html)
+are separate views. External terms retain their local reference pages and
+canonical IRIs; all original Turtle statements and resource URLs are preserved.
 
 It lets you navigate classes, properties and warehouse
 instances by following RDF hyperlinks; it is **not** a live view of Docker's

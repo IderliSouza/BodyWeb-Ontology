@@ -78,8 +78,10 @@ class RDFBrowserTests(unittest.TestCase):
             ):
                 html = resource(external)
                 self.assertIn('href="' + external + '"', html)
-                self.assertIn('id="ontologyUsage"', html)
-                self.assertIn('id="datasetUsage"', html)
+                if external != qudt + "numericValue":
+                    self.assertIn('id="ontologyUsage"', html)
+                if external != td + "InteractionAffordance":
+                    self.assertIn('id="datasetUsage"', html)
                 for term in expected:
                     self.assertIn(term, html)
                 self.assertNotIn("<code>_:", html)
@@ -113,3 +115,37 @@ class RDFBrowserTests(unittest.TestCase):
                     target = urlsplit(url)
                     if not target.scheme and not target.netloc and target.path:
                         self.assertTrue((page.parent / target.path).is_file(), (page, url))
+
+    def test_conceptual_home_excludes_technical_and_dataset_inventory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            count, triples = build(path)
+            home = (path / "index.html").read_text(encoding="utf-8")
+            dataset = (path / "dataset.html").read_text(encoding="utf-8")
+            technical = (path / "technical.html").read_text(encoding="utf-8")
+            about = (path / "about.html").read_text(encoding="utf-8")
+            self.assertIn('data-i18n="ownClasses"', home)
+            self.assertIn('data-i18n="ownProperties"', home)
+            self.assertEqual(home.count('class="term-card"><h3><a'), 13)
+            for term in ("rdf:first", "owl:imports", "qudt:numericValue", "sh:minCount",
+                         "ex:charlie", "ex:payloadCapacity"):
+                self.assertNotIn(term, home)
+                self.assertIn(term, technical)
+            for term in ("bw:Body", "bw:hasAbility", "hmas:Agent", "hmas:contains",
+                         "hmas:exposesSignifier", "td:InteractionAffordance", "sh:NodeShape"):
+                self.assertIn(term, home)
+            self.assertIn("ex:charlie", dataset)
+            self.assertNotIn("ex:charlie", about)
+            self.assertIn('data-i18n="importsHeading"', about)
+            self.assertIn('data-i18n="referencesHeading"', about)
+            self.assertIn('data-i18n="seeAlsoHeading"', about)
+            self.assertEqual((path / "data/bodyweb.ttl").read_bytes(),
+                             (ROOT / "ontology/bodyweb.ttl").read_bytes())
+            self.assertEqual((path / "data/warehouse.ttl").read_bytes(),
+                             (ROOT / "examples/warehouse.ttl").read_bytes())
+            self.assertEqual(len(list((path / "resources").glob("*.html"))), count)
+            body = (path / "resources" / (identifier(
+                URIRef("https://w3id.org/bodyWeb/Body")) + ".html")).read_text(encoding="utf-8")
+            self.assertIn('data-i18n="formalRelations"', body)
+            self.assertIn('data-i18n="structuralExamples"', body)
+            self.assertIn('<details id="datasetUsage">', body)
