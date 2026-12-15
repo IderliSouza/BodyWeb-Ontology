@@ -33,13 +33,5 @@ These classes and properties are reused from the [W3C WoT TD ontology](https://w
 [JSON Schema ontology](https://www.w3.org/2019/wot/json-schema).
 No new BodyWeb class or property is required.
 
-## Relationship to the experiment
-
-The current JaCaMo demo sends a local Jason achievement message after
-discovering and selecting Charlie. That message activates a goal but
-does not execute transport. The static scenario describes the equivalent
-request as a discoverable Web interaction; the Docker demo does not yet
-publish or implement the proposed HTTP message forms. The query validates
-discovery in RDF, not message delivery. The illustrative forms describe\nseparate message actions for Bob, Charlie and David; for HTTP invocation,\nthe example uses a JSON string and the WoT default POST method.
 
 See [conceptual diagram](diagram.md).
