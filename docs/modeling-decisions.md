@@ -30,33 +30,30 @@
 
 ## Source and execution boundaries
 
-- `examples/warehouse.ttl` is the **static SAMOD design dataset**, with
-  Bob, Charlie and David, and 12 maintained competency-query tests.
-- The **Docker JaCaMo + Yggdrasil** demonstration is a separate scenario:
-  Bob evaluates Charlie (fragile transport, 20 kg), David (fast handling,
-  30 kg) and Alice (small parcels, 10 kg).
-- Yggdrasil starts without these body resources. Each real Jason agent
-  joins the **JaCaMo local workspace** and publishes its own body
-  description using a live Yggdrasil HTTP POST; Yggdrasil maintains
-  the resulting `hmas:contains` links.
-- The Yggdrasil native HTTP `join` endpoint is disabled in this
-  configuration; runtime agent participation is therefore in JaCaMo,
-  while Web body artifacts are registered independently in Yggdrasil.
-- A Java CArtAgO artifact retrieves HTTP RDF and validates context and
-  payload capacity with Apache Jena SHACL; Python is not part of this
-  runtime. Platform-generated operational signifiers are excluded from
-  BodyWeb affordance evaluation.
-- Bob waits for three published bodies in this controlled experiment,
-  sends a Jason `achieve` request to the matching Charlie, and Charlie
-  logs goal activation. The task is neither accepted as a formal
-  commitment nor physically executed.
-- Route accessibility, real execution, dynamic arrival/departure subscriptions,
+- `examples/warehouse.ttl` is the static SAMOD design dataset, with Bob,
+  Charlie and David, and 12 maintained competency-query tests.
+- The Docker JaCaMo + Yggdrasil demonstration uses these same three agents:
+  Bob (supervisor), Charlie (fragile transport, 20 kg), David (fast transport,
+  20 kg). Bob publishes a body but excludes it from candidate evaluation.
+- Yggdrasil starts without bodies. Each agent joins the JaCaMo local
+  workspace, owns a separate CArtAgO BodyArtifact exposing its body URI,
+  and publishes the body graph via HTTP POST. The patched Yggdrasil stores
+  that graph unchanged, linking its canonical body IRI directly from the workspace.
+- The native Yggdrasil HTTP join endpoint is disabled. The body artifact
+  and Web description are connected by URI, not a native CArtAgO extension.
+- The shared CArtAgO discovery artifact retrieves HTTP RDF and validates
+  context and capacity with Apache Jena SHACL. Bob discovers candidates via
+  Web containment, not by focusing on other agents' CArtAgO artifacts.
+- Bob waits for two peer bodies, sends a Jason achieve request to Charlie,
+  and Charlie logs goal activation. No commitment or actual transport occurs.
+  Goal matching recognizes a particular destination-equality pattern rather
+  than generalized planning or proof of a future effect.
+- Route accessibility, reachability, priorities, event-driven discovery,
   generic goal-to-postcondition reasoning, and full imported-OWL consistency
-  are not validated features. The static SAMOD and live experiment
+  are not validated features. The static dataset and live experiment
   should not be conflated.
-- RDF containment is workspace-to-body (`hmas:contains`);
-  an inverse `hmas:isContainedIn` is not silently inferred in the
-  static examples.
+- RDF containment is workspace-to-body (`hmas:contains`); the inverse is
+  not silently inferred in the static examples.
 
 The older standalone Python SHACL navigation prototype has been retired;
 only separate ontology/SPARQL/static browser Python tooling remains.

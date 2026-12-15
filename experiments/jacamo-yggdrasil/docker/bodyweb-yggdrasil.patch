@@ -1,0 +1,207 @@
+diff --git a/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/http/HttpEntityHandler.java b/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/http/HttpEntityHandler.java
+--- a/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/http/HttpEntityHandler.java
++++ b/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/http/HttpEntityHandler.java
+@@ -33,6 +33,7 @@
+ import org.apache.logging.log4j.Logger;
+ import org.eclipse.rdf4j.model.IRI;
+ import org.eclipse.rdf4j.model.Model;
++import org.eclipse.rdf4j.model.vocabulary.RDF;
+ import org.eclipse.rdf4j.rio.RDFFormat;
+ import org.hyperagents.yggdrasil.eventbus.messageboxes.CartagoMessagebox;
+ import org.hyperagents.yggdrasil.eventbus.messageboxes.HttpNotificationDispatcherMessagebox;
+@@ -288,26 +289,36 @@
+ 
+     this.rdfStoreMessagebox.sendMessage(new RdfStoreMessage.GetEntityIri(requestUri,
+             context.request().getHeader(SLUG_HEADER)))
+-        .compose(
+-            actualEntityName -> this.rdfStoreMessagebox.sendMessage(
+-                new RdfStoreMessage.CreateArtifact(
+-                    requestUri,
+-                    context.pathParam(WORKSPACE_ID_PARAM),
+-                    actualEntityName.body(),
+-                    this.representationFactory.createArtifactRepresentation(
+-                        context.pathParam(WORKSPACE_ID_PARAM),
+-                        actualEntityName.body(),
+-                        "https://purl.org/hmas/Artifact",
+-                        false
+-                    )
+-                )).onComplete(
+-                  response -> this.rdfStoreMessagebox.sendMessage(
+-                    new RdfStoreMessage.UpdateEntity(
+-                        requestUri + actualEntityName.body(),
+-                        entityRepresentation
+-                    )
+-                ).onComplete(this.handleStoreReply(context, HttpStatus.SC_CREATED,
+-                    this.getHeaders(requestUri + actualEntityName.body())))))
++        .onSuccess(actualEntityName -> {
++          final var workspaceName = context.pathParam(WORKSPACE_ID_PARAM);
++          final var artifactName = actualEntityName.body();
++          final var artifactUri = this.httpConfig.getArtifactUri(workspaceName, artifactName);
++          final boolean isBody;
++          try {
++            final var model = RdfModelUtils.stringToModel(
++                entityRepresentation, iri(artifactUri), RDFFormat.TURTLE);
++            isBody = model.contains(iri(artifactUri), RDF.TYPE,
++                iri("https://w3id.org/bodyWeb/Body"));
++          } catch (IOException | IllegalArgumentException e) {
++            context.response().setStatusCode(HttpStatus.SC_BAD_REQUEST).end();
++            return;
++          }
++          if (isBody) {
++            this.rdfStoreMessagebox.sendMessage(new RdfStoreMessage.CreateArtifact(
++                requestUri, workspaceName, artifactName, entityRepresentation))
++                .onComplete(this.handleStoreReply(context, HttpStatus.SC_CREATED,
++                    this.getHeaders(artifactUri)));
++          } else {
++            this.rdfStoreMessagebox.sendMessage(new RdfStoreMessage.CreateArtifact(
++                requestUri, workspaceName, artifactName,
++                this.representationFactory.createArtifactRepresentation(
++                    workspaceName, artifactName, "https://purl.org/hmas/Artifact", false)))
++                .compose(response -> this.rdfStoreMessagebox.sendMessage(
++                    new RdfStoreMessage.UpdateEntity(artifactUri, entityRepresentation)))
++                .onComplete(this.handleStoreReply(context, HttpStatus.SC_CREATED,
++                    this.getHeaders(artifactUri)));
++          }
++        })
+         .onFailure(f -> context.response().setStatusCode(HttpStatus.SC_BAD_REQUEST).end());
+   }
+ 
+diff --git a/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/store/RdfStoreVerticle.java b/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/store/RdfStoreVerticle.java
+--- a/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/store/RdfStoreVerticle.java
++++ b/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/store/RdfStoreVerticle.java
+@@ -48,6 +48,7 @@
+   private static final String CONTAINED_IN_HMAS_IRI = "https://purl.org/hmas/isContainedIn";
+   private static final String PLATFORM_HMAS_IRI = "https://purl.org/hmas/HypermediaMASPlatform";
+   private static final String ARTIFACT_HMAS_IRI = "https://purl.org/hmas/Artifact";
++  private static final String BODYWEB_BODY_IRI = "https://w3id.org/bodyWeb/Body";
+   private static final String HOSTS_HMAS_IRI = "https://purl.org/hmas/hosts";
+   private static final String HOSTED_ON_HMAS_IRI = "https://purl.org/hmas/isHostedOn";
+   private static final String HMAS_IRI = "https://purl.org/hmas/";
+@@ -281,11 +282,17 @@
+ 
+     allContainedEntities.removeIf(
+         triple -> !triple.getObject().stringValue().contains(containedFragment)
++            && !(ARTIFACT_FRAGMENT.equals(containedFragment)
++                && triple.getObject() instanceof IRI body
++                && container.contains(body, RDF.TYPE, iri(BODYWEB_BODY_IRI)))
+     );
+ 
+     m.addAll(containerTriple);
+     m.addAll(allContainedEntities);
+     m.addAll(relevantEntities);
++    if (ARTIFACT_FRAGMENT.equals(containedFragment)) {
++      m.addAll(container.filter(null, RDF.TYPE, iri(BODYWEB_BODY_IRI)));
++    }
+     m.setNamespace(HMAS, HMAS_IRI);
+ 
+     return m;
+@@ -423,22 +430,26 @@
+       final IRI workspaceIri,
+       final boolean isBody
+   ) throws IOException {
+-    final var artifactIRI =
+-        RdfModelUtils.createIri(entityIri + ARTIFACT_FRAGMENT);
++    final boolean isBodyWeb = entityModel.contains(entityIri, RDF.TYPE, iri(BODYWEB_BODY_IRI));
++    final var artifactIRI = isBodyWeb ? entityIri
++        : RdfModelUtils.createIri(entityIri + ARTIFACT_FRAGMENT);
+ 
+     final var workspaceActualIRI =
+         RdfModelUtils.createIri(workspaceIri + WORKSPACE_FRAGMENT);
+ 
+-    entityModel.add(
+-        artifactIRI,
+-        RdfModelUtils.createIri("https://purl.org/hmas/isContainedIn"),
+-        workspaceActualIRI
+-    );
+-    entityModel.add(
+-        workspaceActualIRI,
+-        RDF.TYPE,
+-        RdfModelUtils.createIri(WORKSPACE_HMAS_IRI)
+-    );
++    // Keep the supplied BodyWeb graph unchanged; containment belongs to the workspace.
++    if (!isBodyWeb) {
++      entityModel.add(
++          artifactIRI,
++          RdfModelUtils.createIri(CONTAINED_IN_HMAS_IRI),
++          workspaceActualIRI
++      );
++      entityModel.add(
++          workspaceActualIRI,
++          RDF.TYPE,
++          RdfModelUtils.createIri(WORKSPACE_HMAS_IRI)
++      );
++    }
+     this.store
+         .getEntityModel(workspaceIri)
+         .ifPresent(Failable.asConsumer(workspaceModel -> {
+@@ -452,6 +463,9 @@
+               RDF.TYPE,
+               RdfModelUtils.createIri(ARTIFACT_HMAS_IRI)
+           );
++          if (isBodyWeb) {
++            workspaceModel.add(artifactIRI, RDF.TYPE, iri(BODYWEB_BODY_IRI));
++          }
+           if (isBody) {
+             workspaceModel.add(
+                 artifactIRI,
+@@ -483,8 +497,11 @@
+ 
+           containedThings.removeIf(
+               triple -> !triple.getObject().stringValue().contains(ARTIFACT_FRAGMENT)
++                  && !(triple.getObject() instanceof IRI body
++                      && workspaceModel.contains(body, RDF.TYPE, iri(BODYWEB_BODY_IRI)))
+           );
+ 
++          m.addAll(workspaceModel.filter(null, RDF.TYPE, iri(BODYWEB_BODY_IRI)));
+           m.addAll(containedThings);
+           m.addAll(workspaceDefTriple);
+           m.addAll(artifactsContained);
+@@ -743,8 +760,12 @@
+               final var entityModelString =
+                   RdfModelUtils.modelToString(entityModel, RDFFormat.TURTLE,
+                       this.httpConfig.getBaseUriTrailingSlash());
+-              if (entityModel.contains(
+-                  RdfModelUtils.createIri(requestIri + ARTIFACT_FRAGMENT),
++              final boolean isBodyWeb = entityModel.contains(
++                  requestIri, RDF.TYPE, iri(BODYWEB_BODY_IRI));
++              final var artifactResource = isBodyWeb ? requestIri
++                  : RdfModelUtils.createIri(requestIri + ARTIFACT_FRAGMENT);
++              if (isBodyWeb || entityModel.contains(
++                  artifactResource,
+                   RdfModelUtils.createIri(RDF.TYPE.stringValue()),
+                   RdfModelUtils.createIri("https://purl.org/hmas/Artifact")
+               )) {
+@@ -754,18 +775,21 @@
+                       workspaceModel.remove(
+                           RdfModelUtils.createIri(workspaceIri + WORKSPACE_FRAGMENT),
+                           RdfModelUtils.createIri(CONTAINS_HMAS_IRI),
+-                          RdfModelUtils.createIri(requestIri + ARTIFACT_FRAGMENT)
++                          artifactResource
+                       );
+                       workspaceModel.remove(
+-                          RdfModelUtils.createIri(requestIri + ARTIFACT_FRAGMENT),
++                          artifactResource,
+                           RDF.TYPE,
+                           RdfModelUtils.createIri("https://purl.org/hmas/Artifact")
+                       );
+                       workspaceModel.remove(
+-                          RdfModelUtils.createIri(requestIri + ARTIFACT_FRAGMENT),
++                          artifactResource,
+                           RDF.TYPE,
+                           RdfModelUtils.createIri("https://purl.org/hmas/jacamo/Body")
+                       );
++                      if (isBodyWeb) {
++                        workspaceModel.remove(artifactResource, RDF.TYPE, iri(BODYWEB_BODY_IRI));
++                      }
+                       this.store.replaceEntityModel(workspaceIri, workspaceModel);
+                       final var workspaceIriWIthoutTrailingSlash = workspaceIri.toString()
+                           .endsWith("/")
+@@ -960,7 +984,7 @@
+                 .map(o -> o instanceof IRI i ? Optional.of(i) : Optional.<IRI>empty())
+                 .flatMap(Optional::stream)
+                 .map(fragmentedIri -> RdfModelUtils.createIri(
+-                    fragmentedIri.getNamespace().replace("#", "")))
++                    fragmentedIri.stringValue().split("#", 2)[0]))
+                 .peek(irisToDelete::add)
+                 .forEach(stack::add);
+             this.dispatcherMessagebox.sendMessage(

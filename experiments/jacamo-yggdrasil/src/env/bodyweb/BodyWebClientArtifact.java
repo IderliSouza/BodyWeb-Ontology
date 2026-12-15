@@ -79,21 +79,27 @@ public class BodyWebClientArtifact extends Artifact {
     }
 
     /**
-     * A live Jason agent publishes its *owned* body description after joining
-     * the JaCaMo workspace. Yggdrasil does not preload these artifacts.
-     *
-     * This is a genuine HTTP POST to the Yggdrasil RDF store (not a local
-     * Turtle-file substitution). The service runs in static environment mode:
-     * POST /join is disabled, so workspace participation means JaCaMo entry
-     * followed by registering an artifact in Yggdrasil's DockA workspace.
+     * Resolve the RDF resource for the owner of an individual BodyArtifact.
      */
-    @OPERATION
-    public void publishBody(String agentName, OpFeedbackParam<String> bodyOut) {
-        if (!Set.of("charlie", "david", "alice").contains(agentName)) {
-            throw new IllegalArgumentException("Unrecognized agent: " + agentName);
+    static String bodyUriFor(String owner) {
+        if (!Set.of("bob", "charlie", "david").contains(owner)) {
+            throw new IllegalArgumentException("Unrecognized agent: " + owner);
         }
+        return DOCK + "/artifacts/" + owner + "Body";
+    }
+
+    /**
+     * Publish the owned body description after the agent joins JaCaMo.
+     * Invoked by the individual BodyArtifact, not exposed as an operation
+     * on the shared discovery artifact.
+     */
+    static void publishOwnedBody(String bodyURI) {
+        String agentName = Set.of("bob", "charlie", "david").stream()
+                .filter(owner -> bodyUriFor(owner).equals(bodyURI))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unrecognized body URI: " + bodyURI));
         String artifactName = agentName + "Body";
-        String uri = DOCK + "/artifacts/" + artifactName;
+        String uri = bodyURI;
         String resource = "/bodies/" + agentName + ".ttl";
         try (InputStream input = BodyWebClientArtifact.class.getResourceAsStream(resource)) {
             if (input == null) throw new IllegalStateException("Missing agent body resource: " + resource);
@@ -128,11 +134,12 @@ public class BodyWebClientArtifact extends Artifact {
                         current.statusCode());
             }
             Model stored = get(uri);
-            if (!stored.contains(stored.createResource(uri), RDF.type,
-                    stored.createResource(BW + "Body"))) {
-                throw new IllegalStateException("Server did not persist bw:Body at " + uri);
+            // Graph equality ignores blank node labels and Turtle formatting.
+            // Any generated management triples (or missing triples) fail publication.
+            if (!expected.isIsomorphicWith(stored)) {
+                throw new IllegalStateException("Server RDF differs from the owned body at " + uri
+                        + " (expected " + expected.size() + " triples, received " + stored.size() + ")");
             }
-            bodyOut.set(uri);
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new IllegalStateException("Agent " + agentName + " could not publish body", e);
@@ -144,12 +151,12 @@ public class BodyWebClientArtifact extends Artifact {
      * identify bw:Body individuals. Nothing is hard-coded about Charlie here.
      */
     @OPERATION
-    public void scanWorkspace(String workspaceUri, OpFeedbackParam<Integer> count) {
+    public void scanWorkspace(String workspaceUri, String observerAgent,
+                              OpFeedbackParam<Integer> count) {
         bodies.clear();
         Model dock = get(workspaceUri);
-        // Yggdrasil POST enriches the workspace using workspace#workspace
-        // hmas:contains artifact#artifact. Normalize the object IRI to the
-        // HTTP resource before reading its bw:Body type. Static box01 remains.
+        // BodyWeb bodies are contained by their canonical body URI. Generic
+        // artifacts may still use #artifact; normalize those for HTTP GET.
         Set<String> candidateUris = new LinkedHashSet<>();
         StmtIterator contained = dock.listStatements(null, p(HMAS + "contains"), (RDFNode) null);
         while (contained.hasNext()) {
@@ -166,10 +173,30 @@ public class BodyWebClientArtifact extends Artifact {
         }
         for (String candidateUri : candidateUris) {
             Model bodyGraph = get(candidateUri);
-            if (bodyGraph.contains(bodyGraph.createResource(candidateUri), RDF.type,
+            Resource candidateBody = bodyGraph.createResource(candidateUri);
+            if (!bodyGraph.contains(candidateBody, RDF.type,
                     bodyGraph.createResource(BW + "Body"))) {
-                bodies.add(candidateUri);
+                continue;
             }
+            // Bob's own body is also published in the workspace; a supervisor
+            // must not assess its own non-transport body as a collaborator.
+            Statement recipient = bodyGraph.getProperty(candidateBody, p(DEMO + "jasonAgentName"));
+            if (recipient != null && recipient.getObject().isLiteral()
+                    && observerAgent.equals(recipient.getString())) {
+                continue;
+            }
+            // The description must expose an agent-to-body link. This also
+            // lets external agents navigate back from body RDF to its owner.
+            StmtIterator owners = bodyGraph.listStatements(null, p(BW + "hasBody"), candidateBody);
+            if (!owners.hasNext()) {
+                throw new IllegalStateException("Body has no RDF agent association: " + candidateUri);
+            }
+            // Workspace location is part of the RDF model, not Java fields.
+            if (!bodyGraph.contains(candidateBody, p(BW + "hasLocation"),
+                    bodyGraph.createResource(workspaceUri))) {
+                throw new IllegalStateException("Body location does not match workspace: " + candidateUri);
+            }
+            bodies.add(candidateUri);
         }
         count.set(bodies.size());
     }
@@ -203,10 +230,8 @@ public class BodyWebClientArtifact extends Artifact {
     /**
      * Context: SHACL of the signifier against cargo.
      * Capacity: a SHACL precondition evaluated on projected numbers from RDF.
-     * GoalMatch: recognition of a destination equality SHACL pattern, NOT a
-     * post-action SHACL validation or proof that cargo reached destinationUri.
-     * destinationUri is Bob's task-specific target, included in the local
-     * assessment projection without writing it into the published body.
+     * GoalMatch: recognition of the destination equality SHACL pattern, NOT a
+     * post-action validation or proof that cargo reached destinationUri.
      * No assumption about Charlie accepting/executing a task.
      */
     @OPERATION
@@ -219,16 +244,10 @@ public class BodyWebClientArtifact extends Artifact {
         Model data = ModelFactory.createDefaultModel().add(bodyGraph).add(cargoGraph);
         Resource body = data.createResource(bodyUri);
         Resource cargo = data.createResource(cargoUri);
-        // Keep the destination as Bob's explicit task parameter, not a
-        // fixed fact belonging to the candidate body. The goal compatibility
-        // check below recognizes a SHACL equality *pattern*; it does not
-        // validate that the cargo is already at this destination.
         Resource destination = data.createResource(destinationUri);
 
-        // Yggdrasil enriches a POSTed body with its own operational signifiers
-        // (e.g. #updateArtifact). Never assume the first hmas:exposesSignifier
-        // is an agent-authored BodyWeb affordance: RDF statement order is not
-        // deterministic and the platform signifier has no recommended context.
+        // Select an agent-authored signifier by its semantic links, not RDF statement order.
+        // BodyWeb publication now preserves the original graph without management signifiers.
         Resource signifier = null;
         StmtIterator signifiers = bodyGraph.listStatements(
                 body, p(HMAS + "exposesSignifier"), (RDFNode) null);
@@ -276,8 +295,25 @@ public class BodyWebClientArtifact extends Artifact {
             }
 
             // Client-side binding: SHACL Core does not automatically join two RDF graphs.
-            Resource ability = requiredResource(bodyGraph, body, p(BW + "hasAbility"));
-            BigDecimal max = kg(bodyGraph, ability, p(DEMO + "payloadCapacity"));
+            // A SAMOD body can advertise multiple abilities. RDF order is
+            // arbitrary; only a carrying ability with payloadCapacity is
+            // suitable for this mass/capacity constraint.
+            Resource carryingAbility = null;
+            StmtIterator abilities = bodyGraph.listStatements(
+                    body, p(BW + "hasAbility"), (RDFNode) null);
+            while (abilities.hasNext()) {
+                RDFNode candidate = abilities.nextStatement().getObject();
+                if (candidate.isResource() && bodyGraph.contains(
+                        candidate.asResource(), p(DEMO + "payloadCapacity"))) {
+                    carryingAbility = candidate.asResource();
+                    break;
+                }
+            }
+            if (carryingAbility == null) {
+                throw new IllegalStateException(
+                        "No carrying ability with demo:payloadCapacity on " + bodyUri);
+            }
+            BigDecimal max = kg(bodyGraph, carryingAbility, p(DEMO + "payloadCapacity"));
             BigDecimal weight = kg(cargoGraph, cargo, p(DEMO + "mass"));
             Resource pre = requiredResource(bodyGraph, affordance, p(BW + "hasPrecondition"));
 

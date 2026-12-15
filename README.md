@@ -26,54 +26,56 @@ and run `docker compose down` from the experiment folder.
 ### Runtime behavior
 
 **DockA starts with no agent bodies** (only the static cargo `box01`).
-Charlie, David and Alice are real Jason agents. Each enters the local
-**JaCaMo workspace** and publishes its own body RDF description dynamically
-to the Yggdrasil HTTP API with `POST /workspaces/DockA/artifacts/`.
-Yggdrasil creates real Web resources and their workspace containment links.
+Bob, Charlie and David each enter the local JaCaMo workspace, own an
+individual CArtAgO `BodyArtifact` and dynamically publish their own RDF
+body description to Yggdrasil by HTTP POST. Each body exposes a
+`bodyURI` pointing to its semantic description. The shared discovery
+artifact is not a body.
 
-Bob discovers the published bodies via HTTP GET, retrieves
-their abilities and signifiers, validates context and payload-capacity shapes
-in **Java using Jena SHACL through CArtAgO**, and compares a specific
-postcondition pattern against his private goal (`box01` should reach ZoneB).
-Only Charlie matches all the checks.
+The Docker build patches the pinned Yggdrasil revision to preserve the
+agent-provided `bw:Body` graph without generic administrative signifiers
+or an additional `#artifact` identity. The workspace links directly to
+the body URI via `hmas:contains`. Graph isomorphism is checked after publication.
+
+Bob discovers the other two bodies via HTTP GET, retrieves abilities and
+signifiers, validates context and payload-capacity shapes using Java/Jena SHACL
+through CArtAgO, and compares a specific postcondition pattern against his
+private goal (`box01` should reach ZoneB). Only Charlie matches all checks.
 
 | Agent | Signifier | Capacity | Context | SHACL capacity | Goal compatibility | Outcome |
 | --- | --- | ---: | :---: | :---: | :---: | --- |
+| Bob | Supervisor (no candidate signifier) | — | — | — | — | Observer |
 | **Charlie** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Selected** |
-| David | FastHandlingSignifier | 30 kg | yes | yes | no | Not selected |
-| Alice | SmallParcelSignifier | 10 kg | no | no | no | Not selected |
+| David | FastTransportSignifier | 20 kg | yes | yes | no | Not selected |
 
-After selecting Charlie, Bob sends a **Jason `achieve` message**
-for `transport_fragile_goods(box01, zone_b)`. Charlie activates the
-corresponding BDI goal and prints a `CHECK`; no actual transport is
-performed and no commitment/acceptance protocol has been implemented.
+After selecting Charlie, Bob sends a Jason `achieve` message for
+`transport_fragile_goods(box01, zone_b)`. Charlie activates the corresponding
+BDI goal and prints a `CHECK`; no actual transport or formal commitment occurs.
 
 Expected log excerpts (agent order is not guaranteed):
 
 ```text
-[bob] BOB: 0 body resource(s) published; waiting for arrivals.
+[bob] BOB: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/bobBody
 [charlie] CHARLIE: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/charlieBody
-[alice] ALICE: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/aliceBody
 [david] DAVID: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/davidBody
-[bob] BOB: found 3 body resource(s).
+[bob] BOB: found 2 body resource(s).
 [bob] BOB: candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody
 [bob] BOB: request sent to charlie for box01 at zone_b.
 [charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered; cargo=box01 destination=zone_b. No task executed.
 [bob] BOB: discovery and evaluation completed.
 ```
 
-Yggdrasil's log may report HTTP **404** when an agent first checks whether
-its body URI already exists. This expected lookup is followed by a successful
-POST; it does not indicate that body publication failed.
+Initial HTTP 404 responses are expected when each agent checks whether its
+body URI already exists before POST.
 
-**Scope and limitations:** Agents enter the JaCaMo workspace, **not**
-Yggdrasil's native `join` API (disabled in this configuration). Bob
-currently waits for exactly three published bodies before evaluating them:
-dynamic publication is implemented, but fully event-driven discovery with
-unknown population size is not. Message delivery uses Jason rather than
-a callable `td:ActionAffordance`. The current SHACL evaluations are for
-context and capacity, and goal/postcondition matching uses a specific
-Java recognition rule rather than generalized planning.
+**Scope and limitations:** agents join the JaCaMo workspace, not the disabled
+native Yggdrasil HTTP join API. Bob discovers peers through the Web workspace
+rather than focusing directly on their CArtAgO artifacts. He waits for two
+peer bodies; discovery is not yet a general event-driven algorithm for
+unknown populations. Goal matching recognizes a particular SHACL pattern,
+not proof of a future effect or generalized planning. The runtime can warn
+that the artifact_name annotation lacks workspace information; each agent is
+focused on its own body and the discovery service in this controlled example.
 
 [Complete experiment documentation](experiments/jacamo-yggdrasil/README.md) ·
 [Docker setup](experiments/jacamo-yggdrasil/docker/README.md) ·
@@ -136,8 +138,7 @@ See [RDF Browser documentation](RDF_BROWSER.md).
 ## 🧩 SAMOD scenarios and competency questions
 
 The **SAMOD design dataset** contains Bob, Charlie and David. The executable
-**Charlie/David/Alice variation** is distinct: it includes an additional
-Alice body and different abilities for David.
+experiment uses the same agents but only a minimal subset of the full scenario.
 
 - **[Scenario 1 — Warehouse observation](samod/scenario-01/scenario.md)**:
   agents, bodies and locations (3 competency questions).

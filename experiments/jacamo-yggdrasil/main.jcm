@@ -1,19 +1,23 @@
 mas bodyweb_demo {
+    // Each agent owns one CArtAgO body artifact. Discovery is a shared service,
+    // not the body of any particular agent.
     agent bob: bob.asl {
         focus: local.discovery
+        focus: local.bobBody
     }
-    // Real Jason agents. They publish their own RDF bodies on workspace entry.
     agent charlie: charlie.asl {
         focus: local.discovery
+        focus: local.charlieBody
     }
     agent david: david.asl {
         focus: local.discovery
-    }
-    agent alice: alice.asl {
-        focus: local.discovery
+        focus: local.davidBody
     }
 
     workspace local {
         artifact discovery: bodyweb.BodyWebClientArtifact
+        artifact bobBody: bodyweb.BodyArtifact("bob")
+        artifact charlieBody: bodyweb.BodyArtifact("charlie")
+        artifact davidBody: bodyweb.BodyArtifact("david")
     }
 }
