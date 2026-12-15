@@ -1,9 +1,5 @@
 # Scenario 3 — Requesting transport through a message
 
-The five fragile boxes are still waiting at Dock A and need to be moved
-to Zone B. Bob, the logistics supervisor, has identified Charlie as a
-suitable agent for the task because of his ability to handle fragile goods.
-
 Bob needs to coordinate the transport with Charlie. When observing Charlie's
 body, Bob notices that, in addition to indicating his ability to transport
 fragile goods, Charlie provides a means of receiving messages.
@@ -12,11 +8,6 @@ Bob uses this means of communication to send Charlie a request:
 
 > Please load the five fragile boxes at Dock A and transport them to Zone B
 > without damaging them.
-
-Upon receiving the request, Charlie evaluates whether he is able to carry
-out the task, considering the weight of the boxes, the availability of the
-route and his other ongoing activities. Charlie may accept or decline the
-request. Sending the message does not mean that the boxes have been transported.
 
 ## Competency question
 
