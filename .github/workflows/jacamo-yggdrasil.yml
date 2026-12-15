@@ -31,5 +31,5 @@ jobs:
           assert len(config['environment-config']['workspaces']) == 3
           assert config['environment-config']['ontology'] == 'hmas'
           PY
-      - name: Compile CArtAgO Java artifact
-        run: gradle -p experiments/jacamo-yggdrasil compileJava --stacktrace --no-daemon
+      - name: Compile and run generic HTTP/RDF client checks
+        run: gradle -p experiments/jacamo-yggdrasil checkGenericClient --stacktrace --no-daemon

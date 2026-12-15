@@ -4,7 +4,7 @@
 !ready.
 
 +!ready
-    <- publish(BodyURI)[artifact_name(charlieBody)];
+    <- publish(BodyURI)[artifact_name(charlieBody),wsp("local")];
        .print("CHARLIE: BODY PUBLISHED at ", BodyURI);
        .print("CHARLIE: READY — fragile transport; capacity=20 kg.").
 

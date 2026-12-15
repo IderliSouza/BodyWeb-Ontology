@@ -163,7 +163,9 @@ Bob, Charlie and David each enter the local JaCaMo workspace, own an
 individual CArtAgO `BodyArtifact` and dynamically publish their own RDF
 body description to Yggdrasil by HTTP POST. Each body exposes a
 `bodyURI` pointing to its semantic description. The shared `bodyWebClient`
-artifact is not a body.
+artifact is not a body. Body addresses, RDF resources and publisher identities
+are supplied in `main.jcm`; the reusable Java client does not know the
+scenario agent names, host, or workspace in advance.
 
 The Docker build patches the pinned Yggdrasil revision to preserve the
 agent-provided `bw:Body` graph without generic administrative signifiers
@@ -209,9 +211,10 @@ native Yggdrasil HTTP join API. Bob discovers peers through the Web workspace
 rather than focusing directly on their CArtAgO artifacts. He waits for two
 peer bodies; discovery is not yet a general event-driven algorithm for
 unknown populations. Goal matching recognizes a particular SHACL pattern,
-not proof of a future effect or generalized planning. The runtime can warn
-that the artifact_name annotation lacks workspace information; each agent is
-focused on its own body and the `bodyWebClient` service in this controlled example.
+not proof of a future effect or generalized planning. Each agent explicitly targets its own body artifact in the JaCaMo workspace
+when publishing. The private transport task, domain vocabulary, routing
+predicate and expected peer count are configured in Bob’s AgentSpeak plan.
+The Java transport assessment is a separate, domain-specific policy.
 
 GitHub Actions also compile the Java artifact and validate the Docker Compose
 scenario.

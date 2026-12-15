@@ -19,6 +19,48 @@ docker compose up --build
 
 Later runs without code changes: `docker compose down && docker compose up`.
 
+## Configuration and reusable Java client
+
+The scenario supplies the workspace HTTP address, resource slug, RDF classpath
+resource, and publisher WebID header in `main.jcm`, for example:
+
+```java
+artifact inspectorBody: bodyweb.BodyArtifact(
+    "https://factory.example/workspaces/inspection",
+    "unit-17",
+    "/bodies/inspector.ttl",
+    "urn:example:agent:inspector"
+)
+```
+
+This is an illustrative configuration: the server and matching RDF file must
+exist. The slug need not match the agent name or end in Body. The RDF must
+describe the configured body URI; publishing verifies the returned graph.
+The publisher WebID header is identification metadata, not an authentication
+or authorization guarantee. The Java classes contain no fixed list of agents,
+workspace names, deployment host, or body filenames.
+
+The AgentSpeak scenario configures the workspace, cargo, destination,
+transport vocabulary namespace, local recipient RDF predicate and expected
+peer count. Discovery excludes the observer by its body URI, rather than a
+Jason name, and stores the result separately for each observer. The
+`TransportAssessment` class contains the domain-specific mass and destination
+policy; it is not a general affordance interpreter or goal reasoner. It does
+not mix evidence from distinct observable affordances. Other environments
+can reuse the generic publication/discovery operations with different addresses.
+
+For a new deployment, keep `main.jcm`, body RDF, environment RDF/configuration
+and AgentSpeak scenario parameters consistent. The checked-in warehouse
+configuration uses localhost because the two Docker services share their
+network namespace. The generic Java client does not require that address.
+
+Run the additional regression checks (including an actual local HTTP round-trip
+with alternative names and workspace addresses):
+
+```bash
+gradle checkGenericClient
+```
+
 ## Body/Web identity and semantics
 
 Each CArtAgO `BodyArtifact` has only an observable `bodyURI` (and one
@@ -97,9 +139,9 @@ are expected.
 ## Boundaries
 
 Bob currently discovers peers through Yggdrasil's workspace containment,
-not by focusing on their individual CArtAgO artifacts. The runtime warns
-that the artifact_name annotation needs workspace information; this is a
-known limitation of the controlled experiment.
+not by focusing on their individual CArtAgO artifacts. Publication calls
+explicitly supply the name of their local CArtAgO workspace with the
+artifact name.
 
 
 JaCaMo uses its local workspace, not the disabled Yggdrasil `/join`

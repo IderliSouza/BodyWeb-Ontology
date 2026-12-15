@@ -3,30 +3,37 @@ package bodyweb;
 import cartago.Artifact;
 import cartago.OPERATION;
 import cartago.OpFeedbackParam;
+import java.io.InputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /**
- * An individual JaCaMo body with a discoverable Web identity.
- *
- * The CArtAgO artifact exposes only the URI. Abilities, location, signifiers,
- * pre/postconditions and affordances live in the linked BodyWeb RDF document;
- * they are deliberately not duplicated as Java fields.
- *
- * Agents observe the bodyURI property after focusing on the artifact. Other
- * JaCaMo agents can also focus on this artifact and dereference the same URI.
+ * An individual JaCaMo body with a configured, discoverable Web identity.
+ * Only bodyURI is observable; semantics live in the RDF description.
  */
 public class BodyArtifact extends Artifact {
+    private BodyAddress address;
+    private String rdfResource;
+    private String publisherWebId;
 
-    private String bodyURI;
-
-    void init(String owner) {
-        bodyURI = BodyWebClientArtifact.bodyUriFor(owner);
-        defineObsProperty("bodyURI", bodyURI);
+    void init(String workspaceUri, String slug, String rdfResource, String publisherWebId) {
+        this.address = new BodyAddress(workspaceUri, slug);
+        this.rdfResource = rdfResource;
+        this.publisherWebId = publisherWebId;
+        defineObsProperty("bodyURI", address.bodyUri());
     }
 
-    /** Publish the RDF document of THIS body's owner, not an arbitrary agent. */
     @OPERATION
     public void publish(OpFeedbackParam<String> publishedURI) {
-        BodyWebClientArtifact.publishOwnedBody(bodyURI);
-        publishedURI.set(bodyURI);
+        try (InputStream input = BodyArtifact.class.getResourceAsStream(rdfResource)) {
+            if (input == null) {
+                throw new IllegalStateException("Missing body RDF resource: " + rdfResource);
+            }
+            String turtle = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+            BodyWebClientArtifact.publishOwnedBody(address, publisherWebId, turtle);
+            publishedURI.set(address.bodyUri());
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not read body RDF: " + rdfResource, e);
+        }
     }
 }

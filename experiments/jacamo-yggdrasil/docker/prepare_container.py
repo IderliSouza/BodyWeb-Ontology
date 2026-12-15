@@ -17,8 +17,7 @@ template = (ROOT / "config.template.json").read_text()
 config = json.loads(template.replace("__DATA__", "/opt/yggdrasil/data"))
 # Docker publishes port 8080 through its bridge interface, not only loopback.
 config["http-config"]["host"] = "0.0.0.0"
-# Keep the existing RDF IRIs and Bob plans *unchanged*. Bob shares this
-# service's networking namespace and can resolve localhost:8080.
-config["http-config"]["base-uri"] = "http://localhost:8080/"
+# Preserve the base URI from the selected environment configuration.
+# The agent service shares the Yggdrasil network namespace in this deployment.
 (OUT / "config.json").write_text(json.dumps(config, indent=2) + "\n")
 print("Prepared", len(list(DATA.glob("*.ttl"))), "RDF resources for Docker")

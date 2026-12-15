@@ -31,3 +31,13 @@ tasks.register('copyRuntimeDeps', Copy) {
     from configurations.runtimeClasspath
     into layout.buildDirectory.dir('runtime-libs')
 }
+
+// No additional test framework is needed for these HTTP/RDF contract checks.
+tasks.register('checkGenericClient', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'bodyweb.GenericClientChecks'
+    workingDir projectDir
+}
+check.dependsOn tasks.named('checkGenericClient')

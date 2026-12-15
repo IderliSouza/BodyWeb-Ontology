@@ -1,5 +1,14 @@
 # Changelog
 
+## Configurable BodyWeb client
+
+- Parameterize body publication addresses, resource slugs, RDF files and
+  publisher identifiers; remove fixed scenario names and Web addresses from Java.
+- Discover peers by Web containment, exclude the calling body by URI and
+  keep scan results per observer. Pass routing and transport vocabulary from Jason.
+- Separate the transport assessment policy and test publication/discovery
+  using alternative HTTP addresses and resource names.
+
 ## SAMOD Scenario 3 — Message interaction
 
 - Describe an individually addressed `td:ActionAffordance` on each agent body
