@@ -3,18 +3,20 @@
 
 +!find_collaborator
     <- .print("BOB: entering DockA; my goal is box01 at ZoneB.");
+       publishBody("bob", MyBody);
+       .print("BOB: BODY PUBLISHED at ", MyBody);
        !await_publications.
 
 +!await_publications
-    <- scanWorkspace("http://localhost:8080/workspaces/DockA", Number);
+    <- scanWorkspace("http://localhost:8080/workspaces/DockA", "bob", Number);
        !bodies_ready(Number).
 
-+!bodies_ready(Number) : Number < 3
++!bodies_ready(Number) : Number < 2
     <- .print("BOB: ", Number, " body resource(s) published; waiting for arrivals.");
        .wait(350);
        !await_publications.
 
-+!bodies_ready(Number) : Number >= 3
++!bodies_ready(Number) : Number >= 2
     <- .print("BOB: found ", Number, " body resource(s).");
        !inspect(0, Number).
 

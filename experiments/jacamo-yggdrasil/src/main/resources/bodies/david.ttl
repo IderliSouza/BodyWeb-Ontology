@@ -8,33 +8,36 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/davidBody#> .
 
-# David can move goods rapidly, but advertises no outcome in the chosen destination.
+# Minimum executable subset of the SAMOD David model.
 <http://localhost:8080/workspaces/DockA/artifacts/davidBody>
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "david" ;
-    bw:hasAbility ex:FastCargoCarryingAbility ;
-    hmas:exposesSignifier ex:FastHandlingSignifier .
+    bw:hasAbility ex:TransportUpTo20kg,
+                  ex:FastRoutePlanning, ex:CarryingAbility ;
+    hmas:exposesSignifier ex:FastTransportSignifier .
 
-ex:FastCargoCarryingAbility a bw:Ability, demo:FastCarryingAbility ;
+ex:TransportUpTo20kg a bw:Ability ;
     demo:payloadCapacity [
         a qudt:QuantityValue ;
-        qudt:numericValue 30.0 ;
+        qudt:numericValue 20.0 ;
         qudt:unit unit:KiloGM
     ] .
+ex:FastRoutePlanning a bw:Ability .
+ex:CarryingAbility a bw:Ability .
 
-ex:FastHandlingSignifier a hmas:Signifier ;
-    bw:recommendsContext ex:GoodsAwaitingHandlingContext ;
-    bw:signifies ex:FastHandling .
+ex:FastTransportSignifier a hmas:Signifier ;
+    bw:recommendsContext ex:GoodsAwaitingTransport ;
+    bw:signifies ex:FastTransport .
 
-ex:FastHandling a bw:ObservableAffordance ;
-    bw:hasPrecondition ex:LoadWithinCapacity ;
+ex:GoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
+    sh:property [ sh:path demo:awaitingTransport ;
+                  sh:hasValue true ] .
+
+ex:FastTransport a bw:ObservableAffordance ;
+    bw:hasPrecondition ex:LoadWithinCarryingCapacity ;
     bw:hasPostcondition ex:GoodsHandledQuickly .
 
-ex:GoodsAwaitingHandlingContext a sh:NodeShape ;
-    sh:property [ sh:path demo:awaitingTransport ; sh:hasValue true ] .
-
-# Shared predicate structure, but a separate shape resource belonging to David.
-ex:LoadWithinCapacity a sh:NodeShape ;
+ex:LoadWithinCarryingCapacity a bw:Precondition, sh:NodeShape ;
     sh:property [ sh:path demo:executor ;
         sh:minCount 1 ; sh:maxCount 1 ; sh:class bw:Body ] ;
     sh:property [ sh:path demo:cargo ;
@@ -47,5 +50,6 @@ ex:LoadWithinCapacity a sh:NodeShape ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:decimal ] .
 
-ex:GoodsHandledQuickly a sh:NodeShape ;
-    sh:property [ sh:path demo:handledQuickly ; sh:hasValue true ] .
+ex:GoodsHandledQuickly a bw:Postcondition, sh:NodeShape ;
+    sh:property [ sh:path demo:handledQuickly ;
+                  sh:hasValue true ] .

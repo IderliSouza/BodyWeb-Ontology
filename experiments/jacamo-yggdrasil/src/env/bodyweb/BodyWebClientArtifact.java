@@ -16,7 +16,6 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import org.apache.jena.rdf.model.*;
 import org.apache.jena.vocabulary.RDF;
 import org.apache.jena.shacl.Shapes;
@@ -32,7 +31,6 @@ public class BodyWebClientArtifact extends Artifact {
     private static final String DEMO = "http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#";
     private static final String SH = "http://www.w3.org/ns/shacl#";
     private static final String QUDT = "http://qudt.org/schema/qudt/";
-    private static final String TD = "https://www.w3.org/2019/wot/td#";
     private final List<String> bodies = new ArrayList<>();
     private static final String DOCK = "http://localhost:8080/workspaces/DockA";
     private static final HttpClient HTTP = HttpClient.newBuilder()
@@ -91,7 +89,7 @@ public class BodyWebClientArtifact extends Artifact {
      */
     @OPERATION
     public void publishBody(String agentName, OpFeedbackParam<String> bodyOut) {
-        if (!Set.of("charlie", "david", "alice").contains(agentName)) {
+        if (!Set.of("bob", "charlie", "david").contains(agentName)) {
             throw new IllegalArgumentException("Unrecognized agent: " + agentName);
         }
         String artifactName = agentName + "Body";
@@ -146,7 +144,8 @@ public class BodyWebClientArtifact extends Artifact {
      * identify bw:Body individuals. Nothing is hard-coded about Charlie here.
      */
     @OPERATION
-    public void scanWorkspace(String workspaceUri, OpFeedbackParam<Integer> count) {
+    public void scanWorkspace(String workspaceUri, String observerAgent,
+                              OpFeedbackParam<Integer> count) {
         bodies.clear();
         Model dock = get(workspaceUri);
         // Yggdrasil POST enriches the workspace using workspace#workspace
@@ -168,10 +167,19 @@ public class BodyWebClientArtifact extends Artifact {
         }
         for (String candidateUri : candidateUris) {
             Model bodyGraph = get(candidateUri);
-            if (bodyGraph.contains(bodyGraph.createResource(candidateUri), RDF.type,
+            Resource candidateBody = bodyGraph.createResource(candidateUri);
+            if (!bodyGraph.contains(candidateBody, RDF.type,
                     bodyGraph.createResource(BW + "Body"))) {
-                bodies.add(candidateUri);
+                continue;
             }
+            // Bob's own body is also published in the workspace; a supervisor
+            // must not assess its own non-transport body as a collaborator.
+            Statement recipient = bodyGraph.getProperty(candidateBody, p(DEMO + "jasonAgentName"));
+            if (recipient != null && recipient.getObject().isLiteral()
+                    && observerAgent.equals(recipient.getString())) {
+                continue;
+            }
+            bodies.add(candidateUri);
         }
         count.set(bodies.size());
     }
@@ -218,6 +226,7 @@ public class BodyWebClientArtifact extends Artifact {
         Model data = ModelFactory.createDefaultModel().add(bodyGraph).add(cargoGraph);
         Resource body = data.createResource(bodyUri);
         Resource cargo = data.createResource(cargoUri);
+        Resource destination = data.createResource(destinationUri);
 
         // Yggdrasil enriches a POSTed body with its own operational signifiers
         // (e.g. #updateArtifact). Never assume the first hmas:exposesSignifier
@@ -270,8 +279,25 @@ public class BodyWebClientArtifact extends Artifact {
             }
 
             // Client-side binding: SHACL Core does not automatically join two RDF graphs.
-            Resource ability = requiredResource(bodyGraph, body, p(BW + "hasAbility"));
-            BigDecimal max = kg(bodyGraph, ability, p(DEMO + "payloadCapacity"));
+            // A SAMOD body can advertise multiple abilities. RDF order is
+            // arbitrary; only a carrying ability with payloadCapacity is
+            // suitable for this mass/capacity constraint.
+            Resource carryingAbility = null;
+            StmtIterator abilities = bodyGraph.listStatements(
+                    body, p(BW + "hasAbility"), (RDFNode) null);
+            while (abilities.hasNext()) {
+                RDFNode candidate = abilities.nextStatement().getObject();
+                if (candidate.isResource() && bodyGraph.contains(
+                        candidate.asResource(), p(DEMO + "payloadCapacity"))) {
+                    carryingAbility = candidate.asResource();
+                    break;
+                }
+            }
+            if (carryingAbility == null) {
+                throw new IllegalStateException(
+                        "No carrying ability with demo:payloadCapacity on " + bodyUri);
+            }
+            BigDecimal max = kg(bodyGraph, carryingAbility, p(DEMO + "payloadCapacity"));
             BigDecimal weight = kg(cargoGraph, cargo, p(DEMO + "mass"));
             Resource pre = requiredResource(bodyGraph, affordance, p(BW + "hasPrecondition"));
 
@@ -279,6 +305,7 @@ public class BodyWebClientArtifact extends Artifact {
             Resource focus = assessment.createResource("urn:bodyweb:bob:assessment");
             assessment.add(focus, p(DEMO + "executor"), body);
             assessment.add(focus, p(DEMO + "cargo"), cargo);
+            assessment.add(focus, p(DEMO + "destination"), destination);
             assessment.add(focus, p(DEMO + "capacityKg"),
                     assessment.createTypedLiteral(max));
             assessment.add(focus, p(DEMO + "cargoMassKg"),

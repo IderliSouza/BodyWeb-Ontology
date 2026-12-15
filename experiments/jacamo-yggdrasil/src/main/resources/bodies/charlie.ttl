@@ -8,36 +8,46 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/charlieBody#> .
 
-# Charlie is the matching collaborator: fragile cargo, 20 kg capacity, destination-compatible postcondition.
+# Minimum executable subset of the SAMOD Charlie model.
 <http://localhost:8080/workspaces/DockA/artifacts/charlieBody>
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "charlie" ;
-    bw:hasAbility ex:FragileGoodsCarryingAbility ;
+    bw:hasAbility ex:TransportUpTo20kg,
+                  ex:GripperPressureControl, ex:TransportSpeedControl ;
     hmas:exposesSignifier ex:FragileTransportSignifier .
 
-ex:FragileGoodsCarryingAbility a bw:Ability, demo:FragileCarryingAbility ;
+ex:TransportUpTo20kg a bw:Ability ;
     demo:payloadCapacity [
         a qudt:QuantityValue ;
         qudt:numericValue 20.0 ;
         qudt:unit unit:KiloGM
     ] .
+ex:GripperPressureControl a bw:Ability .
+ex:TransportSpeedControl a bw:Ability .
 
 ex:FragileTransportSignifier a hmas:Signifier ;
-    bw:recommendsContext ex:FragileGoodsContext ;
+    bw:recommendsAbility ex:LogisticSupervisionAbility, ex:CarryingAbility ;
+    bw:recommendsContext ex:FragileGoodsAwaitingTransport ;
     bw:signifies ex:TransportFragileGoods .
 
-ex:TransportFragileGoods a bw:ObservableAffordance ;
-    bw:hasPrecondition ex:LoadWithinCapacity ;
-    bw:hasPostcondition ex:GoodsAtDestination, ex:GoodsUndamaged .
+ex:LogisticSupervisionAbility a bw:Ability .
+ex:CarryingAbility a bw:Ability .
 
-ex:FragileGoodsContext a sh:NodeShape ;
+ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
     sh:class demo:FragileGoods ;
     sh:property [
         sh:path demo:awaitingTransport ;
         sh:hasValue true
     ] .
 
-ex:LoadWithinCapacity a sh:NodeShape ;
+# Only the independently executable transport affordance is included here.
+# Other SAMOD preconditions (route, reach, priority) need real observations.
+ex:TransportFragileGoods a bw:ObservableAffordance ;
+    bw:hasPrecondition ex:LoadWithinCarryingCapacity ;
+    bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces,
+                        ex:GoodsRemainUndamaged .
+
+ex:LoadWithinCarryingCapacity a bw:Precondition, sh:NodeShape ;
     sh:property [ sh:path demo:executor ;
         sh:minCount 1 ; sh:maxCount 1 ; sh:class bw:Body ] ;
     sh:property [ sh:path demo:cargo ;
@@ -50,11 +60,11 @@ ex:LoadWithinCapacity a sh:NodeShape ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:decimal ] .
 
-ex:GoodsAtDestination a sh:NodeShape ;
+ex:GoodsTransferredBetweenWorkspaces a bw:Postcondition, sh:NodeShape ;
     sh:property [ sh:path demo:currentWorkspace ;
         sh:equals demo:destination ] .
 
-ex:GoodsUndamaged a sh:NodeShape ;
+ex:GoodsRemainUndamaged a bw:Postcondition, sh:NodeShape ;
     sh:property [ sh:path demo:cargo ;
         sh:node [ sh:property [ sh:path demo:undamaged ;
                                   sh:hasValue true ] ] ] .

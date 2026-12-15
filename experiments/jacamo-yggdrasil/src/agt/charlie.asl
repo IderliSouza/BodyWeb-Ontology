@@ -1,9 +1,11 @@
 // Charlie's BDI beliefs mirror his published BodyWeb body.
 // Being requested does not mean transport has been executed.
 body_uri("http://localhost:8080/workspaces/DockA/artifacts/charlieBody").
-ability(fragile_goods_transport).
+ability(transport_up_to_20kg).
+ability(gripper_pressure_control).
+ability(transport_speed_control).
 capacity_kg(20).
-signifier(fragile_transport).
+signifier(fragile_transport_signifier).
 observable_affordance(transport_fragile_goods).
 
 !ready.

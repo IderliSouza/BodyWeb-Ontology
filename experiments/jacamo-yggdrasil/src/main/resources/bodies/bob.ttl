@@ -1,0 +1,13 @@
+@prefix bw: <https://w3id.org/bodyWeb/> .
+@prefix hmas: <https://purl.org/hmas/> .
+@prefix td: <https://www.w3.org/2019/wot/td#> .
+@prefix demo: <http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#> .
+@prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/bobBody#> .
+
+# SAMOD warehouse supervisor. Bob is not a potential transport collaborator.
+<http://localhost:8080/workspaces/DockA/artifacts/bobBody>
+    a bw:Body, hmas:Artifact, td:Thing ;
+    demo:jasonAgentName "bob" ;
+    bw:hasAbility ex:LogisticSupervisionAbility .
+
+ex:LogisticSupervisionAbility a bw:Ability .

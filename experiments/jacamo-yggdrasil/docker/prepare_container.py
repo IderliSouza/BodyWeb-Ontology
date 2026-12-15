@@ -11,8 +11,6 @@ DATA.mkdir(parents=True, exist_ok=True)
 # Never bundle agent-owned body descriptions into the Yggdrasil server image.
 # They live with the agents, under src/main/resources/bodies/.
 for path in sorted((ROOT / "data").glob("*.ttl")):
-    if path.name in {"charlie.ttl", "david.ttl", "alice.ttl"}:
-        continue
     copy2(path, DATA / path.name)
 
 template = (ROOT / "config.template.json").read_text()

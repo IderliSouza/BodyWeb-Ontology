@@ -1,15 +1,12 @@
 mas bodyweb_demo {
+    // Only the three agents from the SAMOD warehouse scenarios.
     agent bob: bob.asl {
         focus: local.discovery
     }
-    // Real Jason agents. They publish their own RDF bodies on workspace entry.
     agent charlie: charlie.asl {
         focus: local.discovery
     }
     agent david: david.asl {
-        focus: local.discovery
-    }
-    agent alice: alice.asl {
         focus: local.discovery
     }
 

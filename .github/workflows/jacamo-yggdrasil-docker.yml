@@ -15,41 +15,50 @@ jobs:
         working-directory: experiments/jacamo-yggdrasil
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Compose model and absence of preloaded bodies
+      - name: Validate minimal SAMOD actors and initial DockA
         run: |
           docker compose config --quiet
           python3 - <<'PY'
           import json, pathlib
+          from rdflib import Graph, Namespace, RDF, URIRef
           root = pathlib.Path('yggdrasil')
           cfg = json.loads((root/'config.template.json').read_text())
           dock = next(w for w in cfg['environment-config']['workspaces'] if w['name']=='DockA')
           assert [a['name'] for a in dock['artifacts']] == ['box01']
-          doc = (root/'data/dock.ttl').read_text()
-          for name in ('aliceBody','davidBody','charlieBody'):
-              assert name not in doc
-              assert (pathlib.Path('src/main/resources/bodies')/(name[:-4]+'.ttl')).exists()
-          print('PASS: Yggdrasil boots with no body resources; live agents own the body data.')
+          assert 'aliceBody' not in (root/'data/dock.ttl').read_text()
+          jcm = pathlib.Path('main.jcm').read_text()
+          assert all('agent '+n+':' in jcm for n in ('bob','charlie','david'))
+          assert 'agent alice:' not in jcm
+          BW = Namespace("https://w3id.org/bodyWeb/")
+          DEMO = Namespace("http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#")
+          for name in ('bob','charlie','david'):
+              path = pathlib.Path('src/main/resources/bodies')/(name+'.ttl')
+              graph = Graph().parse(path, format='turtle')
+              body = URIRef('http://localhost:8080/workspaces/DockA/artifacts/'+name+'Body')
+              assert (body, RDF.type, BW.Body) in graph
+              assert str(graph.value(body, DEMO.jasonAgentName)) == name
+          assert not pathlib.Path('src/main/resources/bodies/alice.ttl').exists()
+          print('PASS: Bob, Charlie, David own their body artifacts; no preloaded bodies.')
           PY
       - name: Build both complete images
         run: docker compose --progress plain build --parallel
-      - name: Start only Yggdrasil and verify DockA has no bodies
+      - name: Verify no bodies preloaded in Yggdrasil
         run: |
           docker compose up -d --no-build --wait --wait-timeout 180 yggdrasil
           curl --fail --silent --show-error -H 'Accept: text/turtle' \
             http://localhost:8080/workspaces/DockA > /tmp/empty-dock.ttl
           cat /tmp/empty-dock.ttl
-          if grep -E 'charlieBody|davidBody|aliceBody' /tmp/empty-dock.ttl; then
-            echo 'Yggdrasil incorrectly preloaded body artifacts' >&2
+          if grep -E 'bobBody|charlieBody|davidBody|aliceBody' /tmp/empty-dock.ttl; then
+            echo 'Unexpected preloaded body artifact' >&2
             exit 1
           fi
-          for name in charlieBody davidBody aliceBody; do
+          for name in bobBody charlieBody davidBody; do
             test "$(curl -s -o /dev/null -w '%{http_code}' \
               "http://localhost:8080/workspaces/DockA/artifacts/$name")" = 404
           done
-          echo 'PASS: DockA starts with no agent bodies.'
-      - name: Start four live JaCaMo agents
+      - name: Start three SAMOD agents
         run: docker compose up -d --no-build --wait --wait-timeout 180 bob
-      - name: Assert all three bodies were evaluated and only Charlie chosen
+      - name: Verify two candidates evaluated and only Charlie chosen
         run: |
           set -eu
           for i in $(seq 1 50); do
@@ -60,22 +69,21 @@ jobs:
             sleep 3
           done
           cat /tmp/bodyweb-bob.log
-          grep -q 'found 3 body resource(s)' /tmp/bodyweb-bob.log
+          grep -q 'found 2 body resource(s)' /tmp/bodyweb-bob.log
           grep -q 'candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody' /tmp/bodyweb-bob.log
           grep -q 'charlieBody context=true capacity=true postcondition_matches_goal=true' /tmp/bodyweb-bob.log
           grep -q 'davidBody context=true capacity=true postcondition_matches_goal=false' /tmp/bodyweb-bob.log
-          grep -q 'aliceBody context=false capacity=false postcondition_matches_goal=false' /tmp/bodyweb-bob.log
           test "$(grep -c 'candidate found:' /tmp/bodyweb-bob.log)" -eq 1
-          for agent in CHARLIE DAVID ALICE; do
+          for agent in BOB CHARLIE DAVID; do
             grep -q "$agent: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/" /tmp/bodyweb-bob.log
           done
           grep -q 'BOB: request sent to charlie for box01 at zone_b.' /tmp/bodyweb-bob.log
           grep -q 'CHARLIE: CHECK' /tmp/bodyweb-bob.log
-          if grep -q 'ALICE: CHECK\|DAVID: CHECK' /tmp/bodyweb-bob.log; then
-            echo 'Unexpected goal activation by Alice or David' >&2
+          if grep -q 'ALICE:\|DAVID: CHECK\|BOB: body=.*bobBody' /tmp/bodyweb-bob.log; then
+            echo 'Unexpected Alice agent, David execution, or self-assessment by Bob' >&2
             exit 1
           fi
-          echo 'PASS: full Docker environment; only Charlie was selected.'
+          echo 'PASS: SAMOD minimal runtime, Bob selects only Charlie.'
       - name: Show logs on failure
         if: failure()
         run: |
