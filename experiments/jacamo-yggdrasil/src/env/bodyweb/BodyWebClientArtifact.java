@@ -79,21 +79,27 @@ public class BodyWebClientArtifact extends Artifact {
     }
 
     /**
-     * A live Jason agent publishes its *owned* body description after joining
-     * the JaCaMo workspace. Yggdrasil does not preload these artifacts.
-     *
-     * This is a genuine HTTP POST to the Yggdrasil RDF store (not a local
-     * Turtle-file substitution). The service runs in static environment mode:
-     * POST /join is disabled, so workspace participation means JaCaMo entry
-     * followed by registering an artifact in Yggdrasil's DockA workspace.
+     * Resolve the RDF resource for the owner of an individual BodyArtifact.
      */
-    @OPERATION
-    public void publishBody(String agentName, OpFeedbackParam<String> bodyOut) {
-        if (!Set.of("bob", "charlie", "david").contains(agentName)) {
-            throw new IllegalArgumentException("Unrecognized agent: " + agentName);
+    static String bodyUriFor(String owner) {
+        if (!Set.of("bob", "charlie", "david").contains(owner)) {
+            throw new IllegalArgumentException("Unrecognized agent: " + owner);
         }
+        return DOCK + "/artifacts/" + owner + "Body";
+    }
+
+    /**
+     * Publish the owned body description after the agent joins JaCaMo.
+     * Invoked by the individual BodyArtifact, not exposed as an operation
+     * on the shared discovery artifact.
+     */
+    static void publishOwnedBody(String bodyURI) {
+        String agentName = Set.of("bob", "charlie", "david").stream()
+                .filter(owner -> bodyUriFor(owner).equals(bodyURI))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unrecognized body URI: " + bodyURI));
         String artifactName = agentName + "Body";
-        String uri = DOCK + "/artifacts/" + artifactName;
+        String uri = bodyURI;
         String resource = "/bodies/" + agentName + ".ttl";
         try (InputStream input = BodyWebClientArtifact.class.getResourceAsStream(resource)) {
             if (input == null) throw new IllegalStateException("Missing agent body resource: " + resource);
@@ -132,7 +138,6 @@ public class BodyWebClientArtifact extends Artifact {
                     stored.createResource(BW + "Body"))) {
                 throw new IllegalStateException("Server did not persist bw:Body at " + uri);
             }
-            bodyOut.set(uri);
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new IllegalStateException("Agent " + agentName + " could not publish body", e);
