@@ -17,6 +17,10 @@ including their definitions, superclass, domain and range relations. It presents
 formal subclass, domain, range and disjointness axioms separately from external
 reference annotations and example statements.
 
+The overview explicitly distinguishes the two alternatives of `bw:signifies`
+from the condition properties, whose domain is exclusively
+`bw:ObservableAffordance`.
+
 The following views have different purposes:
 
 | View | Purpose |

@@ -420,6 +420,7 @@ def build(output):
 
     body += '<section id="connections" class="concept-section"><h2 data-i18n="formalRelations">Formal ontology relations</h2>'
     body += ui("formalIntro", "Declared subclass, domain, range and disjointness axioms. An OWL union represents alternatives, not independent domain or range assertions.", "p")
+    body += '<div class="card">' + ui("affordanceDistinction", "A signifier can signify an observable affordance or a WoT interaction affordance, including separate targets of both kinds. BodyWeb preconditions and postconditions apply only to observable affordances.", "p") + '</div>'
     body += relation_table(formal, ontology, subjects) + '</section>'
 
     body += '<section id="external" class="concept-section"><h2 data-i18n="coreReuse">Core reused terms</h2>'

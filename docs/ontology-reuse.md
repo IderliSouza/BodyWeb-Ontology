@@ -37,7 +37,8 @@ automatically fetch all imported graphs or prove global ontology consistency.
 
 ## Affordance alternatives
 
-A signifier may denote one of two **distinct** affordance kinds:
+A signifier may denote either of two **distinct** affordance kinds, and may
+expose separate affordances of both kinds:
 
 ```turtle
 bw:ObservableAffordance owl:disjointWith td:InteractionAffordance .
@@ -58,12 +59,35 @@ Bob sends Charlie a local Jason `achieve` request, and Charlie's
 goal-activation plan logs a CHECK. This is not a WoT endpoint,
 a formal commitment, or physical transportation.
 
-The domains of `bw:hasPrecondition` and `bw:hasPostcondition` use the
-same OWL union, permitting conditions on either kind **without inferring that
-they are both kinds**. Two separate RDFS domain/range triples would imply
-the intersection and conflict with their disjointness. A union does not
-automatically classify an untyped instance into a particular alternative;
-explicit instance typing remains useful.
+Only observable affordances have BodyWeb preconditions and postconditions:
+
+```turtle
+bw:hasPrecondition rdfs:domain bw:ObservableAffordance ;
+    rdfs:range bw:Precondition .
+
+bw:hasPostcondition rdfs:domain bw:ObservableAffordance ;
+    rdfs:range bw:Postcondition .
+```
+
+A union range does not automatically classify an untyped instance into a
+particular alternative; explicit instance typing remains useful. A signifier
+can point to multiple distinct resources, for example (illustrative, not a
+claim that the warehouse demo deploys a Web interface):
+
+```turtle
+ex:TransportSignifier a hmas:Signifier ;
+    bw:signifies ex:TransportGoods, ex:StatusInterface .
+
+ex:TransportGoods a bw:ObservableAffordance ;
+    bw:hasPrecondition ex:LoadCondition ;
+    bw:hasPostcondition ex:DeliveryCondition .
+
+ex:StatusInterface a td:InteractionAffordance .
+```
+
+OWL domains are entailment axioms, not input validation. Using BodyWeb's
+condition properties on a known WoT interaction would infer that it is also
+an observable affordance, contradicting their declared disjointness.
 
 ## SHACL and QUDT in practice
 

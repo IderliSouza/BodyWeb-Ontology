@@ -3,6 +3,7 @@
   "use strict";
   const UI = {
     en: {
+      affordanceDistinction: "A signifier can signify an observable affordance or a WoT interaction affordance, including separate targets of both kinds. BodyWeb preconditions and postconditions apply only to observable affordances.",
       navOntology: "Ontology", navExternal: "Reused vocabularies", externalHeading: "Reused external terms", externalIntro: "Open a term to see its actual ontology references and warehouse uses, or follow its canonical IRI. No external ontology is copied or redefined.", externalOrigin: "Vocabulary", navDataset: "Warehouse dataset", navSource: "Source on GitHub",
       language: "Language", back: "← Ontology overview", sourceLabel: "Source",
       outgoing: "Outgoing statements", incoming: "Incoming statements",
@@ -66,6 +67,7 @@
       structuralExamples: "Structural examples"
     },
     pt: {
+      affordanceDistinction: "Um signifier pode significar uma affordance observável ou uma affordance de interação WoT, inclusive alvos distintos dos dois tipos. As pré e pós-condições da BodyWeb aplicam-se apenas às affordances observáveis.",
       navOntology: "Ontologia", navExternal: "Vocabulários reutilizados", externalHeading: "Termos externos reutilizados", externalIntro: "Abra um termo para consultar seus vínculos na ontologia e usos no depósito, ou acesse seu IRI canônico. Nenhuma ontologia externa é copiada ou redefinida.", externalOrigin: "Vocabulário", navDataset: "Dataset do depósito", navSource: "Código no GitHub",
       language: "Idioma", back: "← Visão geral da ontologia", sourceLabel: "Fonte",
       outgoing: "Triplas de saída", incoming: "Triplas de entrada",
@@ -129,6 +131,7 @@
       structuralExamples: "Exemplos estruturais"
     },
     fr: {
+      affordanceDistinction: "Un signifier peut signifier une affordance observable ou une affordance d’interaction WoT, y compris des cibles distinctes des deux types. Les préconditions et postconditions de BodyWeb s’appliquent uniquement aux affordances observables.",
       navOntology: "Ontologie", navExternal: "Vocabulaires réutilisés", externalHeading: "Termes externes réutilisés", externalIntro: "Ouvrez un terme pour voir ses liens dans l’ontologie et ses usages dans l’entrepôt, ou suivez son IRI canonique. Aucune ontologie externe n’est copiée ni redéfinie.", externalOrigin: "Vocabulaire", navDataset: "Jeu de données de l’entrepôt", navSource: "Code sur GitHub",
       language: "Langue", back: "← Vue d’ensemble de l’ontologie", sourceLabel: "Source",
       outgoing: "Triplets sortants", incoming: "Triplets entrants",
@@ -195,6 +198,11 @@
 
   /* Each key is the source English literal (whitespace-normalized). */
   const RDF_TEXT = {
+    "A SHACL shape describing conditions to be checked before an advertised observable behavior.": {"pt":"Shape SHACL que descreve condições a verificar antes de um comportamento observável anunciado.","fr":"Shape SHACL décrivant les conditions à vérifier avant un comportement observable annoncé."},
+    "A SHACL shape describing the expected state or effect of an observable behavior; it does not ensure that behavior is executed.": {"pt":"Shape SHACL que descreve o estado ou efeito esperado de um comportamento observável; não garante sua execução.","fr":"Shape SHACL décrivant l’état ou l’effet attendu d’un comportement observable ; elle ne garantit pas son exécution."},
+    "A signifier may signify an ObservableAffordance, a WoT InteractionAffordance, or separate affordances of both kinds. The two classes remain disjoint.": {"pt":"Um signifier pode significar uma ObservableAffordance, uma InteractionAffordance WoT ou affordances distintas dos dois tipos. As classes permanecem disjuntas.","fr":"Un signifier peut signifier une ObservableAffordance, une InteractionAffordance WoT ou des affordances distinctes des deux types. Les deux classes restent disjointes."},
+    "Links an observable affordance to a SHACL condition checked before its behavior.": {"pt":"Vincula uma affordance observável a uma condição SHACL verificada antes de seu comportamento.","fr":"Relie une affordance observable à une condition SHACL vérifiée avant son comportement."},
+    "Links an observable affordance to a SHACL expected-state description; it does not execute the behavior.": {"pt":"Vincula uma affordance observável a uma descrição SHACL do estado esperado; não executa o comportamento.","fr":"Relie une affordance observable à une description SHACL de l’état attendu ; elle n’exécute pas le comportement."},
     "An ontology for describing autonomous agents' Web bodies, their abilities, signifiers and advertised observable or Web-interaction affordances.": {"pt": "Uma ontologia para descrever os corpos Web de agentes autônomos, suas habilidades, signifiers e affordances observáveis ou de interação Web que anunciam.", "fr": "Une ontologie pour décrire les corps Web des agents autonomes, leurs capacités, leurs signifiers et les affordances observables ou d’interaction Web qu’ils annoncent."},
     "A Web representation of the embodied abilities and affordances of an autonomous agent; a body is not itself an agent.": {"pt": "Representação Web das habilidades e affordances corporais de um agente autônomo; um corpo não é um agente.", "fr": "Représentation Web des capacités et affordances corporelles d’un agent autonome ; un corps n’est pas un agent."},
     "An ability manifested by an agent through its body.": {"pt": "Habilidade manifestada por um agente por meio de seu corpo.", "fr": "Capacité manifestée par un agent à travers son corps."},

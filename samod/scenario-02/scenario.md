@@ -12,7 +12,10 @@ Charlie's body exposes `FragileTransportSignifier`, which recommends the
 `FragileGoodsAwaitingTransport` SHACL shape specifies when the signifier is
 relevant. The signifier indicates **two observable affordances**:
 `TransportFragileGoods` and `CooperativeFragileTransport`. Neither is
-a directly invocable WoT `td:ActionAffordance`.
+a directly invocable WoT `td:ActionAffordance`. In the general ontology,
+a signifier can also signify a `td:InteractionAffordance`, including as a
+separate target alongside an observable affordance. BodyWeb preconditions
+and postconditions apply only to observable affordances.
 
 Transport preconditions include capacity, gripper reach, route availability,
 and no higher-priority conflict. The cooperative variant additionally requires

@@ -71,7 +71,7 @@ class RDFBrowserTests(unittest.TestCase):
             for external, expected in (
                 (hmas + "Agent", ("bw:hasBody", "rdfs:domain", "ex:charlie")),
                 (hmas + "exposesSignifier", ("ex:charlieBody", "ex:FragileTransportSignifier")),
-                (td + "InteractionAffordance", ("bw:signifies", "bw:hasPrecondition", "bw:hasPostcondition", "OR")),
+                (td + "InteractionAffordance", ("bw:signifies", "bw:ObservableAffordance", "OR")),
                 (sh + "NodeShape", ("bw:RecommendedContext", "bw:Precondition", "bw:Postcondition")),
                 (sh + "lessThanOrEquals", ("ex:LoadWithinCarryingCapacity", "ex:capacityKg")),
                 (qudt + "numericValue", ("ex:TransportUpTo20kg", "20.0")),
@@ -84,6 +84,9 @@ class RDFBrowserTests(unittest.TestCase):
                     self.assertIn('id="datasetUsage"', html)
                 for term in expected:
                     self.assertIn(term, html)
+                if external == td + "InteractionAffordance":
+                    self.assertNotIn("bw:hasPrecondition", html)
+                    self.assertNotIn("bw:hasPostcondition", html)
                 self.assertNotIn("<code>_:", html)
 
             # Axiom and instance pages lead to the same external-term page.
@@ -92,6 +95,7 @@ class RDFBrowserTests(unittest.TestCase):
             self.assertIn(identifier(URIRef(sh + "lessThanOrEquals")) + ".html", resource(ex + "LoadWithinCarryingCapacity"))
             index = (path / "index.html").read_text(encoding="utf-8")
             self.assertIn('id="connections"', index)
+            self.assertIn('data-i18n="affordanceDistinction"', index)
             self.assertIn('resources/' + identifier(URIRef(hmas + "Agent")) + ".html", index)
             after = Graph().parse(ROOT / "ontology/bodyweb.ttl", format="turtle")
             self.assertTrue(before.isomorphic(after))

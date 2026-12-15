@@ -15,9 +15,11 @@
   It is **disjoint with** `td:InteractionAffordance`, which describes a Web
   interaction such as a callable TD action. `bw:signifies` does not force both
   kinds to be the same RDF type. Its `rdfs:range` is an explicit `owl:unionOf`
-  these two alternatives. The domains of `bw:hasPrecondition` and
-  `bw:hasPostcondition` use the same union pattern, permitting either
-  affordance type without collapsing their disjointness.
+  these two alternatives. A signifier can signify separate affordances of
+  both types. The domains of `bw:hasPrecondition` and `bw:hasPostcondition`
+  are exclusively `bw:ObservableAffordance`. Applying these BodyWeb
+  properties to an explicitly typed WoT interaction would imply an
+  observable affordance as well, conflicting with their disjointness.
 - `bw:RecommendedContext`, `bw:Precondition` and `bw:Postcondition`
   specialize `sh:NodeShape`. Context assesses **relevance**, not eligibility;
   preconditions describe eligibility; postconditions specify expected results.

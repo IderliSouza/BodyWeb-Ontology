@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2 — Observable affordance conditions
+
+- Restrict `bw:hasPrecondition` and `bw:hasPostcondition` to
+  `bw:ObservableAffordance`.
+- Retain the union range of `bw:signifies` and disjointness between
+  observable and WoT interaction affordances. A signifier can expose
+  distinct affordances of either or both kinds.
+- Align the conceptual diagram, documentation, RDF browser and regression tests.
+
 ## Current main — Dynamic agent-owned bodies and runtime goal activation
 
 - Integrate the validated JaCaMo/Yggdrasil experiment: Bob, Charlie,

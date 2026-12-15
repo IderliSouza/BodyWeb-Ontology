@@ -81,7 +81,7 @@ focused on its own body and the discovery service in this controlled example.
 [Docker setup](experiments/jacamo-yggdrasil/docker/README.md) ·
 [Compose specification](experiments/jacamo-yggdrasil/compose.yaml)
 
-## 📖 Ontology — current version 0.2.1
+## 📖 Ontology — current version 0.2.2
 
 - **[BodyWeb ontology (Turtle)](ontology/bodyweb.ttl)** — primary vocabulary.
 - **[SAMOD warehouse dataset](examples/warehouse.ttl)** — example RDF
@@ -103,7 +103,7 @@ The core modeling distinction is:
 | `bw:Precondition` / `bw:Postcondition` | SHACL conditions associated with advertised observable behavior |
 
 `bw:ObservableAffordance` and `td:InteractionAffordance` are declared
-disjoint. The range of `bw:signifies` is explicitly modeled as their OWL union, not their intersection. Pre- and postconditions may be associated with either kind through the same union-domain pattern.
+disjoint. A signifier may signify an observable affordance, a WoT interaction affordance, or separate affordances of both kinds. The range of `bw:signifies` is their OWL union, not their intersection. Both `bw:hasPrecondition` and `bw:hasPostcondition` have **only `bw:ObservableAffordance` as their domain**; they do not model conditions of a direct WoT interaction.
 A recommended context is not itself an execution precondition.
 
 ### Reused ontologies and vocabularies

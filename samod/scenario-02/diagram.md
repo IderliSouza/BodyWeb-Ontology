@@ -47,7 +47,7 @@ flowchart TB
     Sig -->|"bw:recommendsAbility"| Ability
     Sig -->|"bw:recommendsContext"| RC
     Sig -->|"bw:signifies"| OA
-    Sig -.->|"bw:signifies (alternative)"| IA
+    Sig -->|"bw:signifies"| IA
     OA -.->|"owl:disjointWith"| IA
     IA -->|"WoT subtype"| Act
     IA -->|"WoT subtype"| Prop
@@ -57,8 +57,6 @@ flowchart TB
     Post -->|"subClassOf"| Node
     OA -->|"bw:hasPrecondition"| Pre
     OA -->|"bw:hasPostcondition"| Post
-    IA -.->|"may have preconditions"| Pre
-    IA -.->|"may have postconditions"| Post
     Ability -.->|"capacity described in data"| Quantity
     Quantity --> Mass
     Quantity --> Unit
@@ -66,9 +64,10 @@ flowchart TB
 
 **Reading the diagram:** `bw:signifies` has an OWL **union** of
 `bw:ObservableAffordance` and `td:InteractionAffordance` as its
-range. It does not assert both types for each object. The same kind of
-union is used as the domain of pre- and postcondition relationships,
-allowing those relationships on either kind. WoT interface subtypes are
+range. A signifier may point to either kind or to separate affordances of
+both kinds; it does not assert both types for any one object. Both BodyWeb
+condition properties have only `bw:ObservableAffordance` as their domain.
+WoT interface subtypes are
 shown as vocabulary context, **not** deployed HTTP endpoints in the
 JaCaMo/Yggdrasil experiment. QUDT is a dataset-level integration for
 weights and capacities; it is not an OWL superclass of ability.

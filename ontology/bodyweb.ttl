@@ -9,7 +9,7 @@
 
 <https://w3id.org/bodyWeb/> a owl:Ontology ;
     rdfs:label "BodyWeb Ontology"@en ;
-    owl:versionInfo "0.2.1" ;
+    owl:versionInfo "0.2.2" ;
     rdfs:comment "An ontology for describing autonomous agents' Web bodies, their abilities, signifiers and advertised observable or Web-interaction affordances."@en ;
     owl:imports <https://purl.org/hmas/core>, <https://www.w3.org/2019/wot/td> ;
     dcterms:references <https://w3id.org/interactions/ontologies/signifiers/v1> ;
@@ -43,13 +43,13 @@ bw:Precondition a owl:Class ;
     rdfs:label "Precondition"@en ;
     rdfs:subClassOf sh:NodeShape ;
     rdfs:seeAlso sh:property, sh:lessThanOrEquals, sh:datatype ;
-    rdfs:comment "A SHACL shape describing conditions to be checked before an advertised behavior or a Web interaction."@en .
+    rdfs:comment "A SHACL shape describing conditions to be checked before an advertised observable behavior."@en .
 
 bw:Postcondition a owl:Class ;
     rdfs:label "Postcondition"@en ;
     rdfs:subClassOf sh:NodeShape ;
     rdfs:seeAlso sh:property, sh:equals, sh:node ;
-    rdfs:comment "A SHACL shape describing an expected state or effect; it does not ensure the behavior or Web interaction is executed."@en .
+    rdfs:comment "A SHACL shape describing the expected state or effect of an observable behavior; it does not ensure that behavior is executed."@en .
 
 bw:hasBody a owl:ObjectProperty ;
     rdfs:label "has body"@en ;
@@ -81,25 +81,18 @@ bw:signifies a owl:ObjectProperty ;
         a owl:Class ;
         owl:unionOf (bw:ObservableAffordance td:InteractionAffordance)
     ] ;
-    rdfs:comment "A signifier may announce an observable behavior or a direct Web interaction. The two classes remain distinct."@en .
+    rdfs:comment "A signifier may signify an ObservableAffordance, a WoT InteractionAffordance, or separate affordances of both kinds. The two classes remain disjoint."@en .
 
-# Both property domains use a UNION rather than separately asserting
-# rdfs:domain for each class (which would incorrectly type subjects as both).
-# This makes conditions available to either type when explicitly described.
+# BodyWeb preconditions and postconditions describe observable behavior only.
+# Direct WoT interaction affordances are not in the domain of these properties.
 bw:hasPrecondition a owl:ObjectProperty ;
     rdfs:label "has precondition"@en ;
-    rdfs:domain [
-        a owl:Class ;
-        owl:unionOf (bw:ObservableAffordance td:InteractionAffordance)
-    ] ;
+    rdfs:domain bw:ObservableAffordance ;
     rdfs:range bw:Precondition ;
-    rdfs:comment "Links an advertised behavior or Web interaction to a SHACL condition checked before its use."@en .
+    rdfs:comment "Links an observable affordance to a SHACL condition checked before its behavior."@en .
 
 bw:hasPostcondition a owl:ObjectProperty ;
     rdfs:label "has postcondition"@en ;
-    rdfs:domain [
-        a owl:Class ;
-        owl:unionOf (bw:ObservableAffordance td:InteractionAffordance)
-    ] ;
+    rdfs:domain bw:ObservableAffordance ;
     rdfs:range bw:Postcondition ;
-    rdfs:comment "Links an advertised behavior or Web interaction to a SHACL expected-state description; it does not execute the behavior."@en .
+    rdfs:comment "Links an observable affordance to a SHACL expected-state description; it does not execute the behavior."@en .

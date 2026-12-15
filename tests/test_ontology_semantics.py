@@ -30,18 +30,23 @@ class BodyWebSemantics(unittest.TestCase):
         self.assertIn((BW.Body, RDFS.subClassOf, HMAS.Artifact), self.ontology)
         self.assertIn((BW.Body, RDFS.subClassOf, HMAS.ResourceProfile), self.ontology)
 
-    def test_affordance_unions_preserve_alternatives(self):
-        # The range/domain is an owl:unionOf, *not* multiple independent
-        # rdfs:range/domain statements which would impose intersection.
-        for prop, rel in ((BW.signifies, RDFS.range),
-                          (BW.hasPrecondition, RDFS.domain),
-                          (BW.hasPostcondition, RDFS.domain)):
-            alternatives = list(self.ontology.objects(prop, rel))
-            self.assertEqual(len(alternatives), 1)
-            union_nodes = list(self.ontology.objects(alternatives[0], OWL.unionOf))
-            self.assertEqual(len(union_nodes), 1)
-            members = set(self.ontology.items(union_nodes[0]))
-            self.assertEqual(members, {BW.ObservableAffordance, TD.InteractionAffordance})
+    def test_signifier_range_preserves_both_affordance_alternatives(self):
+        self.assertEqual(set(self.ontology.objects(BW.signifies, RDFS.domain)),
+                         {HMAS.Signifier})
+        alternatives = list(self.ontology.objects(BW.signifies, RDFS.range))
+        self.assertEqual(len(alternatives), 1)
+        union_nodes = list(self.ontology.objects(alternatives[0], OWL.unionOf))
+        self.assertEqual(len(union_nodes), 1)
+        members = set(self.ontology.items(union_nodes[0]))
+        self.assertEqual(members, {BW.ObservableAffordance, TD.InteractionAffordance})
+        self.assertNotIn((BW.signifies, RDF.type, OWL.FunctionalProperty), self.ontology)
+
+    def test_conditions_apply_only_to_observable_affordances(self):
+        for prop, condition in ((BW.hasPrecondition, BW.Precondition),
+                                (BW.hasPostcondition, BW.Postcondition)):
+            self.assertEqual(set(self.ontology.objects(prop, RDFS.domain)),
+                             {BW.ObservableAffordance})
+            self.assertEqual(set(self.ontology.objects(prop, RDFS.range)), {condition})
 
     def test_context_pre_and_post_are_shacl_shapes(self):
         for kind in (BW.RecommendedContext, BW.Precondition, BW.Postcondition):
