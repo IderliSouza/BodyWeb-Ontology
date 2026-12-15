@@ -91,7 +91,7 @@ public class BodyWebClientArtifact extends Artifact {
     /**
      * Publish the owned body description after the agent joins JaCaMo.
      * Invoked by the individual BodyArtifact, not exposed as an operation
-     * on the shared discovery artifact.
+     * on the shared bodyWebClient artifact.
      */
     static void publishOwnedBody(String bodyURI) {
         String agentName = Set.of("bob", "charlie", "david").stream()

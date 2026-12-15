@@ -4,8 +4,8 @@
 
 Bob, Charlie and David each have their **own CArtAgO `BodyArtifact` instance**:
 `bobBody`, `charlieBody`, `davidBody`. The JaCaMo workspace still has
-a single `discovery` (`BodyWebClientArtifact`) for generic remote RDF
-navigation and SHACL assessment, but **discovery is not their body**.
+a single `bodyWebClient` (`BodyWebClientArtifact`) for generic remote RDF
+navigation and SHACL assessment, but **the client is not their body**.
 
 ## Run
 

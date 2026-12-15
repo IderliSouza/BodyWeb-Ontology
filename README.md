@@ -162,7 +162,7 @@ and run `docker compose down` from the experiment folder.
 Bob, Charlie and David each enter the local JaCaMo workspace, own an
 individual CArtAgO `BodyArtifact` and dynamically publish their own RDF
 body description to Yggdrasil by HTTP POST. Each body exposes a
-`bodyURI` pointing to its semantic description. The shared discovery
+`bodyURI` pointing to its semantic description. The shared `bodyWebClient`
 artifact is not a body.
 
 The Docker build patches the pinned Yggdrasil revision to preserve the
@@ -211,7 +211,7 @@ peer bodies; discovery is not yet a general event-driven algorithm for
 unknown populations. Goal matching recognizes a particular SHACL pattern,
 not proof of a future effect or generalized planning. The runtime can warn
 that the artifact_name annotation lacks workspace information; each agent is
-focused on its own body and the discovery service in this controlled example.
+focused on its own body and the `bodyWebClient` service in this controlled example.
 
 GitHub Actions also compile the Java artifact and validate the Docker Compose
 scenario.

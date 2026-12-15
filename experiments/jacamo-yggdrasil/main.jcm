@@ -1,21 +1,21 @@
 mas bodyweb_demo {
-    // Each agent owns one CArtAgO body artifact. Discovery is a shared service,
+    // Each agent owns one CArtAgO body artifact. bodyWebClient is a shared service,
     // not the body of any particular agent.
     agent bob: bob.asl {
-        focus: local.discovery
+        focus: local.bodyWebClient
         focus: local.bobBody
     }
     agent charlie: charlie.asl {
-        focus: local.discovery
+        focus: local.bodyWebClient
         focus: local.charlieBody
     }
     agent david: david.asl {
-        focus: local.discovery
+        focus: local.bodyWebClient
         focus: local.davidBody
     }
 
     workspace local {
-        artifact discovery: bodyweb.BodyWebClientArtifact
+        artifact bodyWebClient: bodyweb.BodyWebClientArtifact
         artifact bobBody: bodyweb.BodyArtifact("bob")
         artifact charlieBody: bodyweb.BodyArtifact("charlie")
         artifact davidBody: bodyweb.BodyArtifact("david")

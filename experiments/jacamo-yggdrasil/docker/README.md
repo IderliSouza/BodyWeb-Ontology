@@ -9,7 +9,7 @@ docker compose up --build
 
 Yggdrasil starts without bodies; then Bob, Charlie and David, as live
 Jason agents, each own an individual CArtAgO `BodyArtifact` exposing a `bodyURI` and
-publish their own RDF body resource. The separate shared `discovery` artifact
+publish their own RDF body resource. The separate shared `bodyWebClient` artifact
 handles RDF discovery and assessment, not individual embodiment. Bob's supervisor
 body is excluded from collaborator discovery. Bob evaluates Charlie and
 David with the CArtAgO Java/Jena SHACL artifact. Only Charlie meets the

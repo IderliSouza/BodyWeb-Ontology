@@ -45,7 +45,7 @@
   that graph unchanged, linking its canonical body IRI directly from the workspace.
 - The native Yggdrasil HTTP join endpoint is disabled. The body artifact
   and Web description are connected by URI, not a native CArtAgO extension.
-- The shared CArtAgO discovery artifact retrieves HTTP RDF and validates
+- The shared CArtAgO `bodyWebClient` artifact retrieves HTTP RDF and validates
   context and capacity with Apache Jena SHACL. Bob discovers candidates via
   Web containment, not by focusing on other agents' CArtAgO artifacts.
 - Bob waits for two peer bodies, sends a Jason achieve request to Charlie,
