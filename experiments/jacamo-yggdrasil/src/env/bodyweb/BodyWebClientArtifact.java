@@ -19,6 +19,11 @@ import java.util.List;
 import org.apache.jena.rdf.model.*;
 import org.apache.jena.vocabulary.RDF;
 import org.apache.jena.shacl.Shapes;
+import org.apache.jena.query.QueryFactory;
+import org.apache.jena.sparql.algebra.Algebra;
+import org.apache.jena.sparql.algebra.OpVisitorBase;
+import org.apache.jena.sparql.algebra.OpWalker;
+import org.apache.jena.sparql.algebra.op.OpService;
 import org.apache.jena.shacl.ShaclValidator;
 
 /**
@@ -56,8 +61,30 @@ public class BodyWebClientArtifact extends Artifact {
 
     static boolean conformsToShape(Model data, Model allShapes, Resource shape, Resource focus) {
         Model selected = ModelFactory.createDefaultModel();
-        // Copy the shapes graph. Only this one shape is targeted.
+        // Validate the discovered shape against the supplied focus, not other explicit targets.
         selected.add(allShapes);
+        for (String target : List.of("targetNode", "targetClass", "targetSubjectsOf", "targetObjectsOf", "target")) {
+            selected.removeAll(null, p(SH + target), null);
+        }
+        if (!selected.contains(shape, RDF.type, selected.createResource(SH + "NodeShape"))
+                && !selected.contains(shape, RDF.type, selected.createResource(SH + "PropertyShape"))) {
+            return false; // no evaluable shape description in the retrieved graph
+        }
+        if (selected.contains(shape, p(SH + "deactivated"), selected.createTypedLiteral(true))) return false;
+        // SHACL-SPARQL constraints operate only on the local assessment graph.
+        // Do not allow arbitrary federation or external dataset clauses from body descriptions.
+        for (RDFNode node : selected.listObjectsOfProperty(p(SH + "select")).toList()) {
+            if (!node.isLiteral()) throw new IllegalStateException("Invalid SHACL SELECT");
+            var query = QueryFactory.create(node.asLiteral().getString());
+            if (!query.isSelectType() || query.hasDatasetDescription()) {
+                throw new IllegalStateException("Expected a local SHACL SELECT query");
+            }
+            OpWalker.walk(Algebra.compile(query), new OpVisitorBase() {
+                @Override public void visit(OpService op) {
+                    throw new IllegalStateException("Remote SERVICE is not allowed in assessment shapes");
+                }
+            });
+        }
         selected.add(shape, p(SH + "targetNode"), focus);
         return ShaclValidator.get().validate(
                 Shapes.parse(selected.getGraph()), data.getGraph()).conforms();
@@ -193,21 +220,17 @@ public class BodyWebClientArtifact extends Artifact {
         agentName.set(recipient);
     }
 
-    /**
-     * Assess signaled observable transport affordances with a scenario-provided vocabulary.
-     * This is not a generic BDI goal planner; the HTTP/RDF client itself does not
-     * depend on any particular agent, workspace or domain vocabulary URI.
-     */
+    /** Assess signaled observable affordances using task bindings and a configured goal pattern. */
     @OPERATION
-    public void assessObservableTransportAffordances(String bodyUri, String cargoUri, String destinationUri,
-                       String vocabularyUri,
+    public void assessObservableAffordances(String bodyUri, String thingUri, String destinationUri,
+                       String bodyRole, String thingRole, String destinationRole, String goalPath,
                        OpFeedbackParam<Boolean> recommendedContextMatchesOut,
-                       OpFeedbackParam<Boolean> capacityPreconditionSatisfiedOut,
+                       OpFeedbackParam<Boolean> preconditionsSatisfiedOut,
                        OpFeedbackParam<Boolean> destinationPostconditionPatternMatchesGoalOut) {
-        var result = TransportAssessment.evaluateObservableAffordances(retrieveRdf(bodyUri), retrieveRdf(cargoUri),
-                bodyUri, cargoUri, destinationUri, vocabularyUri);
+        var result = ObservableAffordanceAssessment.evaluate(retrieveRdf(bodyUri), retrieveRdf(thingUri),
+                bodyUri, thingUri, destinationUri, bodyRole, thingRole, destinationRole, goalPath);
         recommendedContextMatchesOut.set(result.recommendedContextMatches());
-        capacityPreconditionSatisfiedOut.set(result.capacityPreconditionSatisfied());
+        preconditionsSatisfiedOut.set(result.preconditionsSatisfied());
         destinationPostconditionPatternMatchesGoalOut.set(result.destinationPostconditionPatternMatchesGoal());
     }
 }

@@ -47,13 +47,26 @@ ex:LoadWithinCarryingCapacity a bw:Precondition, sh:NodeShape ;
         sh:minCount 1 ; sh:maxCount 1 ; sh:class bw:Body ] ;
     sh:property [ sh:path demo:cargo ;
         sh:minCount 1 ; sh:maxCount 1 ; sh:class td:Thing ] ;
-    sh:property [ sh:path demo:cargoMassKg ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:datatype xsd:decimal ;
-        sh:lessThanOrEquals demo:capacityKg ] ;
-    sh:property [ sh:path demo:capacityKg ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:datatype xsd:decimal ] .
+    sh:sparql [
+        sh:message "The cargo mass must be within a manifested carrying capacity (kg)." ;
+        sh:select """
+            PREFIX bw: <https://w3id.org/bodyWeb/>
+            PREFIX demo: <http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#>
+            PREFIX qudt: <http://qudt.org/schema/qudt/>
+            PREFIX unit: <http://qudt.org/vocab/unit/>
+            SELECT $this WHERE {
+                FILTER NOT EXISTS {
+                    $this demo:executor ?body ; demo:cargo ?thing .
+                    ?body bw:hasAbility/demo:payloadCapacity ?capacity .
+                    ?thing demo:mass ?mass .
+                    ?capacity qudt:unit unit:KiloGM ; qudt:numericValue ?maximum .
+                    ?mass qudt:unit unit:KiloGM ; qudt:numericValue ?weight .
+                    FILTER(isNumeric(?weight) && isNumeric(?maximum) &&
+                           ?weight >= 0 && ?maximum >= 0 && ?weight <= ?maximum)
+                }
+            }
+        """
+    ] .
 
 ex:GoodsHandledQuickly a bw:Postcondition, sh:NodeShape ;
     sh:property [ sh:path demo:handledQuickly ;

@@ -1,6 +1,6 @@
 # Minimal executable SAMOD warehouse — JaCaMo + Yggdrasil
 
-**Supported proof of concept:** available on `main`.
+**Experimental branch:** generic condition assessment on `experiment/jacamo-yggdrasil`.
 
 Bob, Charlie and David each have their **own CArtAgO `BodyArtifact` instance**:
 `bobBody`, `charlieBody`, `davidBody`. The JaCaMo workspace still has
@@ -10,8 +10,8 @@ navigation and SHACL assessment, but **the client is not their body**.
 ## Run
 
 ```bash
-git switch main
-git pull origin main
+git switch experiment/jacamo-yggdrasil
+git pull --ff-only origin experiment/jacamo-yggdrasil
 cd experiments/jacamo-yggdrasil
 docker compose down
 docker compose up --build
@@ -41,13 +41,22 @@ or authorization guarantee. The Java classes contain no fixed list of agents,
 workspace names, deployment host, or body filenames.
 
 The AgentSpeak scenario configures the workspace, cargo, destination,
-transport vocabulary namespace, local recipient RDF predicate and expected
+assessment role predicates, goal pattern, local recipient RDF predicate and expected
 peer count. Discovery excludes the observer by its body URI, rather than a
 Jason name, and stores the result separately for each observer. The
-`TransportAssessment` class contains the domain-specific mass and destination
-policy; it is not a general affordance interpreter or goal reasoner. It does
-not mix evidence from distinct observable affordances. Other environments
-can reuse the generic publication/discovery operations with different addresses.
+`ObservableAffordanceAssessment` class discovers recommended contexts and
+all preconditions via the BodyWeb links and delegates validation to SHACL.
+The observing agent supplies the Thing, body and destination role predicates
+and the property path of its private goal. `GoalPatternAssessment` recognizes
+that configured SHACL equality pattern; it is not a general goal reasoner.
+The evaluator does not mix evidence across signifiers or affordances.
+The temporary assessment node binds task resources without publishing any
+administrative data on the body. SHACL-SPARQL constraints in the body describe
+the capacity comparison, including the units; Java does not know these domain
+properties. Recommended contexts are evaluated on the Thing, preconditions on
+the assessment node. Shapes are expected in the retrieved body graph; missing
+or nonconforming conditions are insufficient evidence. Use trusted shapes in
+this proof of concept; remote SPARQL SERVICE and external dataset clauses are rejected.
 
 For a new deployment, keep `main.jcm`, body RDF, environment RDF/configuration
 and AgentSpeak scenario parameters consistent. The checked-in warehouse
@@ -102,11 +111,11 @@ carrying ability and postcondition patterns from live Yggdrasil RDF.
 
 The operations are `publishBody` (on each BodyArtifact),
 `discoverBodiesInWorkspace` and `discoveredBodyAt` (body discovery),
-`assessObservableTransportAffordances` (scenario-specific assessment), and
+`assessObservableAffordances` (generic condition assessment and configured goal pattern), and
 `resolveJasonRecipientForBody` (demo-specific communication routing). The
-assessment returns recommended-context relevance, the capacity precondition
-result, and compatibility of the destination postcondition pattern with the
-private goal. It does not evaluate every condition or establish success.
+assessment returns recommended-context relevance, the conjunction of all published preconditions,
+and compatibility of the destination postcondition pattern with the
+private goal. It does not establish success or evaluate conditions not published in the body.
 
 ## Scenario
 
@@ -138,8 +147,8 @@ only recognizes the SHACL equality pattern linked to the observable affordance, 
 [charlie] CHARLIE: BODY PUBLISHED at .../charlieBody
 [david] DAVID: BODY PUBLISHED at .../davidBody
 [bob] BOB: found 2 body resource(s).
-[bob] BOB: body=.../charlieBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=true
-[bob] BOB: body=.../davidBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=false
+[bob] BOB: body=.../charlieBody recommended_context_matches=true preconditions_satisfied=true destination_postcondition_pattern_matches_goal=true
+[bob] BOB: body=.../davidBody recommended_context_matches=true preconditions_satisfied=true destination_postcondition_pattern_matches_goal=false
 [charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered
 ```
 

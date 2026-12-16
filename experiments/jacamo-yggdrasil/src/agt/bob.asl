@@ -3,7 +3,11 @@
 workspace_uri("http://localhost:8080/workspaces/DockA").
 transport_task("http://localhost:8080/workspaces/DockA/artifacts/box01",
                "http://localhost:8080/workspaces/ZoneB", box01, zone_b).
-transport_vocabulary("http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#").
+// Bind the body and Thing of the current task to the RDF assessment roles.
+assessment_roles("http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#executor",
+                 "http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#cargo",
+                 "http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#destination").
+goal_path("http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#currentWorkspace").
 recipient_property("http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#jasonAgentName").
 expected_peers(2).
 
@@ -28,14 +32,15 @@ expected_peers(2).
     <- .print("BOB: found ", Number, " body resource(s).");
        !observe_body(ObserverBodyURI, 0, Number).
 
-+!observe_body(ObserverBodyURI, Index, Number) : Index < Number & transport_task(Cargo, Destination, _, _) & transport_vocabulary(Vocabulary)
++!observe_body(ObserverBodyURI, Index, Number) : Index < Number & transport_task(Cargo, Destination, _, _) & assessment_roles(BodyRole, ThingRole, DestinationRole) & goal_path(GoalPath)
     <- discoveredBodyAt(ObserverBodyURI, Index, ObservableAgentBodyURI);
-       assessObservableTransportAffordances(ObservableAgentBodyURI, Cargo, Destination, Vocabulary,
-              RecommendedContextMatches, CapacityPreconditionSatisfied, DestinationPostconditionPatternMatchesGoal);
+       assessObservableAffordances(ObservableAgentBodyURI, Cargo, Destination,
+              BodyRole, ThingRole, DestinationRole, GoalPath,
+              RecommendedContextMatches, PreconditionsSatisfied, DestinationPostconditionPatternMatchesGoal);
        .print("BOB: body=", ObservableAgentBodyURI,
-              " recommended_context_matches=",RecommendedContextMatches," capacity_precondition_satisfied=",CapacityPreconditionSatisfied,
+              " recommended_context_matches=",RecommendedContextMatches," preconditions_satisfied=",PreconditionsSatisfied,
               " destination_postcondition_pattern_matches_goal=",DestinationPostconditionPatternMatchesGoal);
-       !consider_collaboration(ObservableAgentBodyURI, RecommendedContextMatches, CapacityPreconditionSatisfied, DestinationPostconditionPatternMatchesGoal);
+       !consider_collaboration(ObservableAgentBodyURI, RecommendedContextMatches, PreconditionsSatisfied, DestinationPostconditionPatternMatchesGoal);
        Next = Index + 1;
        !observe_body(ObserverBodyURI, Next, Number).
 
@@ -50,10 +55,10 @@ expected_peers(2).
        .send(Recipient, achieve, transport_fragile_goods(CargoName, DestinationName));
        .print("BOB: request sent to ", Recipient, " for ", CargoName, " at ", DestinationName, ".").
 
-+!consider_collaboration(ObservableAgentBodyURI, RecommendedContextMatches, CapacityPreconditionSatisfied, DestinationPostconditionPatternMatchesGoal) : (RecommendedContextMatches == false | CapacityPreconditionSatisfied == false | DestinationPostconditionPatternMatchesGoal == false)
++!consider_collaboration(ObservableAgentBodyURI, RecommendedContextMatches, PreconditionsSatisfied, DestinationPostconditionPatternMatchesGoal) : (RecommendedContextMatches == false | PreconditionsSatisfied == false | DestinationPostconditionPatternMatchesGoal == false)
     <- .print("BOB: insufficient evidence for ", ObservableAgentBodyURI,
               ". recommended_context_matches=",RecommendedContextMatches,
-              " capacity_precondition_satisfied=",CapacityPreconditionSatisfied,
+              " preconditions_satisfied=",PreconditionsSatisfied,
               " destination_postcondition_pattern_matches_goal=",DestinationPostconditionPatternMatchesGoal).
 
 { include("$jacamo/templates/common-cartago.asl") }

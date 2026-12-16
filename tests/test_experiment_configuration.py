@@ -14,6 +14,12 @@ class ExperimentConfigurationTest(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotRegex(text, r"\b(bob|charlie|david|DockA|ZoneB|box01|localhost)\b")
 
+    def test_java_does_not_hardcode_domain_conditions(self):
+        for path in (ROOT / "src/env").rglob("*.java"):
+            with self.subTest(path=path):
+                text = path.read_text(encoding="utf-8")
+                self.assertNotRegex(text, r"\b(payloadCapacity|cargoMassKg|capacityKg|currentWorkspace|KiloGM|awaitingTransport|temperatureC)\b")
+
     def test_jason_operations_use_bodyweb_terminology(self):
         operations = {}
         for path in (ROOT / "src/env").rglob("*.java"):
@@ -25,7 +31,7 @@ class ExperimentConfigurationTest(unittest.TestCase):
             "publishBody": 1,
             "discoverBodiesInWorkspace": 3,
             "discoveredBodyAt": 3,
-            "assessObservableTransportAffordances": 7,
+            "assessObservableAffordances": 10,
             "resolveJasonRecipientForBody": 3,
         }
         self.assertEqual(operations, expected)

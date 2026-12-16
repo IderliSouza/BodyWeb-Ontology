@@ -179,7 +179,7 @@ the body URI via `hmas:contains`. Graph isomorphism is checked after publication
 Bob, the observing agent, discovers the other two bodies via HTTP GET,
 retrieves their abilities and signifiers and assesses the signaled observable
 affordances. Through CArtAgO and Java/Jena SHACL, Bob checks the relevance
-of the recommended context and the capacity precondition, and compares a
+of the recommended context and all discovered preconditions, and compares a
 specific destination postcondition pattern against his
 private goal (`box01` should reach ZoneB). Only Charlie matches all checks.
 

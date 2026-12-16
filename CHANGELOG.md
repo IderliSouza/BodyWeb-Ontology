@@ -1,5 +1,10 @@
 # Changelog
 
+## Generic observable affordance assessment (experimental)
+
+- Discover and validate all published preconditions using RDF shapes; pass the task roles and goal pattern from Jason instead of hardcoding domain predicates in Java.
+- Keep the postcondition pattern comparison goal-specific; add regression checks with unfamiliar condition types and changed property names.
+
 ## Experiment terminology alignment
 
 - Align the Java and AgentSpeak operation names, assessment variables and

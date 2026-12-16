@@ -60,7 +60,7 @@ public final class GenericClientChecks {
         } finally {
             server.stop(0);
         }
-        // Run the explicit transport policy using another namespace and host.
+        // Run the generic evaluator using another namespace, host and property names.
         String oldBase = "http://localhost:8080/";
         String newBase = "https://other.example:8443/";
         String vocabulary = newBase + "workspaces/manufacturing/artifacts/terms#";
@@ -68,19 +68,70 @@ public final class GenericClientChecks {
         String destination = newBase + "workspaces/storage";
         String oldVocabulary = oldBase + "workspaces/warehouse/artifacts/vocabulary#";
         String cargo = Files.readString(Path.of("yggdrasil/data/box.ttl"))
-                .replace(oldVocabulary, vocabulary).replace(oldBase + "workspaces/DockA/artifacts/box01", cargoUri);
+                .replace(oldVocabulary, vocabulary).replace(oldBase + "workspaces/DockA/artifacts/box01", cargoUri)
+                .replace("demo:mass", "demo:measuredQuantity");
         Model cargoGraph = model(cargo);
         for (String fixture : List.of("charlie", "david")) {
             String bodyUri = newBase + "workspaces/assembly/artifacts/unit-" + fixture;
             String rdf = Files.readString(Path.of("src/main/resources/bodies/" + fixture + ".ttl"))
                     .replace(oldVocabulary, vocabulary)
+                    .replace("demo:mass", "demo:measuredQuantity").replace("demo:payloadCapacity", "demo:limit")
                     .replace(oldBase + "workspaces/DockA/artifacts/" + fixture + "Body", bodyUri)
                     .replace(oldBase + "workspaces/DockA", newBase + "workspaces/assembly");
-            var result = TransportAssessment.evaluateObservableAffordances(model(rdf), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
-            require(result.recommendedContextMatches() && result.capacityPreconditionSatisfied(), "recommended context and capacity precondition under alternative IRIs");
+            var result = ObservableAffordanceAssessment.evaluate(model(rdf), cargoGraph, bodyUri, cargoUri,
+                    destination, vocabulary + "executor", vocabulary + "cargo",
+                    vocabulary + "destination", vocabulary + "currentWorkspace");
+            require(result.recommendedContextMatches() && result.preconditionsSatisfied(), "recommended context and discovered preconditions under alternative IRIs");
             require(result.destinationPostconditionPatternMatchesGoal() == fixture.equals("charlie"), "destination postcondition pattern under alternative IRIs");
+            for (String invalidCargo : List.of(cargo.replace("15.0", "25.0"),
+                    cargo.replace("unit:KiloGM", "unit:GM"),
+                    cargo.replace("qudt:numericValue 15.0 ;", ""))) {
+                var invalid = ObservableAffordanceAssessment.evaluate(model(rdf), model(invalidCargo),
+                        bodyUri, cargoUri, destination, vocabulary + "executor", vocabulary + "cargo",
+                        vocabulary + "destination", vocabulary + "currentWorkspace");
+                require(!invalid.preconditionsSatisfied(), "excess mass, mismatched unit or missing value rejects capacity");
+            }
         }
-        System.out.println("PASS: independent HTTP publication, discovery and transport assessment with alternative resource identities.");
+        checkUnknownPreconditions();
+        System.out.println("PASS: independent HTTP publication, discovery and generic condition assessment.");
+    }
+
+    private static void checkUnknownPreconditions() {
+        String ns = "urn:inspection:";
+        String body = ns + "unit";
+        String thing = ns + "product";
+        Model descriptions = model("""
+                @prefix bw: <https://w3id.org/bodyWeb/> .
+                @prefix hmas: <https://purl.org/hmas/> .
+                @prefix sh: <http://www.w3.org/ns/shacl#> .
+                @prefix ex: <urn:inspection:> .
+                ex:unit a bw:Body ; hmas:exposesSignifier ex:signal .
+                ex:signal bw:recommendsContext ex:relevant ; bw:signifies ex:inspection .
+                ex:relevant a sh:NodeShape ; sh:property [
+                    sh:path ex:awaitsInspection ; sh:hasValue true ] .
+                ex:inspection a bw:ObservableAffordance ;
+                    bw:hasPrecondition ex:temperature, ex:quality ;
+                    bw:hasPostcondition ex:goal .
+                ex:temperature a bw:Precondition, sh:NodeShape ; sh:property [
+                    sh:path (ex:object ex:temperatureC) ; sh:minCount 1 ; sh:maxExclusive 40 ] .
+                ex:quality a bw:Precondition, sh:NodeShape ; sh:property [
+                    sh:path (ex:object ex:quality) ; sh:hasValue "ready" ] .
+                ex:goal a bw:Postcondition, sh:NodeShape ; sh:property [
+                    sh:path ex:goalProperty ; sh:equals ex:desiredValue ] .
+                """);
+        for (String temperature : List.of("25", "45", "")) {
+            for (String quality : List.of("ready", "blocked")) {
+                Model facts = model("@prefix ex: <urn:inspection:> . ex:product ex:awaitsInspection true ; ex:quality \""
+                        + quality + "\" . " + (temperature.isEmpty() ? "" : "ex:product ex:temperatureC " + temperature + " ."));
+                var result = ObservableAffordanceAssessment.evaluate(descriptions, facts, body, thing,
+                        ns + "target", ns + "observerRole", ns + "object",
+                        ns + "desiredValue", ns + "goalProperty");
+                require(result.recommendedContextMatches(), "new vocabulary context discovered");
+                require(result.preconditionsSatisfied() == (temperature.equals("25") && quality.equals("ready")),
+                        "all unknown conditions must conform, including missing and failing data");
+                require(result.destinationPostconditionPatternMatchesGoal(), "configured goal pattern");
+            }
+        }
     }
 
     private static String body(BodyAddress address) {
