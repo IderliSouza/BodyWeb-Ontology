@@ -203,18 +203,7 @@ Expected log excerpts (agent order is not guaranteed):
 Initial HTTP 404 responses are expected when each agent checks whether its
 body URI already exists before POST.
 
-**Scope and limitations:** the RDF Browser is static, not a live view of
-this environment. The message interfaces described in Scenario 3's static
-dataset are illustrative; the experiment uses local Jason messaging rather
-than deploying the WoT message actions. Agents join the JaCaMo workspace, not the disabled
-native Yggdrasil HTTP join API. Bob discovers peers through the Web workspace
-rather than focusing directly on their CArtAgO artifacts. He waits for two
-peer bodies; discovery is not yet a general event-driven algorithm for
-unknown populations. Goal matching recognizes a particular SHACL pattern,
-not proof of a future effect or generalized planning. Each agent explicitly targets its own body artifact in the JaCaMo workspace
-when publishing. The private transport task, domain vocabulary, routing
-predicate and expected peer count are configured in Bob’s AgentSpeak plan.
-The Java transport assessment is a separate, domain-specific policy.
+
 
 GitHub Actions also compile the Java artifact and validate the Docker Compose
 scenario.
