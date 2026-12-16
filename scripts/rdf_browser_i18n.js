@@ -3,7 +3,7 @@
   "use strict";
   const UI = {
     en: {
-      affordanceDistinction: "A signifier can signify an observable affordance or a WoT interaction affordance, including separate targets of both kinds. BodyWeb preconditions and postconditions apply only to observable affordances.",
+      affordanceDistinction: "A signifier is a perceptible cue that signals an interaction possibility. Observable affordances concern the observable agent's interactions with its environment; WoT interaction affordances concern the observer's interactions with the body. A signifier can signal separate affordances of both kinds. BodyWeb preconditions and postconditions apply only to observable affordances.",
       navOntology: "Ontology", navExternal: "Reused vocabularies", externalHeading: "Reused external terms", externalIntro: "Open a term to see its actual ontology references and warehouse uses, or follow its canonical IRI. No external ontology is copied or redefined.", externalOrigin: "Vocabulary", navDataset: "Warehouse dataset", navSource: "Source on GitHub",
       language: "Language", back: "← Ontology overview", sourceLabel: "Source",
       outgoing: "Outgoing statements", incoming: "Incoming statements",
@@ -28,7 +28,7 @@
       navExamples: "Examples",
       navAbout: "About",
       conceptHeading: "BodyWeb Ontology",
-      conceptIntro: "A vocabulary for representing the Web embodiment of autonomous agents, their abilities, signifiers and advertised affordances.",
+      conceptIntro: "A vocabulary for representing the Web embodiment of autonomous agents, their abilities and signifiers that signal interaction possibilities.",
       ownClasses: "BodyWeb classes",
       ownProperties: "BodyWeb properties",
       superclasses: "Superclasses",
@@ -68,7 +68,7 @@
       structuralExamples: "Structural examples"
     },
     pt: {
-      affordanceDistinction: "Um signifier pode significar uma affordance observável ou uma affordance de interação WoT, inclusive alvos distintos dos dois tipos. As pré e pós-condições da BodyWeb aplicam-se apenas às affordances observáveis.",
+      affordanceDistinction: "Um signifier é uma pista perceptível que sinaliza uma possibilidade de interação. Affordances observáveis dizem respeito às interações do agente observável com o ambiente; affordances de interação WoT dizem respeito às interações do observador com o corpo. Um signifier pode sinalizar affordances distintas dos dois tipos. As pré e pós-condições da BodyWeb aplicam-se apenas às affordances observáveis.",
       navOntology: "Ontologia", navExternal: "Vocabulários reutilizados", externalHeading: "Termos externos reutilizados", externalIntro: "Abra um termo para consultar seus vínculos na ontologia e usos no depósito, ou acesse seu IRI canônico. Nenhuma ontologia externa é copiada ou redefinida.", externalOrigin: "Vocabulário", navDataset: "Dataset do depósito", navSource: "Código no GitHub",
       language: "Idioma", back: "← Visão geral da ontologia", sourceLabel: "Fonte",
       outgoing: "Triplas de saída", incoming: "Triplas de entrada",
@@ -93,7 +93,7 @@
       navExamples: "Exemplos",
       navAbout: "Sobre",
       conceptHeading: "Ontologia BodyWeb",
-      conceptIntro: "Vocabulário para representar a corporeidade de agentes autônomos na Web, suas habilidades, signifiers e affordances anunciadas.",
+      conceptIntro: "Vocabulário para representar a corporeidade de agentes autônomos na Web, suas habilidades e signifiers que sinalizam possibilidades de interação.",
       ownClasses: "Classes da BodyWeb",
       ownProperties: "Propriedades da BodyWeb",
       superclasses: "Superclasses",
@@ -133,7 +133,7 @@
       structuralExamples: "Exemplos estruturais"
     },
     fr: {
-      affordanceDistinction: "Un signifier peut signifier une affordance observable ou une affordance d’interaction WoT, y compris des cibles distinctes des deux types. Les préconditions et postconditions de BodyWeb s’appliquent uniquement aux affordances observables.",
+      affordanceDistinction: "Un signifier est un indice perceptible qui signale une possibilité d’interaction. Les affordances observables concernent les interactions de l’agent observable avec son environnement ; les affordances d’interaction WoT concernent les interactions de l’observateur avec le corps. Un signifier peut signaler des affordances distinctes des deux types. Les préconditions et postconditions de BodyWeb s’appliquent uniquement aux affordances observables.",
       navOntology: "Ontologie", navExternal: "Vocabulaires réutilisés", externalHeading: "Termes externes réutilisés", externalIntro: "Ouvrez un terme pour voir ses liens dans l’ontologie et ses usages dans l’entrepôt, ou suivez son IRI canonique. Aucune ontologie externe n’est copiée ni redéfinie.", externalOrigin: "Vocabulaire", navDataset: "Jeu de données de l’entrepôt", navSource: "Code sur GitHub",
       language: "Langue", back: "← Vue d’ensemble de l’ontologie", sourceLabel: "Source",
       outgoing: "Triplets sortants", incoming: "Triplets entrants",
@@ -158,7 +158,7 @@
       navExamples: "Exemples",
       navAbout: "À propos",
       conceptHeading: "Ontologie BodyWeb",
-      conceptIntro: "Un vocabulaire pour représenter l’incarnation sur le Web des agents autonomes, leurs capacités, signifiers et affordances annoncées.",
+      conceptIntro: "Un vocabulaire pour représenter l’incarnation sur le Web des agents autonomes, leurs capacités et les signifiers qui signalent des possibilités d’interaction.",
       ownClasses: "Classes de BodyWeb",
       ownProperties: "Propriétés de BodyWeb",
       superclasses: "Superclasses",
@@ -201,25 +201,20 @@
 
   /* Each key is the source English literal (whitespace-normalized). */
   const RDF_TEXT = {
-    "A SHACL shape describing conditions to be checked before an advertised observable behavior.": {"pt":"Shape SHACL que descreve condições a verificar antes de um comportamento observável anunciado.","fr":"Shape SHACL décrivant les conditions à vérifier avant un comportement observable annoncé."},
-    "A SHACL shape describing the expected state or effect of an observable behavior; it does not ensure that behavior is executed.": {"pt":"Shape SHACL que descreve o estado ou efeito esperado de um comportamento observável; não garante sua execução.","fr":"Shape SHACL décrivant l’état ou l’effet attendu d’un comportement observable ; elle ne garantit pas son exécution."},
-    "A signifier may signify an ObservableAffordance, a WoT InteractionAffordance, or separate affordances of both kinds. The two classes remain disjoint.": {"pt":"Um signifier pode significar uma ObservableAffordance, uma InteractionAffordance WoT ou affordances distintas dos dois tipos. As classes permanecem disjuntas.","fr":"Un signifier peut signifier une ObservableAffordance, une InteractionAffordance WoT ou des affordances distinctes des deux types. Les deux classes restent disjointes."},
-    "Links an observable affordance to a SHACL condition checked before its behavior.": {"pt":"Vincula uma affordance observável a uma condição SHACL verificada antes de seu comportamento.","fr":"Relie une affordance observable à une condition SHACL vérifiée avant son comportement."},
-    "Links an observable affordance to a SHACL expected-state description; it does not execute the behavior.": {"pt":"Vincula uma affordance observável a uma descrição SHACL do estado esperado; não executa o comportamento.","fr":"Relie une affordance observable à une description SHACL de l’état attendu ; elle n’exécute pas le comportement."},
-    "An ontology for describing autonomous agents' Web bodies, their abilities, signifiers and advertised observable or Web-interaction affordances.": {"pt": "Uma ontologia para descrever os corpos Web de agentes autônomos, suas habilidades, signifiers e affordances observáveis ou de interação Web que anunciam.", "fr": "Une ontologie pour décrire les corps Web des agents autonomes, leurs capacités, leurs signifiers et les affordances observables ou d’interaction Web qu’ils annoncent."},
-    "A Web representation of the embodied abilities and affordances of an autonomous agent; a body is not itself an agent.": {"pt": "Representação Web das habilidades e affordances corporais de um agente autônomo; um corpo não é um agente.", "fr": "Représentation Web des capacités et affordances corporelles d’un agent autonome ; un corps n’est pas un agent."},
+    "A SHACL shape describing conditions to be checked before the realization of an interaction represented by an observable affordance.": {"pt": "Uma shape SHACL que descreve condições a verificar antes da realização de uma interação representada por uma affordance observável.", "fr": "Une shape SHACL décrivant les conditions à vérifier avant la réalisation d’une interaction représentée par une affordance observable."},
+    "A SHACL shape describing the state expected after the successful realization of an interaction represented by an observable affordance; it does not guarantee realization or success.": {"pt": "Uma shape SHACL que descreve o estado esperado após a realização bem-sucedida de uma interação representada por uma affordance observável; não garante sua realização nem seu sucesso.", "fr": "Une shape SHACL décrivant l’état attendu après la réalisation réussie d’une interaction représentée par une affordance observable ; elle ne garantit ni sa réalisation ni sa réussite."},
+    "Associates a signifier with an interaction possibility that it signals. A signifier may signal an ObservableAffordance, a WoT InteractionAffordance, or separate affordances of both kinds. The two classes remain disjoint.": {"pt": "Associa um signifier a uma possibilidade de interação que ele sinaliza. Um signifier pode sinalizar uma ObservableAffordance, uma InteractionAffordance de WoT ou affordances distintas dos dois tipos. As classes permanecem disjuntas.", "fr": "Associe un signifier à une possibilité d’interaction qu’il signale. Un signifier peut signaler une ObservableAffordance, une InteractionAffordance WoT ou des affordances distinctes des deux types. Les deux classes restent disjointes."},
+    "Links an observable affordance to a SHACL condition to be checked before the corresponding interaction is realized.": {"pt": "Vincula uma affordance observável a uma condição SHACL a verificar antes da realização da interação correspondente.", "fr": "Relie une affordance observable à une condition SHACL à vérifier avant la réalisation de l’interaction correspondante."},
+    "Links an observable affordance to a SHACL description of the state expected after the corresponding interaction is successfully realized.": {"pt": "Vincula uma affordance observável a uma descrição SHACL do estado esperado após a realização bem-sucedida da interação correspondente.", "fr": "Relie une affordance observable à une description SHACL de l’état attendu après la réalisation réussie de l’interaction correspondante."},
+    "An ontology for describing the Web bodies of autonomous agents, their abilities and signifiers that signal interaction possibilities.": {"pt": "Uma ontologia para descrever os corpos Web de agentes autônomos, suas habilidades e signifiers que sinalizam possibilidades de interação.", "fr": "Une ontologie pour décrire les corps Web des agents autonomes, leurs capacités et les signifiers qui signalent des possibilités d’interaction."},
+    "A Web representation of an autonomous agent through which the agent manifests its abilities and exposes signifiers that signal interaction possibilities. A body is not itself an agent.": {"pt": "Uma representação Web de um agente autônomo por meio da qual o agente manifesta suas habilidades e expõe signifiers que sinalizam possibilidades de interação. Um corpo não é um agente.", "fr": "Une représentation Web d’un agent autonome à travers laquelle l’agent manifeste ses capacités et expose des signifiers qui signalent des possibilités d’interaction. Un corps n’est pas un agent."},
     "An ability manifested by an agent through its body.": {"pt": "Habilidade manifestada por um agente por meio de seu corpo.", "fr": "Capacité manifestée par un agent à travers son corps."},
-    "An agent behavior or effect advertised by its body, without implying a directly invocable Web operation. This is distinct from a WoT InteractionAffordance.": {"pt": "Comportamento ou efeito do agente anunciado por seu corpo, sem implicar uma operação Web diretamente invocável. É distinto de uma InteractionAffordance de WoT.", "fr": "Comportement ou effet d’un agent annoncé par son corps, sans impliquer une opération Web directement invocable. Il se distingue d’une InteractionAffordance WoT."},
+    "An interaction possibility of the observable agent with its environment, identifiable by another agent through signifiers exposed by its body, without the observing agent being able to invoke it directly through that body. It is distinct from a WoT InteractionAffordance.": {"pt": "Uma possibilidade de interação do agente observável com o ambiente, identificável por outro agente por meio dos signifiers expostos em seu corpo, sem que o agente observador possa acioná-la diretamente por esse corpo. Distingue-se de uma InteractionAffordance de WoT.", "fr": "Une possibilité d’interaction de l’agent observable avec son environnement, identifiable par un autre agent à travers les signifiers exposés par son corps, sans que l’agent observateur puisse l’invoquer directement par ce corps. Elle se distingue d’une InteractionAffordance WoT."},
     "A SHACL node shape used to evaluate the relevance of a signifier in an observer's situation; relevance is not an affordance precondition.": {"pt": "Shape SHACL usada para avaliar a relevância de um signifier na situação de um observador; relevância não é uma pré-condição da affordance.", "fr": "Shape SHACL utilisée pour évaluer la pertinence d’un signifier dans la situation d’un observateur ; la pertinence n’est pas une précondition de l’affordance."},
-    "A SHACL shape describing conditions to be checked before an advertised behavior or a Web interaction.": {"pt": "Shape SHACL que descreve condições a verificar antes de um comportamento anunciado ou de uma interação Web.", "fr": "Shape SHACL décrivant les conditions à vérifier avant un comportement annoncé ou une interaction Web."},
-    "A SHACL shape describing an expected state or effect; it does not ensure the behavior or Web interaction is executed.": {"pt": "Shape SHACL que descreve um estado ou efeito esperado; não garante a execução do comportamento ou da interação Web.", "fr": "Shape SHACL décrivant un état ou effet attendu ; elle ne garantit pas l’exécution du comportement ou de l’interaction Web."},
     "Associates an autonomous agent with its Web body.": {"pt": "Associa um agente autônomo ao seu corpo Web.", "fr": "Associe un agent autonome à son corps Web."},
-    "Connects a body with an ability it manifests.": {"pt": "Conecta um corpo a uma habilidade que ele manifesta.", "fr": "Associe un corps à une capacité qu’il manifeste."},
+    "Associates a body with an ability manifested by the agent through that body.": {"pt": "Associa um corpo a uma habilidade manifestada pelo agente por meio desse corpo.", "fr": "Associe un corps à une capacité manifestée par l’agent à travers ce corps."},
     "Recommends an observer's ability for understanding or using a signifier, not a mandatory capability.": {"pt": "Recomenda uma habilidade do observador para compreender ou utilizar um signifier, sem tornar essa habilidade obrigatória.", "fr": "Recommande une capacité de l’observateur pour comprendre ou utiliser un signifier, sans rendre cette capacité obligatoire."},
     "Connects a signifier with a SHACL shape indicating a relevant observation context.": {"pt": "Conecta um signifier a uma shape SHACL que indica um contexto de observação relevante.", "fr": "Associe un signifier à une shape SHACL indiquant un contexte d’observation pertinent."},
-    "A signifier may announce an observable behavior or a direct Web interaction. The two classes remain distinct.": {"pt": "Um signifier pode anunciar um comportamento observável ou uma interação Web direta. Os dois conceitos permanecem distintos.", "fr": "Un signifier peut annoncer un comportement observable ou une interaction Web directe. Les deux concepts restent distincts."},
-    "Links an advertised behavior or Web interaction to a SHACL condition checked before its use.": {"pt": "Vincula um comportamento anunciado ou uma interação Web a uma condição SHACL verificada antes de seu uso.", "fr": "Relie un comportement annoncé ou une interaction Web à une condition SHACL vérifiée avant son utilisation."},
-    "Links an advertised behavior or Web interaction to a SHACL expected-state description; it does not execute the behavior.": {"pt": "Vincula um comportamento anunciado ou uma interação Web a uma descrição SHACL do estado esperado; não executa o comportamento.", "fr": "Relie un comportement annoncé ou une interaction Web à une description SHACL de l’état attendu ; elle n’exécute pas le comportement."},
     "BodyWeb Ontology": {
       pt: "Ontologia BodyWeb",
       fr: "Ontologie BodyWeb"
@@ -229,15 +224,7 @@
       fr: "Une ontologie pour représenter l’incarnation des agents autonomes sur le Web, notamment leurs capacités corporelles, les possibilités d’interaction, l’autonomie et la coopération."
     },
     "Body": {pt:"Corpo",fr:"Corps"},
-    "An entity through which an agent manifests its characteristics, abilities and interaction possibilities on the Web.": {
-      pt:"Uma entidade por meio da qual um agente manifesta suas características, habilidades e possibilidades de interação na Web.",
-      fr:"Une entité par laquelle un agent manifeste ses caractéristiques, ses capacités et ses possibilités d’interaction sur le Web."
-    },
     "Ability": {pt:"Habilidade",fr:"Capacité"},
-    "An ability that enables an agent to perform a behavior through its body.": {
-      pt:"Uma habilidade que permite a um agente realizar um comportamento por meio de seu corpo.",
-      fr:"Une capacité permettant à un agent d’effectuer un comportement par l’intermédiaire de son corps."
-    },
     "Recommended context": {pt:"Contexto recomendado",fr:"Contexte recommandé"},
     "A situation concerning agents and their environment that supports the assessment of a signifier's relevance.": {
       pt:"Uma situação relativa aos agentes e ao ambiente que auxilia na avaliação da relevância de um signifier.",
@@ -274,20 +261,8 @@
       fr:"Associe un signifier à une situation dans laquelle il est jugé pertinent."
     },
     "signifies": {pt:"sinaliza",fr:"signale"},
-    "Associates a signifier with an interaction possibility manifested through the body of an agent.": {
-      pt:"Associa um signifier a uma possibilidade de interação manifestada pelo corpo de um agente.",
-      fr:"Associe un signifier à une possibilité d’interaction manifestée par le corps d’un agent."
-    },
     "has precondition": {pt:"possui pré-condição",fr:"possède une précondition"},
-    "Associates an interaction affordance with a condition established for its realization.": {
-      pt:"Associa uma affordance de interação a uma condição estabelecida para sua realização.",
-      fr:"Associe une affordance d’interaction à une condition établie pour sa réalisation."
-    },
     "has postcondition": {pt:"possui pós-condição",fr:"possède une postcondition"},
-    "Associates an interaction affordance with a desired situation expected after its successful realization.": {
-      pt:"Associa uma affordance de interação a uma situação desejada após sua realização bem-sucedida.",
-      fr:"Associe une affordance d’interaction à une situation souhaitée après sa réalisation réussie."
-    },
     "Five fragile electronic component boxes, approximately 15 kg each": {
       pt:"Cinco caixas frágeis com componentes eletrônicos, aproximadamente 15 kg cada",
       fr:"Cinq caisses fragiles de composants électroniques, d’environ 15 kg chacune"

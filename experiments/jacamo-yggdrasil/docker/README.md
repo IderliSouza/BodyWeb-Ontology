@@ -16,7 +16,7 @@ David with the CArtAgO Java/Jena SHACL artifact. Only Charlie meets the
 cargo context, payload capacity and destination-postcondition pattern;
 he receives a Jason `achieve` message and logs CHECK (no transport).
 
-Charlie and David both advertise 20 kg capacity, as in the SAMOD example,
+Charlie and David both describe a 20 kg carrying capacity, as in the SAMOD example,
 and box01 represents one 15 kg fragile shipment item. See the parent
 README for the deliberate minimal subset of the SAMOD model.
 

@@ -85,7 +85,8 @@ The following relationships belong **only to RDF**, not Java fields:
 - `bw:hasLocation` links the body to DockA (an `hmas:Workspace`).
 - `bw:hasAbility` describes abilities.
 - `hmas:exposesSignifier` exposes signifiers.
-- `bw:signifies` links each signifier to an observable affordance; the
+- `bw:signifies` links each signifier to the interaction possibility it signals
+  (an observable affordance in this executable subset); the
   affordance's pre/postconditions remain in RDF/SHACL.
 
 `bw:hasLocation` is used by this experiment instance as discussed for the
@@ -111,10 +112,11 @@ URIs are:
 - `http://localhost:8080/workspaces/DockA/artifacts/davidBody`
 
 Bob excludes his own body from discovery and assesses Charlie and David.
-Charlie advertises fragile transport (20 kg) and matches the postcondition
-pattern; David advertises fast transport (20 kg) but not that destination
-pattern. Bob's destination is bound to the local assessment graph; matching
-only recognizes the advertised SHACL equality pattern, not a future effect. Bob sends a Jason `achieve` message to Charlie, whose plan logs
+Charlie's signifier signals the possibility of transporting fragile goods
+(20 kg capacity) and its observable affordance matches the postcondition pattern.
+David's signifier signals the possibility of fast transport (20 kg capacity),
+but its observable affordance does not match that destination pattern. Bob's destination is bound to the local assessment graph; matching
+only recognizes the SHACL equality pattern linked to the observable affordance, not a future effect. Bob sends a Jason `achieve` message to Charlie, whose plan logs
 `CHECK`; **no actual transport executes**.
 
 ## Expected runtime evidence

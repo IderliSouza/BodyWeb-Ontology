@@ -5,17 +5,21 @@
 - A `bw:Body` is the Web embodiment of a `hmas:Agent`, not an agent itself.
   A body specializes `td:Thing`, `hmas:Artifact`, and `hmas:ResourceProfile`.
 - Abilities belong to **bodies** via `bw:hasAbility`. Signifiers are exposed
-  through `hmas:exposesSignifier`; `bw:recommendsAbility` names a recommended
+  through `hmas:exposesSignifier` and signal interaction possibilities.
+  `bw:recommendsAbility` names a recommended
   observer ability, not a compulsory condition.
 - The ontology structurally reuses HMAS Core and W3C WoT TD by OWL import;
   it uses SHACL and QUDT terms by reference and in datasets without falsely
   declaring them imported. The complete term/source mapping is in
   [ontology-reuse.md](ontology-reuse.md).
-- `bw:ObservableAffordance` describes a behavior/effect an agent might execute.
-  It is **disjoint with** `td:InteractionAffordance`, which describes a Web
-  interaction such as a callable TD action. `bw:signifies` does not force both
+- `bw:ObservableAffordance` represents an interaction possibility of the
+  observable agent with its environment that an observer can identify through
+  signifiers exposed by its body, without the observer directly invoking the
+  interaction through that body. It is **disjoint with**
+  `td:InteractionAffordance`, which describes an interaction possibility
+  for the observer with the observable agent's body, such as submitting a message. `bw:signifies` does not force both
   kinds to be the same RDF type. Its `rdfs:range` is an explicit `owl:unionOf`
-  these two alternatives. A signifier can signify separate affordances of
+  these two alternatives. A signifier can signal separate affordances of
   both types. The domains of `bw:hasPrecondition` and `bw:hasPostcondition`
   are exclusively `bw:ObservableAffordance`. Applying these BodyWeb
   properties to an explicitly typed WoT interaction would imply an

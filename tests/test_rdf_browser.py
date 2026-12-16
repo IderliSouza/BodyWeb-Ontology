@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -5,6 +6,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from rdflib import Graph, URIRef
+from rdflib.namespace import RDFS
 
 from scripts.build_rdf_browser import build, identifier
 
@@ -12,6 +14,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RDFBrowserTests(unittest.TestCase):
+    def test_ontology_comments_have_current_browser_translations(self):
+        ontology = Graph().parse(ROOT / "ontology/bodyweb.ttl")
+        translations = (ROOT / "scripts/rdf_browser_i18n.js").read_text(encoding="utf-8")
+        for comment in ontology.objects(None, RDFS.comment):
+            if comment.language == "en":
+                self.assertIn(json.dumps(str(comment), ensure_ascii=False) + ":", translations)
+        self.assertIn("sem que o agente observador possa acioná-la diretamente", translations)
+        self.assertIn("sans que l’agent observateur puisse l’invoquer directement", translations)
+
     def test_external_affordance_and_no_blank_node_index_rows(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)

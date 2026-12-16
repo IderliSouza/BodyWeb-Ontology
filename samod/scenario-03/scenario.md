@@ -1,8 +1,9 @@
 # Scenario 3 — Requesting transport through a message
 
 Bob needs to coordinate the transport with Charlie. When observing Charlie's
-body, Bob notices that, in addition to indicating his ability to transport
-fragile goods, Charlie provides a means of receiving messages.
+body, Bob notices that its signifier signals both the possibility of Charlie
+transporting fragile goods and the possibility of sending him a message.
+Bob can use the latter to request the transport.
 
 Bob uses this means of communication to send Charlie a request:
 
@@ -21,7 +22,7 @@ See [SPARQL query](queries/q01.rq) and [expected result](expected-results/q01.js
 
 | Term | RDF class or property | Interpretation |
 |---|---|---|
-| Interaction affordance | `td:InteractionAffordance` | Direct interaction with a body |
+| Interaction affordance | `td:InteractionAffordance` | Interaction possibility for an observer with the body |
 | Action affordance | `td:ActionAffordance` | Invocable operation, here submitting a message |
 | Action exposure | `td:hasActionAffordance` | Links a Thing (body) to its action |
 | Form | `td:hasForm`, `hctl:Form` | How and where to invoke the action |

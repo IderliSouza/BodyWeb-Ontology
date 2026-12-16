@@ -18,6 +18,16 @@ class BodyWebSemantics(unittest.TestCase):
         cls.ontology = Graph().parse(ROOT / "ontology/bodyweb.ttl")
         cls.world = Graph().parse(ROOT / "examples/warehouse.ttl")
 
+    def test_interaction_possibility_terminology(self):
+        signifier = str(self.ontology.value(BW.signifies, RDFS.comment))
+        observable = str(self.ontology.value(BW.ObservableAffordance, RDFS.comment))
+        ability = str(self.ontology.value(BW.Ability, RDFS.comment))
+        self.assertIn("interaction possibility that it signals", signifier)
+        self.assertIn("interaction possibility of the observable agent", observable)
+        self.assertIn("without the observing agent being able to invoke it directly", observable)
+        self.assertIn("manifested by an agent through its body", ability)
+        self.assertNotIn("behavior or effect", observable)
+
     def test_disjoint_affordance_kinds(self):
         self.assertIn((BW.ObservableAffordance, OWL.disjointWith,
                        TD.InteractionAffordance), self.ontology)
@@ -58,12 +68,12 @@ class BodyWebSemantics(unittest.TestCase):
                          EX.GoodsTransferredBetweenWorkspaces):
             self.assertIn((instance, RDF.type, SH.NodeShape), self.world)
 
-    def test_behavior_vs_td_are_not_confused(self):
-        for behavior in (EX.TransportFragileGoods, EX.CooperativeFragileTransport):
-            self.assertIn((behavior, RDF.type, BW.ObservableAffordance), self.world)
-            self.assertNotIn((behavior, RDF.type, TD.InteractionAffordance), self.world)
-            self.assertGreater(len(list(self.world.objects(behavior, BW.hasPrecondition))), 0)
-            self.assertGreater(len(list(self.world.objects(behavior, BW.hasPostcondition))), 0)
+    def test_observable_and_wot_affordances_are_not_confused(self):
+        for affordance in (EX.TransportFragileGoods, EX.CooperativeFragileTransport):
+            self.assertIn((affordance, RDF.type, BW.ObservableAffordance), self.world)
+            self.assertNotIn((affordance, RDF.type, TD.InteractionAffordance), self.world)
+            self.assertGreater(len(list(self.world.objects(affordance, BW.hasPrecondition))), 0)
+            self.assertGreater(len(list(self.world.objects(affordance, BW.hasPostcondition))), 0)
 
     def test_agent_message_actions_are_distinct_and_discoverable(self):
         for agent, signifier in (

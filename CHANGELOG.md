@@ -1,5 +1,12 @@
 # Changelog
 
+## Terminology alignment
+
+- Clarify signifiers as cues that signal interaction possibilities, and
+  observable affordances as interaction possibilities of the observable agent
+  with its environment. Align RDF annotations, browser translations, SAMOD
+  documentation and experiment explanations without changing OWL axioms.
+
 ## Configurable BodyWeb client
 
 - Parameterize body publication addresses, resource slugs, RDF files and
@@ -23,7 +30,7 @@
 - Restrict `bw:hasPrecondition` and `bw:hasPostcondition` to
   `bw:ObservableAffordance`.
 - Retain the union range of `bw:signifies` and disjointness between
-  observable and WoT interaction affordances. A signifier can expose
+  observable and WoT interaction affordances. A signifier can signal
   distinct affordances of either or both kinds.
 - Align the conceptual diagram, documentation, RDF browser and regression tests.
 
@@ -54,7 +61,7 @@
 
 ## 0.2.0 — BodyWeb semantics and executable JaCaMo/Yggdrasil demo
 
-- Model observable agent behaviors with `bw:ObservableAffordance`, disjoint
+- Model interaction possibilities of the observable agent with its environment using `bw:ObservableAffordance`, disjoint
   from WoT `td:InteractionAffordance`.
 - Model context relevance, preconditions and postconditions as SHACL NodeShapes.
 - Align the consolidated SAMOD dataset, diagrams, competency queries and expected

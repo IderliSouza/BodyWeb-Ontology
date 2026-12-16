@@ -414,7 +414,7 @@ def build(output):
         (output / "resources" / (identifier(subject) + ".html")).write_text(page(title, body, True), encoding="utf-8")
 
     # Conceptual documentation, without dataset inventory or serialization vocabulary.
-    body = '<section class="hero"><h1 data-i18n="conceptHeading">BodyWeb Ontology</h1><p data-i18n="conceptIntro">A vocabulary for representing the Web embodiment of autonomous agents, their abilities, signifiers and advertised affordances.</p></section>'
+    body = '<section class="hero"><h1 data-i18n="conceptHeading">BodyWeb Ontology</h1><p data-i18n="conceptIntro">A vocabulary for representing the Web embodiment of autonomous agents, their abilities and signifiers that signal interaction possibilities.</p></section>'
     body += '<section id="ontology" class="concept-section"><h2 data-i18n="ownClasses">BodyWeb classes</h2><div class="concept-grid">'
     body += "".join(concept_card(term, ontology, subjects, True) for term in sorted(classes, key=short))
     body += '</div><h2 data-i18n="ownProperties">BodyWeb properties</h2><div class="concept-grid">'
@@ -423,7 +423,7 @@ def build(output):
 
     body += '<section id="connections" class="concept-section"><h2 data-i18n="formalRelations">Formal ontology relations</h2>'
     body += ui("formalIntro", "Declared subclass, domain, range and disjointness axioms. An OWL union represents alternatives, not independent domain or range assertions.", "p")
-    body += '<div class="card">' + ui("affordanceDistinction", "A signifier can signify an observable affordance or a WoT interaction affordance, including separate targets of both kinds. BodyWeb preconditions and postconditions apply only to observable affordances.", "p") + '</div>'
+    body += '<div class="card">' + ui("affordanceDistinction", "A signifier is a perceptible cue that signals an interaction possibility. Observable affordances concern the observable agent\'s interactions with its environment; WoT interaction affordances concern the observer\'s interactions with the body. A signifier can signal separate affordances of both kinds. BodyWeb preconditions and postconditions apply only to observable affordances.", "p") + '</div>'
     body += relation_table(formal, ontology, subjects) + '</section>'
 
     body += '<section id="external" class="concept-section"><h2 data-i18n="coreReuse">Core reused terms</h2>'

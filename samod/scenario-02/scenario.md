@@ -3,17 +3,19 @@
 Bob, a logistics supervisor, wants to transport five fragile boxes (15 kg
 each) from Dock A to storage Zone B without damage. Bob first discovers the
 bodies in the receiving area, then examines their abilities and signifiers.
-Charlie advertises transportation of fragile goods; David advertises
-high-speed goods handling. A signifier tells Bob what an agent's body can
-potentially do, not that the other agent has already accepted a task.
+Through the signifiers exposed by their bodies, Charlie signals the possibility
+of transporting fragile goods, and David signals the possibility of handling
+goods quickly. These signifiers help Bob identify the observable agents'
+interaction possibilities. They do not establish that either agent has accepted
+a task or performed an interaction.
 
 Charlie's body exposes `FragileTransportSignifier`, which recommends the
 `LogisticSupervisionAbility` and `CarryingAbility` to an observer. The
 `FragileGoodsAwaitingTransport` SHACL shape specifies when the signifier is
-relevant. The signifier indicates **two observable affordances**:
+relevant. The signifier signals **two observable affordances**:
 `TransportFragileGoods` and `CooperativeFragileTransport`. Neither is
 a directly invocable WoT `td:ActionAffordance`. In the consolidated dataset,
-the same signifier also signifies the separate `SendMessageToCharlie`
+the same signifier also signals the separate `SendMessageToCharlie`
 interaction affordance introduced in [Scenario 3](../scenario-03/scenario.md).
 BodyWeb preconditions and postconditions apply only to observable affordances.
 
@@ -32,7 +34,7 @@ hard-coded into Charlie's reusable affordance description.
 | Q3 | Which signifiers do the observed bodies expose? | Charlie: FragileTransportSignifier; David: FastTransportSignifier |
 | Q4 | Which observer abilities are recommended by Charlie's fragile signifier? | LogisticSupervisionAbility, CarryingAbility |
 | Q5 | Which context is recommended by that signifier? | FragileGoodsAwaitingTransport (SHACL NodeShape) |
-| Q6 | Which **observable affordances** does Charlie announce? | TransportFragileGoods, CooperativeFragileTransport |
+| Q6 | Which **observable affordances** are signaled by Charlie's fragile transport signifier? | TransportFragileGoods, CooperativeFragileTransport |
 | Q7 | What preconditions are linked to these affordances? | LoadWithinCarryingCapacity, GoodsWithinGripperReach, RouteBetweenWorkspacesAvailable, NoConflictingHigherPriorityTask, CooperatingAgentAvailable |
 | Q8 | What postconditions are expected? | GoodsTransferredBetweenWorkspaces, GoodsRemainUndamaged |
 | Q9 | Which abilities of Bob are recommended by Charlie's signifier? | LogisticSupervisionAbility |
@@ -48,13 +50,13 @@ communication query form the 13-query suite.
 | Agent | `hmas:Agent` | Autonomous decision-maker |
 | Body | `bw:Body` | Agent's embodied Web presence (not the agent itself) |
 | Ability | `bw:Ability` | Capability belonging to a body |
-| Signifier | `hmas:Signifier` | Semantic indication of an affordance |
+| Signifier | `hmas:Signifier` | Perceptible cue that signals an interaction possibility to an observing agent |
 | Recommended ability | `bw:recommendsAbility` | Suggested observer capability |
 | Recommended context | `bw:RecommendedContext`, `sh:NodeShape` | Conditions making a signifier relevant |
-| Observable affordance | `bw:ObservableAffordance` | Advertised behavior/effect, not an HTTP endpoint |
-| Web interaction | `td:InteractionAffordance` | Direct Web interaction when implemented |
-| Precondition | `bw:Precondition`, `sh:NodeShape` | Requirements for a behavior |
-| Postcondition | `bw:Postcondition`, `sh:NodeShape` | Expected state following a behavior |
+| Observable affordance | `bw:ObservableAffordance` | Interaction possibility of the observable agent with its environment, identifiable through its body's signifiers, not directly invocable by the observer through that body |
+| Web interaction | `td:InteractionAffordance` | Interaction possibility for an observer with the body, described through a WoT interface |
+| Precondition | `bw:Precondition`, `sh:NodeShape` | Conditions to be checked before realizing an interaction represented by an observable affordance |
+| Postcondition | `bw:Postcondition`, `sh:NodeShape` | Expected state after successful realization of an interaction represented by an observable affordance |
 | Workspace | `hmas:Workspace` | Container of Web bodies or resources |
 
 ## How to interpret SHACL

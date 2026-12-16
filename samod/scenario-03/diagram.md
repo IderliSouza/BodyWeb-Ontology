@@ -24,11 +24,11 @@ flowchart TD
     Bob -.->|requests loading and transport| Form
     Transport -->|bw:hasPrecondition| Pre
     Transport -->|bw:hasPostcondition| Post
-    Charlie -.->|may decide to perform| Transport
+    Charlie -.->|may decide to realize the interaction| Transport
 ```
 
 Solid edges are RDF relationships (conditions are shown by their classes).
 Dashed edges describe scenario behavior, not RDF predicates. The message
 action is also a `td:InteractionAffordance`, disjoint from
-`bw:ObservableAffordance`. Only the observable behavior has BodyWeb
+`bw:ObservableAffordance`. Only the observable affordance has BodyWeb
 conditions. The form is a static design example, not a live endpoint.

@@ -64,8 +64,8 @@ flowchart TB
 
 **Reading the diagram:** `bw:signifies` has an OWL **union** of
 `bw:ObservableAffordance` and `td:InteractionAffordance` as its
-range. A signifier may point to either kind or to separate affordances of
-both kinds; it does not assert both types for any one object. Both BodyWeb
+range. A signifier may signal either kind of interaction possibility, or separate
+affordances of both kinds; it does not assert both types for any one object. Both BodyWeb
 condition properties have only `bw:ObservableAffordance` as their domain.
 WoT interface subtypes are
 shown as vocabulary context, **not** deployed HTTP endpoints in the

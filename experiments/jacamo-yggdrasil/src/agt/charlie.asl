@@ -1,5 +1,5 @@
 // The CArtAgO charlieBody artifact holds the URI to Charlie's RDF body.
-// Abilities, signifiers and advertised affordances are described in RDF.
+// Abilities, signifiers and the interaction possibilities they signal are described in RDF.
 // Being requested does not mean transport has been executed.
 !ready.
 

@@ -1,10 +1,10 @@
 # BodyWeb — Embodied Agents on the Web
 
 **BodyWeb** is an OWL/RDF vocabulary for representing the Web embodiment
-of autonomous agents. A body's published description exposes abilities,
-signifiers, and advertised opportunities for interaction or autonomous
-behavior. The research combines **HMAS**, **W3C Web of Things Thing
-Descriptions**, **SHACL**, and the **SAMOD** ontology-development method.
+of autonomous agents. A body's published description exposes abilities and
+signifiers that signal interaction possibilities. The research combines
+**HMAS**, **W3C Web of Things Thing Descriptions**, **SHACL**, and the **SAMOD**
+ontology-development method.
 
 ## Explore BodyWeb — RDF Browser
 
@@ -37,8 +37,10 @@ See [RDF Browser documentation](RDF_BROWSER.md).
 BodyWeb distinguishes an autonomous agent from its body. The body is a
 Web resource through which other agents can discover its abilities and
 signifiers. A workspace can contain bodies using `hmas:contains`.
-Signifiers indicate available interactions or observable behaviors, and can
-recommend abilities and contexts relevant to the observing agent.
+A signifier is a perceptible cue that signals an interaction possibility
+(affordance), supporting its discovery and interpretation by an observing agent.
+A signifier can also recommend abilities and contexts relevant to the observer.
+It does not establish that an interaction has taken place or will take place.
 
 The main relationships are:
 
@@ -57,19 +59,20 @@ The core concepts are:
 | --- | --- |
 | `bw:Body` | Embodied Web representation linked to an `hmas:Agent` |
 | `bw:Ability` | Ability manifested through a body |
-| `hmas:Signifier` | Descriptor exposed through the body |
-| `bw:ObservableAffordance` | Behavior/effect advertised by a body, **not** directly callable via HTTP |
-| `td:InteractionAffordance` | WoT Web interface (e.g. an actual callable action) |
+| `hmas:Signifier` | Perceptible cue that signals an interaction possibility to an observing agent |
+| `bw:ObservableAffordance` | Interaction possibility of the observable agent with its environment, identifiable through the signifiers of its body; not directly invocable by the observer through that body |
+| `td:InteractionAffordance` | Interaction possibility for an observer with the observable agent's body, described through a WoT interface |
 | `bw:RecommendedContext` | SHACL condition assessing signifier relevance |
-| `bw:Precondition` / `bw:Postcondition` | SHACL conditions associated with advertised observable behavior |
+| `bw:Precondition` / `bw:Postcondition` | SHACL conditions associated exclusively with observable affordances |
 
 `bw:ObservableAffordance` and `td:InteractionAffordance` are declared
-disjoint. A signifier may signify an observable affordance, a WoT interaction affordance, or separate affordances of both kinds. The range of `bw:signifies` is their OWL union, not their intersection. Both `bw:hasPrecondition` and `bw:hasPostcondition` have **only `bw:ObservableAffordance` as their domain**; they do not model conditions of a direct WoT interaction.
+disjoint. A signifier may signal an observable affordance, a WoT interaction affordance, or separate affordances of both kinds. The range of `bw:signifies` is their OWL union, not their intersection. Both `bw:hasPrecondition` and `bw:hasPostcondition` have **only `bw:ObservableAffordance` as their domain**; they do not model conditions of a direct WoT interaction.
 A recommended context is not itself an execution precondition.
 
 For example, the body of a warehouse agent may expose a signifier that
-indicates both the possibility of autonomously transporting fragile goods and an
-interaction to send a message requesting the transport. Sending the message
+signals both the observable agent's possibility of interacting with the environment
+by transporting fragile goods and the observer's possibility of interacting with
+its body by sending a message requesting the transport. Sending the message
 is not equivalent to executing the transport: the receiving agent retains
 its autonomy.
 
@@ -135,8 +138,9 @@ and automatically publish the static RDF Browser.
 ## Executable experiment — JaCaMo + Yggdrasil
 
 The experiment demonstrates how agents publish and discover bodies, navigate
-RDF descriptions, evaluate observable affordances and request an autonomous
-behavior. It implements a minimal subset of the SAMOD warehouse scenarios,
+RDF descriptions, evaluate interaction possibilities signaled by the bodies,
+and request that a collaborator realize a corresponding interaction. It
+implements a minimal subset of the SAMOD warehouse scenarios,
 using the same agents but a separate runtime dataset.
 
 ### Running with Docker Compose

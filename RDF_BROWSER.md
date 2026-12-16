@@ -17,9 +17,11 @@ including their definitions, superclass, domain and range relations. It presents
 formal subclass, domain, range and disjointness axioms separately from external
 reference annotations and example statements.
 
-The overview explicitly distinguishes the two alternatives of `bw:signifies`
-from the condition properties, whose domain is exclusively
-`bw:ObservableAffordance`. The dataset view links to Scenario 3 and the
+The overview explains that a signifier is a perceptible cue that signals an
+interaction possibility. It distinguishes the observable agent's interaction
+possibilities with its environment (`bw:ObservableAffordance`) from the
+observer's interaction possibilities with the body (`td:InteractionAffordance`).
+Only observable affordances have BodyWeb preconditions and postconditions. The dataset view links to Scenario 3 and the
 three message actions, including Charlie’s signified action. Its WoT forms
 are illustrative interface descriptions, not deployed request endpoints.
 

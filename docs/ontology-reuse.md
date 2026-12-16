@@ -12,9 +12,9 @@ and software integrations.
 | HMAS Core | `hmas:Agent` | Autonomous entity that owns a body | `bw:hasBody rdfs:domain hmas:Agent` |
 | HMAS Core | `hmas:Workspace`, `hmas:contains` | A workspace locates/contains body resources | Used in instance datasets; not a new BodyWeb property |
 | HMAS Core | `hmas:Artifact`, `hmas:ResourceProfile` | Embodiment as environment artifact and exposed semantic profile | `bw:Body rdfs:subClassOf` each |
-| HMAS/signifiers vocabulary | `hmas:Signifier`, `hmas:exposesSignifier` | Body exposes signifiers; signifiers announce affordances | Domain of `bw:recommendsAbility`, `bw:recommendsContext`, `bw:signifies`; instance data uses `hmas:exposesSignifier` |
+| HMAS/signifiers vocabulary | `hmas:Signifier`, `hmas:exposesSignifier` | Body exposes signifiers; signifiers signal interaction possibilities | Domain of `bw:recommendsAbility`, `bw:recommendsContext`, `bw:signifies`; instance data uses `hmas:exposesSignifier` |
 | WoT TD | `td:Thing` | Web-described body | `bw:Body rdfs:subClassOf td:Thing` |
-| WoT TD | `td:InteractionAffordance` | Direct Web interaction, separate from autonomous behavior | Disjoint with `bw:ObservableAffordance`; alternative in `bw:signifies` range |
+| WoT TD | `td:InteractionAffordance` | Interaction possibility for an observer with the body, distinct from an interaction possibility of the observable agent with its environment | Disjoint with `bw:ObservableAffordance`; alternative in `bw:signifies` range |
 | WoT TD | `td:ActionAffordance`, `td:PropertyAffordance`, `td:EventAffordance` | Specialized forms of Web interaction; Scenario 3 instantiates message actions | External WoT terms; illustrative forms in the static dataset, **not deployed endpoints** in Docker |
 | SHACL | `sh:NodeShape` | Relevance, precondition and postcondition shape classes | `bw:RecommendedContext`, `bw:Precondition`, `bw:Postcondition` subclass `sh:NodeShape` |
 | SHACL | `sh:property`, `sh:path`, `sh:class`, `sh:hasValue`, `sh:lessThanOrEquals`, `sh:equals`, `sh:node` | Executable constraints over locally assembled assessment graphs | Referenced/used in warehouse and Docker RDF data |
@@ -37,8 +37,8 @@ automatically fetch all imported graphs or prove global ontology consistency.
 
 ## Affordance alternatives
 
-A signifier may denote either of two **distinct** affordance kinds, and may
-expose separate affordances of both kinds:
+A signifier signals interaction possibilities represented by either of two
+**distinct** affordance kinds, and may signal separate affordances of both kinds:
 
 ```turtle
 bw:ObservableAffordance owl:disjointWith td:InteractionAffordance .
@@ -54,13 +54,13 @@ In [Scenario 3](../samod/scenario-03/scenario.md), each body exposes a
 message action using `td:hasActionAffordance`, `td:hasInputSchema`,
 `td:hasForm`, [WoT Hypermedia Controls](https://www.w3.org/2019/wot/hypermedia)
 and [WoT JSON Schema](https://www.w3.org/2019/wot/json-schema). Charlie’s
-fragile transport signifier signifies both the message action and the
+fragile transport signifier signals both the message action and the
 observable transport affordances. The form targets are illustrative.
 
 A direct WoT interaction can be a `td:ActionAffordance`,
 `td:PropertyAffordance`, or `td:EventAffordance` when an actual
 corresponding interface is available. The **current Yggdrasil Docker demo**
-does **not** make a robot callable: Charlie only advertises an
+does **not** make a robot callable: Charlie's body exposes a signifier that signals an
 `bw:ObservableAffordance` as RDF. Bob reads and evaluates the description;
 Bob sends Charlie a local Jason `achieve` request, and Charlie's
 goal-activation plan logs a CHECK. This is not a WoT endpoint,

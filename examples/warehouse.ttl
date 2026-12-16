@@ -68,7 +68,8 @@ ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
     sh:class ex:FragileGoods ;
     sh:property [ sh:path ex:awaitingTransport ; sh:hasValue true ] .
 
-# An observable behavior is not a remote Web API (td:ActionAffordance).
+# An observable affordance is an interaction possibility of the observable agent
+# with the environment, not a directly invocable Web operation on its body.
 ex:TransportFragileGoods a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCarryingCapacity,
         ex:GoodsWithinGripperReach, ex:RouteBetweenWorkspacesAvailable,

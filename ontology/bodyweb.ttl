@@ -10,7 +10,7 @@
 <https://w3id.org/bodyWeb/> a owl:Ontology ;
     rdfs:label "BodyWeb Ontology"@en ;
     owl:versionInfo "0.2.2" ;
-    rdfs:comment "An ontology for describing autonomous agents' Web bodies, their abilities, signifiers and advertised observable or Web-interaction affordances."@en ;
+    rdfs:comment "An ontology for describing the Web bodies of autonomous agents, their abilities and signifiers that signal interaction possibilities."@en ;
     owl:imports <https://purl.org/hmas/core>, <https://www.w3.org/2019/wot/td> ;
     dcterms:references <https://w3id.org/interactions/ontologies/signifiers/v1> ;
     rdfs:seeAlso <http://www.w3.org/ns/shacl#>,
@@ -19,7 +19,7 @@
 
 bw:Body a owl:Class ;
     rdfs:label "Body"@en ;
-    rdfs:comment "A Web representation of the embodied abilities and affordances of an autonomous agent; a body is not itself an agent."@en ;
+    rdfs:comment "A Web representation of an autonomous agent through which the agent manifests its abilities and exposes signifiers that signal interaction possibilities. A body is not itself an agent."@en ;
     rdfs:subClassOf td:Thing, hmas:Artifact, hmas:ResourceProfile ;
     rdfs:seeAlso hmas:Agent, hmas:Workspace .
 
@@ -29,7 +29,7 @@ bw:Ability a owl:Class ;
 
 bw:ObservableAffordance a owl:Class ;
     rdfs:label "Observable affordance"@en ;
-    rdfs:comment "An agent behavior or effect advertised by its body, without implying a directly invocable Web operation. This is distinct from a WoT InteractionAffordance."@en ;
+    rdfs:comment "An interaction possibility of the observable agent with its environment, identifiable by another agent through signifiers exposed by its body, without the observing agent being able to invoke it directly through that body. It is distinct from a WoT InteractionAffordance."@en ;
     owl:disjointWith td:InteractionAffordance ;
     rdfs:seeAlso td:ActionAffordance, td:PropertyAffordance, td:EventAffordance .
 
@@ -43,13 +43,13 @@ bw:Precondition a owl:Class ;
     rdfs:label "Precondition"@en ;
     rdfs:subClassOf sh:NodeShape ;
     rdfs:seeAlso sh:property, sh:lessThanOrEquals, sh:datatype ;
-    rdfs:comment "A SHACL shape describing conditions to be checked before an advertised observable behavior."@en .
+    rdfs:comment "A SHACL shape describing conditions to be checked before the realization of an interaction represented by an observable affordance."@en .
 
 bw:Postcondition a owl:Class ;
     rdfs:label "Postcondition"@en ;
     rdfs:subClassOf sh:NodeShape ;
     rdfs:seeAlso sh:property, sh:equals, sh:node ;
-    rdfs:comment "A SHACL shape describing the expected state or effect of an observable behavior; it does not ensure that behavior is executed."@en .
+    rdfs:comment "A SHACL shape describing the state expected after the successful realization of an interaction represented by an observable affordance; it does not guarantee realization or success."@en .
 
 bw:hasBody a owl:ObjectProperty ;
     rdfs:label "has body"@en ;
@@ -59,7 +59,7 @@ bw:hasBody a owl:ObjectProperty ;
 bw:hasAbility a owl:ObjectProperty ;
     rdfs:label "has ability"@en ;
     rdfs:domain bw:Body ; rdfs:range bw:Ability ;
-    rdfs:comment "Connects a body with an ability it manifests."@en .
+    rdfs:comment "Associates a body with an ability manifested by the agent through that body."@en .
 
 bw:recommendsAbility a owl:ObjectProperty ;
     rdfs:label "recommends ability"@en ;
@@ -71,9 +71,10 @@ bw:recommendsContext a owl:ObjectProperty ;
     rdfs:domain hmas:Signifier ; rdfs:range bw:RecommendedContext ;
     rdfs:comment "Connects a signifier with a SHACL shape indicating a relevant observation context."@en .
 
-# The object of bw:signifies can be either an observable autonomous behavior
-# or a WoT InteractionAffordance. owl:unionOf is essential: two separate
-# rdfs:range triples would imply the INTERSECTION, not an alternative.
+# The object of bw:signifies is an interaction possibility represented by
+# either an ObservableAffordance or a WoT InteractionAffordance.
+# owl:unionOf is essential: two separate rdfs:range triples would imply
+# the INTERSECTION, not an alternative.
 bw:signifies a owl:ObjectProperty ;
     rdfs:label "signifies"@en ;
     rdfs:domain hmas:Signifier ;
@@ -81,18 +82,18 @@ bw:signifies a owl:ObjectProperty ;
         a owl:Class ;
         owl:unionOf (bw:ObservableAffordance td:InteractionAffordance)
     ] ;
-    rdfs:comment "A signifier may signify an ObservableAffordance, a WoT InteractionAffordance, or separate affordances of both kinds. The two classes remain disjoint."@en .
+    rdfs:comment "Associates a signifier with an interaction possibility that it signals. A signifier may signal an ObservableAffordance, a WoT InteractionAffordance, or separate affordances of both kinds. The two classes remain disjoint."@en .
 
-# BodyWeb preconditions and postconditions describe observable behavior only.
+# BodyWeb preconditions and postconditions apply only to observable affordances.
 # Direct WoT interaction affordances are not in the domain of these properties.
 bw:hasPrecondition a owl:ObjectProperty ;
     rdfs:label "has precondition"@en ;
     rdfs:domain bw:ObservableAffordance ;
     rdfs:range bw:Precondition ;
-    rdfs:comment "Links an observable affordance to a SHACL condition checked before its behavior."@en .
+    rdfs:comment "Links an observable affordance to a SHACL condition to be checked before the corresponding interaction is realized."@en .
 
 bw:hasPostcondition a owl:ObjectProperty ;
     rdfs:label "has postcondition"@en ;
     rdfs:domain bw:ObservableAffordance ;
     rdfs:range bw:Postcondition ;
-    rdfs:comment "Links an observable affordance to a SHACL expected-state description; it does not execute the behavior."@en .
+    rdfs:comment "Links an observable affordance to a SHACL description of the state expected after the corresponding interaction is successfully realized."@en .
