@@ -8,8 +8,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * An individual JaCaMo body with a configured, discoverable Web identity.
- * Only bodyURI is observable; semantics live in the RDF description.
+ * A CArtAgO artifact linking an individual agent to its discoverable bw:Body resource.
+ * Only the bodyURI property is observable here; abilities, signifiers and
+ * signaled interaction possibilities are described in the body RDF.
  */
 public class BodyArtifact extends Artifact {
     private BodyAddress address;
@@ -24,14 +25,14 @@ public class BodyArtifact extends Artifact {
     }
 
     @OPERATION
-    public void publish(OpFeedbackParam<String> publishedURI) {
+    public void publishBody(OpFeedbackParam<String> publishedBodyUri) {
         try (InputStream input = BodyArtifact.class.getResourceAsStream(rdfResource)) {
             if (input == null) {
                 throw new IllegalStateException("Missing body RDF resource: " + rdfResource);
             }
             String turtle = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-            BodyWebClientArtifact.publishOwnedBody(address, publisherWebId, turtle);
-            publishedURI.set(address.bodyUri());
+            BodyWebClientArtifact.publishBodyDescription(address, publisherWebId, turtle);
+            publishedBodyUri.set(address.bodyUri());
         } catch (IOException e) {
             throw new IllegalStateException("Could not read body RDF: " + rdfResource, e);
         }

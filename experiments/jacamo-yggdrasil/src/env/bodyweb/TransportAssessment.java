@@ -6,19 +6,28 @@ import org.apache.jena.vocabulary.RDF;
 import static bodyweb.BodyWebClientArtifact.*;
 
 /**
- * Example assessment policy for a mass-constrained transport task.
+ * Assessment of observable affordances signaled by an observable agent's body
+ * for this mass-constrained transport task.
  * Domain property names belong to this policy, while their namespace and all
  * resource identities are supplied by the caller. Not a generic goal reasoner.
  */
 final class TransportAssessment {
     private static final String QUDT = "http://qudt.org/schema/qudt/";
 
-    record Result(boolean context, boolean capacity, boolean goalMatch) {
-        boolean matches() { return context && capacity && goalMatch; }
-        int score() { return (context ? 1 : 0) + (capacity ? 1 : 0) + (goalMatch ? 1 : 0); }
+    record Result(boolean recommendedContextMatches, boolean capacityPreconditionSatisfied,
+                  boolean destinationPostconditionPatternMatchesGoal) {
+        boolean matches() {
+            return recommendedContextMatches && capacityPreconditionSatisfied
+                    && destinationPostconditionPatternMatchesGoal;
+        }
+        int score() {
+            return (recommendedContextMatches ? 1 : 0)
+                    + (capacityPreconditionSatisfied ? 1 : 0)
+                    + (destinationPostconditionPatternMatchesGoal ? 1 : 0);
+        }
     }
 
-    static Result evaluate(Model bodyGraph, Model cargoGraph, String bodyUri, String cargoUri,
+    static Result evaluateObservableAffordances(Model bodyGraph, Model cargoGraph, String bodyUri, String cargoUri,
                            String destinationUri, String vocabulary) {
         Model data = ModelFactory.createDefaultModel().add(bodyGraph).add(cargoGraph);
         Resource body = data.createResource(bodyUri);
@@ -31,21 +40,24 @@ final class TransportAssessment {
             RDFNode node = signifiers.nextStatement().getObject();
             if (!node.isResource()) continue;
             Resource signifier = node.asResource();
-            Statement context = bodyGraph.getProperty(signifier, p(BW + "recommendsContext"));
-            boolean contextOk = context != null && context.getObject().isResource()
-                    && conforms(data, bodyGraph, context.getResource(), cargo);
-            StmtIterator targets = bodyGraph.listStatements(signifier, p(BW + "signifies"), (RDFNode) null);
-            while (targets.hasNext()) {
-                RDFNode target = targets.nextStatement().getObject();
-                if (!target.isResource()) continue;
-                Resource affordance = target.asResource();
-                if (!bodyGraph.contains(affordance, RDF.type, bodyGraph.createResource(BW + "ObservableAffordance"))) {
+            Statement recommendedContext = bodyGraph.getProperty(signifier, p(BW + "recommendsContext"));
+            boolean recommendedContextMatches = recommendedContext != null && recommendedContext.getObject().isResource()
+                    && conformsToShape(data, bodyGraph, recommendedContext.getResource(), cargo);
+            StmtIterator signaledAffordances = bodyGraph.listStatements(signifier, p(BW + "signifies"), (RDFNode) null);
+            while (signaledAffordances.hasNext()) {
+                RDFNode signaledAffordanceNode = signaledAffordances.nextStatement().getObject();
+                if (!signaledAffordanceNode.isResource()) continue;
+                Resource observableAffordance = signaledAffordanceNode.asResource();
+                if (!bodyGraph.contains(observableAffordance, RDF.type, bodyGraph.createResource(BW + "ObservableAffordance"))) {
                     continue;
                 }
-                boolean goalMatch = matchesDestination(bodyGraph, affordance, vocabulary);
-                boolean capacityOk = matchesCapacity(bodyGraph, cargoGraph, data, body, cargo, destination, affordance, vocabulary);
-                // All evidence must describe the same signifier and affordance.
-                Result current = new Result(contextOk, capacityOk, goalMatch);
+                // Recognize a postcondition pattern, not an actual or guaranteed outcome.
+                boolean destinationPostconditionPatternMatchesGoal =
+                        matchesDestinationPostconditionPattern(bodyGraph, observableAffordance, vocabulary);
+                boolean capacityPreconditionSatisfied = satisfiesCapacityPrecondition(
+                        bodyGraph, cargoGraph, data, body, cargo, destination, observableAffordance, vocabulary);
+                // Keep the recommended context and conditions of one signaled observable affordance together.
+                Result current = new Result(recommendedContextMatches, capacityPreconditionSatisfied, destinationPostconditionPatternMatchesGoal);
                 if (current.matches()) return current;
                 if (current.score() > best.score()) best = current;
             }
@@ -53,12 +65,12 @@ final class TransportAssessment {
         return best;
     }
 
-    private static boolean matchesDestination(Model graph, Resource affordance, String vocabulary) {
-        StmtIterator posts = graph.listStatements(affordance, p(BW + "hasPostcondition"), (RDFNode) null);
-        while (posts.hasNext()) {
-            RDFNode post = posts.nextStatement().getObject();
-            if (!post.isResource()) continue;
-            StmtIterator rules = graph.listStatements(post.asResource(), p(SH + "property"), (RDFNode) null);
+    private static boolean matchesDestinationPostconditionPattern(Model graph, Resource observableAffordance, String vocabulary) {
+        StmtIterator postconditions = graph.listStatements(observableAffordance, p(BW + "hasPostcondition"), (RDFNode) null);
+        while (postconditions.hasNext()) {
+            RDFNode postconditionNode = postconditions.nextStatement().getObject();
+            if (!postconditionNode.isResource()) continue;
+            StmtIterator rules = graph.listStatements(postconditionNode.asResource(), p(SH + "property"), (RDFNode) null);
             while (rules.hasNext()) {
                 RDFNode rule = rules.nextStatement().getObject();
                 if (rule.isResource() && graph.contains(rule.asResource(), p(SH + "path"),
@@ -70,8 +82,8 @@ final class TransportAssessment {
         return false;
     }
 
-    private static boolean matchesCapacity(Model graph, Model cargoGraph, Model data,
-            Resource body, Resource cargo, Resource destination, Resource affordance, String vocabulary) {
+    private static boolean satisfiesCapacityPrecondition(Model graph, Model cargoGraph, Model data,
+            Resource body, Resource cargo, Resource destination, Resource observableAffordance, String vocabulary) {
         if (!cargoGraph.contains(cargo, p(vocabulary + "mass"))) return false;
         BigDecimal weight = kg(cargoGraph, cargo, p(vocabulary + "mass"));
         StmtIterator abilities = graph.listStatements(body, p(BW + "hasAbility"), (RDFNode) null);
@@ -86,19 +98,19 @@ final class TransportAssessment {
             assessment.add(focus, p(vocabulary + "destination"), destination);
             assessment.add(focus, p(vocabulary + "capacityKg"), assessment.createTypedLiteral(max));
             assessment.add(focus, p(vocabulary + "cargoMassKg"), assessment.createTypedLiteral(weight));
-            StmtIterator pres = graph.listStatements(affordance, p(BW + "hasPrecondition"), (RDFNode) null);
-            while (pres.hasNext()) {
-                RDFNode pre = pres.nextStatement().getObject();
-                if (!pre.isResource()) continue;
-                // Validate only the capacity shape; route/priority etc. need other data.
-                StmtIterator rules = graph.listStatements(pre.asResource(), p(SH + "property"), (RDFNode) null);
+            StmtIterator preconditions = graph.listStatements(observableAffordance, p(BW + "hasPrecondition"), (RDFNode) null);
+            while (preconditions.hasNext()) {
+                RDFNode preconditionNode = preconditions.nextStatement().getObject();
+                if (!preconditionNode.isResource()) continue;
+                // Validate only the capacity precondition; route/priority etc. need other data.
+                StmtIterator rules = graph.listStatements(preconditionNode.asResource(), p(SH + "property"), (RDFNode) null);
                 while (rules.hasNext()) {
                     RDFNode rule = rules.nextStatement().getObject();
                     if (rule.isResource() && graph.contains(rule.asResource(), p(SH + "path"),
                             graph.createResource(vocabulary + "cargoMassKg")) &&
                             graph.contains(rule.asResource(), p(SH + "lessThanOrEquals"),
                             graph.createResource(vocabulary + "capacityKg")) &&
-                            conforms(assessment, graph, pre.asResource(), focus)) return true;
+                            conformsToShape(assessment, graph, preconditionNode.asResource(), focus)) return true;
                 }
             }
         }

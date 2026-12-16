@@ -14,6 +14,31 @@ class ExperimentConfigurationTest(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotRegex(text, r"\b(bob|charlie|david|DockA|ZoneB|box01|localhost)\b")
 
+    def test_jason_operations_use_bodyweb_terminology(self):
+        operations = {}
+        for path in (ROOT / "src/env").rglob("*.java"):
+            for name, parameters in re.findall(
+                r"@OPERATION\s+public void (\w+)\(([^)]*)\)", path.read_text(encoding="utf-8")
+            ):
+                operations[name] = len(parameters.split(",")) if parameters.strip() else 0
+        expected = {
+            "publishBody": 1,
+            "discoverBodiesInWorkspace": 3,
+            "discoveredBodyAt": 3,
+            "assessObservableTransportAffordances": 7,
+            "resolveJasonRecipientForBody": 3,
+        }
+        self.assertEqual(operations, expected)
+        for path in (ROOT / "src/agt").glob("*.asl"):
+            with self.subTest(agent=path.stem):
+                source = path.read_text(encoding="utf-8")
+                calls = re.findall(r"^\s*(?:<-\s*)?(\w+)\(([^()]*)\)(?:\[[^]]*\])?;", source, re.M)
+                # All CArtAgO calls in the shipped plans use flat arguments.
+                called = {name: len(args.split(",")) for name, args in calls if name in operations}
+                expected_calls = expected if path.stem == "bob" else {"publishBody": 1}
+                self.assertEqual(called, expected_calls)
+                self.assertNotRegex(source, r"\b(?:publish|scanWorkspace|bodyAt|assess|agentForBody)\(")
+
     def test_configured_body_addresses_match_rdf(self):
         jcm = (ROOT / "main.jcm").read_text(encoding="utf-8")
         configured = re.findall(

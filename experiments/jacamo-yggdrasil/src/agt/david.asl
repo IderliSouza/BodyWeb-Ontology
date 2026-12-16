@@ -1,12 +1,12 @@
 // The CArtAgO davidBody artifact holds the URI to David's RDF body.
 // BodyWeb semantics are obtained by dereferencing that URI, not by
-// mirroring abilities and signifiers in Jason beliefs.
+// mirroring abilities, signifiers or signaled interaction possibilities in Jason beliefs.
 !ready.
 
 +!ready
-    <- publish(BodyURI)[artifact_name(davidBody),wsp("local")];
+    <- publishBody(BodyURI)[artifact_name(davidBody),wsp("local")];
        .print("DAVID: BODY PUBLISHED at ", BodyURI);
-       .print("DAVID: READY — fast transport; capacity=20 kg.").
+       .print("DAVID: READY — body description available for observation.").
 
 // Triggered only if another Jason agent sends an achieve request for this goal.
 +!fast_transport(Cargo)

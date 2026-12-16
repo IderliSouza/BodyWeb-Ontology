@@ -44,7 +44,8 @@ ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
         sh:hasValue true
     ] .
 
-# Only the independently executable transport affordance is included here.
+# The signifier signals the observable interaction possibility of fragile transport.
+# The observing agent cannot directly invoke it through Charlie's body.
 # Other SAMOD preconditions (route, reach, priority) need real observations.
 ex:TransportFragileGoods a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCarryingCapacity ;

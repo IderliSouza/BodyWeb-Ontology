@@ -37,6 +37,7 @@ ex:GoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
     sh:property [ sh:path demo:awaitingTransport ;
                   sh:hasValue true ] .
 
+# The signifier signals the observable interaction possibility of fast transport.
 ex:FastTransport a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCarryingCapacity ;
     bw:hasPostcondition ex:GoodsHandledQuickly .

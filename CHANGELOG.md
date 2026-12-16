@@ -1,5 +1,12 @@
 # Changelog
 
+## Experiment terminology alignment
+
+- Align the Java and AgentSpeak operation names, assessment variables and
+  log messages with BodyWeb concepts. Distinguish recommended-context
+  relevance, the capacity precondition and destination postcondition pattern
+  matching; preserve the executable transport assessment policy and RDF graphs.
+
 ## Terminology alignment
 
 - Clarify signifiers as cues that signal interaction possibilities, and

@@ -49,9 +49,9 @@ public final class GenericClientChecks {
         });
         server.start();
         try {
-            BodyWebClientArtifact.publishOwnedBody(first, "urn:example:publisher", body(first));
-            BodyWebClientArtifact.publishOwnedBody(second, "urn:example:publisher", body(second));
-            BodyWebClientArtifact.publishOwnedBody(first, "urn:example:publisher", body(first));
+            BodyWebClientArtifact.publishBodyDescription(first, "urn:example:publisher", body(first));
+            BodyWebClientArtifact.publishBodyDescription(second, "urn:example:publisher", body(second));
+            BodyWebClientArtifact.publishBodyDescription(first, "urn:example:publisher", body(first));
             require(posts.get() == 2, "repeat publication must not create another resource");
             require(BodyWebClientArtifact.discoverBodies(workspace, first.bodyUri()).equals(List.of(second.bodyUri())),
                     "discover peer without configured agent names or recipient property");
@@ -76,9 +76,9 @@ public final class GenericClientChecks {
                     .replace(oldVocabulary, vocabulary)
                     .replace(oldBase + "workspaces/DockA/artifacts/" + fixture + "Body", bodyUri)
                     .replace(oldBase + "workspaces/DockA", newBase + "workspaces/assembly");
-            var result = TransportAssessment.evaluate(model(rdf), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
-            require(result.context() && result.capacity(), "context and capacity under alternative IRIs");
-            require(result.goalMatch() == fixture.equals("charlie"), "destination pattern under alternative IRIs");
+            var result = TransportAssessment.evaluateObservableAffordances(model(rdf), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
+            require(result.recommendedContextMatches() && result.capacityPreconditionSatisfied(), "recommended context and capacity precondition under alternative IRIs");
+            require(result.destinationPostconditionPatternMatchesGoal() == fixture.equals("charlie"), "destination postcondition pattern under alternative IRIs");
         }
         System.out.println("PASS: independent HTTP publication, discovery and transport assessment with alternative resource identities.");
     }

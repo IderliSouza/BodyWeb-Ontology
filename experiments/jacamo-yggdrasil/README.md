@@ -64,7 +64,7 @@ gradle checkGenericClient
 ## Body/Web identity and semantics
 
 Each CArtAgO `BodyArtifact` has only an observable `bodyURI` (and one
-`publish` operation). Its URI is also returned when the owner publishes the
+`publishBody` operation). Its URI is also returned when the owner publishes the
 RDF document via the Yggdrasil HTTP API. The individual Java artifact is the
 agent's CArtAgO body; the same agent's `bw:Body` resource is its Web-facing
 semantic description. Other JaCaMo agents can focus on the body artifact to
@@ -83,8 +83,8 @@ blank nodes), so extra or missing triples cause publication to fail.
 The following relationships belong **only to RDF**, not Java fields:
 - `bw:hasBody` links the `hmas:Agent` resource to its `bw:Body`.
 - `bw:hasLocation` links the body to DockA (an `hmas:Workspace`).
-- `bw:hasAbility` describes abilities.
-- `hmas:exposesSignifier` exposes signifiers.
+- `bw:hasAbility` associates a body with an ability manifested by its agent.
+- `hmas:exposesSignifier` links a body to a signifier that signals interaction possibilities.
 - `bw:signifies` links each signifier to the interaction possibility it signals
   (an observable affordance in this executable subset); the
   affordance's pre/postconditions remain in RDF/SHACL.
@@ -97,21 +97,30 @@ links can be retrieved by dereferencing each body resource.
 
 The Jason plans no longer keep local duplicate `ability`, `signifier`,
 `capacity_kg` or `body_uri` beliefs. Java does not repeat those semantic
-facts. Bob's evaluation still obtains signifiers, SHACL context, mass,
+facts. Bob's evaluation still obtains signifiers, recommended-context shapes, mass,
 carrying ability and postcondition patterns from live Yggdrasil RDF.
+
+The operations are `publishBody` (on each BodyArtifact),
+`discoverBodiesInWorkspace` and `discoveredBodyAt` (body discovery),
+`assessObservableTransportAffordances` (scenario-specific assessment), and
+`resolveJasonRecipientForBody` (demo-specific communication routing). The
+assessment returns recommended-context relevance, the capacity precondition
+result, and compatibility of the destination postcondition pattern with the
+private goal. It does not evaluate every condition or establish success.
 
 ## Scenario
 
 DockA starts with only `box01`, one 15 kg fragile shipment item from the
 SAMOD warehouse scenario. ZoneB is Bob's intended destination. Body RDF
-documents are **not preloaded**; each live agent calls `publish` on its
+documents are **not preloaded**; each live agent calls `publishBody` on its
 own body artifact after joining the JaCaMo local workspace. The three body
 URIs are:
 - `http://localhost:8080/workspaces/DockA/artifacts/bobBody`
 - `http://localhost:8080/workspaces/DockA/artifacts/charlieBody`
 - `http://localhost:8080/workspaces/DockA/artifacts/davidBody`
 
-Bob excludes his own body from discovery and assesses Charlie and David.
+Bob, the observing agent, excludes his own body and assesses the observable
+affordances signaled by signifiers exposed on the bodies of Charlie and David.
 Charlie's signifier signals the possibility of transporting fragile goods
 (20 kg capacity) and its observable affordance matches the postcondition pattern.
 David's signifier signals the possibility of fast transport (20 kg capacity),
@@ -129,8 +138,8 @@ only recognizes the SHACL equality pattern linked to the observable affordance, 
 [charlie] CHARLIE: BODY PUBLISHED at .../charlieBody
 [david] DAVID: BODY PUBLISHED at .../davidBody
 [bob] BOB: found 2 body resource(s).
-[bob] BOB: body=.../charlieBody context=true capacity=true postcondition_matches_goal=true
-[bob] BOB: body=.../davidBody context=true capacity=true postcondition_matches_goal=false
+[bob] BOB: body=.../charlieBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=true
+[bob] BOB: body=.../davidBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=false
 [charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered
 ```
 

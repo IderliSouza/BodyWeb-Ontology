@@ -176,12 +176,14 @@ agent-provided `bw:Body` graph without generic administrative signifiers
 or an additional `#artifact` identity. The workspace links directly to
 the body URI via `hmas:contains`. Graph isomorphism is checked after publication.
 
-Bob discovers the other two bodies via HTTP GET, retrieves abilities and
-signifiers, validates context and payload-capacity shapes using Java/Jena SHACL
-through CArtAgO, and compares a specific postcondition pattern against his
+Bob, the observing agent, discovers the other two bodies via HTTP GET,
+retrieves their abilities and signifiers and assesses the signaled observable
+affordances. Through CArtAgO and Java/Jena SHACL, Bob checks the relevance
+of the recommended context and the capacity precondition, and compares a
+specific destination postcondition pattern against his
 private goal (`box01` should reach ZoneB). Only Charlie matches all checks.
 
-| Agent | Signifier | Capacity | Context | SHACL capacity | Goal compatibility | Outcome |
+| Agent | Signifier | Capacity | Recommended context | Capacity precondition | Destination postcondition pattern matches goal | Outcome |
 | --- | --- | ---: | :---: | :---: | :---: | --- |
 | Bob | Supervisor (no candidate signifier) | — | — | — | — | Observer |
 | **Charlie** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Selected** |
