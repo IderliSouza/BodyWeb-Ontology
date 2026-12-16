@@ -141,6 +141,8 @@ class RDFBrowserTests(unittest.TestCase):
             self.assertIn('data-i18n="ownClasses"', home)
             self.assertIn('data-i18n="ownProperties"', home)
             self.assertEqual(home.count('class="term-card"><h3><a'), 13)
+            first_card = home.split('class="term-card"><h3><a', 1)[1].split("</h3>", 1)[0]
+            self.assertIn("bw:Body", first_card)
             for term in ("rdf:first", "owl:imports", "qudt:numericValue", "sh:minCount",
                          "ex:charlie", "ex:payloadCapacity"):
                 self.assertNotIn(term, home)

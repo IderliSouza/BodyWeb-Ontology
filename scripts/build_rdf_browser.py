@@ -416,7 +416,7 @@ def build(output):
     # Conceptual documentation, without dataset inventory or serialization vocabulary.
     body = '<section class="hero"><h1 data-i18n="conceptHeading">BodyWeb Ontology</h1><p data-i18n="conceptIntro">A vocabulary for representing the Web embodiment of autonomous agents, their abilities and signifiers that signal interaction possibilities.</p></section>'
     body += '<section id="ontology" class="concept-section"><h2 data-i18n="ownClasses">BodyWeb classes</h2><div class="concept-grid">'
-    body += "".join(concept_card(term, ontology, subjects, True) for term in sorted(classes, key=short))
+    body += "".join(concept_card(term, ontology, subjects, True) for term in sorted(classes, key=lambda term: (term != expand("bw:Body"), short(term))))
     body += '</div><h2 data-i18n="ownProperties">BodyWeb properties</h2><div class="concept-grid">'
     body += "".join(concept_card(term, ontology, subjects, False) for term in sorted(properties, key=short))
     body += '</div></section>'
