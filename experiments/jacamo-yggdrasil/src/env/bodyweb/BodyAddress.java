@@ -14,10 +14,12 @@ record BodyAddress(String workspaceUri, String slug) {
 
     static String normalizeWorkspace(String value) {
         URI uri = URI.create(value).normalize();
-        if (!("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
+        if (!("http".equalsIgnoreCase(uri.getScheme())
+            || "https".equalsIgnoreCase(uri.getScheme()))
                 || uri.getHost() == null || uri.getRawQuery() != null
                 || uri.getRawFragment() != null || uri.getRawUserInfo() != null) {
-            throw new IllegalArgumentException("Expected an absolute HTTP workspace URI: " + value);
+            throw new IllegalArgumentException("Expected an absolute HTTP workspace URI: " +
+                value);
         }
         return uri.toString().replaceAll("/+$", "");
     }
