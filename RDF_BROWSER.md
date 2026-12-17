@@ -4,6 +4,30 @@ A **hyperlink-based, non-graphical** RDF browser, generated from the ontology an
 
 **Public browser:** https://iderlisouza.github.io/BodyWeb-Ontology/
 
+## Stable BodyWeb term pages and w3id.org redirects
+
+The RDF Browser generates readable pages for BodyWeb terms, for example:
+
+- `bw:Body`: https://iderlisouza.github.io/BodyWeb-Ontology/resources/bw-Body.html
+- `bw:Ability`: https://iderlisouza.github.io/BodyWeb-Ontology/resources/bw-Ability.html
+- `bw:ObservableAffordance`: https://iderlisouza.github.io/BodyWeb-Ontology/resources/bw-ObservableAffordance.html
+
+These are documentation URLs, **not replacements for the canonical RDF IRIs**.
+The authoritative identifiers remain `https://w3id.org/bodyWeb/Body` and so on.
+The ontology namespace and all published example RDF retain those identifiers.
+
+The proposed w3id.org Apache redirects are prepared at
+[`w3id/ids/bodyWeb/.htaccess`](w3id/ids/bodyWeb/.htaccess).
+**They are not activated by committing to this repository.**
+To make canonical IRIs dereferenceable, contribute that exact file at
+`ids/bodyWeb/.htaccess` in the external
+[`perma-id/w3id.org` repository](https://github.com/perma-id/w3id.org)
+and have the pull request accepted. Once deployed, a visit to
+`https://w3id.org/bodyWeb/Body` redirects to the matching RDF Browser
+page. This is a human-readable HTML redirect; RDF clients needing Turtle
+content negotiation require an additional rule or hosting arrangement.
+
+
 ## Language selector
 
 The browser supports **English, Português and Français** in the top navigation. The choice is remembered while navigating between resource pages. Headings, navigation, help text and supported English RDF descriptive literals (labels, comments and descriptions) receive a presentation-only translation. IRIs such as `bw:Body`, RDF predicates, RDF types, the original Turtle files and the original `@en` literal language tags are unchanged. Hover over a translated literal to see its original English source text.
