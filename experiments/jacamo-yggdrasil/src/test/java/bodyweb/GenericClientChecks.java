@@ -132,8 +132,8 @@ public final class GenericClientChecks {
     }
 
     private static String body(BodyAddress address) {
-        return "<" + address.bodyUri() + "> a <https://w3id.org/bodyWeb/Body> .\n"
-                + "<" + address.bodyUri() + "#agent> <https://w3id.org/bodyWeb/hasBody> <" +
+        return "<" + address.bodyUri() + "> a <https://iderlisouza.github.io/BodyWeb-Ontology/#Body> .\n"
+                + "<" + address.bodyUri() + "#agent> <https://iderlisouza.github.io/BodyWeb-Ontology/#hasBody> <" +
                     address.bodyUri() + "> .";
     }
 

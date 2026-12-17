@@ -7,6 +7,11 @@ Bob, Charlie and David each have their **own CArtAgO `BodyArtifact` instance**:
 a single `bodyWebClient` (`BodyWebClientArtifact`) for generic remote RDF
 navigation and SHACL assessment, but **the client is not their body**.
 
+The RDF vocabulary now uses `https://iderlisouza.github.io/BodyWeb-Ontology/#` across the ontology,
+Java client, Yggdrasil patch, sample bodies and SPARQL queries. Rebuild Docker
+images after pulling this change. Existing externally stored RDF using the
+former namespace must be migrated.
+
 ## Run
 
 ```bash

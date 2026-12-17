@@ -6,6 +6,8 @@ signifiers that signal interaction possibilities. The research combines
 **HMAS**, **W3C Web of Things Thing Descriptions**, **SHACL**, and the **SAMOD**
 ontology-development method.
 
+**Canonical namespace:** `https://iderlisouza.github.io/BodyWeb-Ontology/#`. This replaces the old w3id.org namespace; stored external RDF using the previous identifiers must be migrated.
+
 ## Explore BodyWeb — RDF Browser
 
 **[Open the BodyWeb RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/)** — the recommended starting point for exploring the ontology and its examples.

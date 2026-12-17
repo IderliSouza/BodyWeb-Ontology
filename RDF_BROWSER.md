@@ -4,28 +4,22 @@ A **hyperlink-based, non-graphical** RDF browser, generated from the ontology an
 
 **Public browser:** https://iderlisouza.github.io/BodyWeb-Ontology/
 
-## Stable BodyWeb term pages and w3id.org redirects
+## Canonical BodyWeb IRIs at the RDF Browser
 
-The RDF Browser generates readable pages for BodyWeb terms, for example:
+The BodyWeb namespace is now `https://iderlisouza.github.io/BodyWeb-Ontology/#`. Classes and properties have
+fragment IRIs that navigate to their matching HTML anchors on the RDF Browser homepage:
 
-- `bw:Body`: https://iderlisouza.github.io/BodyWeb-Ontology/resources/bw-Body.html
-- `bw:Ability`: https://iderlisouza.github.io/BodyWeb-Ontology/resources/bw-Ability.html
-- `bw:ObservableAffordance`: https://iderlisouza.github.io/BodyWeb-Ontology/resources/bw-ObservableAffordance.html
+- `bw:Body`: https://iderlisouza.github.io/BodyWeb-Ontology/#Body
+- `bw:Ability`: https://iderlisouza.github.io/BodyWeb-Ontology/#Ability
+- `bw:ObservableAffordance`: https://iderlisouza.github.io/BodyWeb-Ontology/#ObservableAffordance
 
-These are documentation URLs, **not replacements for the canonical RDF IRIs**.
-The authoritative identifiers remain `https://w3id.org/bodyWeb/Body` and so on.
-The ontology namespace and all published example RDF retain those identifiers.
+Detailed HTML documentation remains available at
+`resources/bw-Body.html`, `resources/bw-Ability.html`, etc.
 
-The proposed w3id.org Apache redirects are prepared at
-[`w3id/ids/bodyWeb/.htaccess`](w3id/ids/bodyWeb/.htaccess).
-**They are not activated by committing to this repository.**
-To make canonical IRIs dereferenceable, contribute that exact file at
-`ids/bodyWeb/.htaccess` in the external
-[`perma-id/w3id.org` repository](https://github.com/perma-id/w3id.org)
-and have the pull request accepted. Once deployed, a visit to
-`https://w3id.org/bodyWeb/Body` redirects to the matching RDF Browser
-page. This is a human-readable HTML redirect; RDF clients needing Turtle
-content negotiation require an additional rule or hosting arrangement.
+**Breaking RDF identifier migration:** previously minted IRIs using the old
+`w3id.org` namespace are different resources. External datasets must migrate
+their triples to the new namespace to interoperate. GitHub Pages serves HTML,
+not RDF on content negotiation; the RDF ontology Turtle is available for download.
 
 
 ## Language selector
@@ -102,4 +96,4 @@ The repository uses **Settings → Pages → Build and deployment → Source: Gi
 
 https://iderlisouza.github.io/BodyWeb-Ontology/
 
-GitHub Pages serves HTML representations at a separate URL from the original `w3id.org` namespace and does not change the original RDF IRIs. No SPARQL endpoint or database is required.
+GitHub Pages serves the HTML RDF Browser at the namespace root, and the namespace uses fragment IRIs. Turtle is supplied as a separate download. No SPARQL endpoint or database is required.
