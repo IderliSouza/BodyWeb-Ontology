@@ -1,0 +1,5 @@
+PREFIX ex: <https://example.org/warehouse/>
+PREFIX bw: <https://w3id.org/bodyWeb/>
+SELECT DISTINCT ?component WHERE {
+  ex:charlieBody bw:hasComponent ?component .
+} ORDER BY ?component

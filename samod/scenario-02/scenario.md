@@ -2,7 +2,7 @@
 
 Bob, a logistics supervisor, wants to transport five fragile boxes (15 kg
 each) from Dock A to storage Zone B without damage. Bob first discovers the
-bodies in the receiving area, then examines their abilities and signifiers.
+bodies in the receiving area, then examines their components, abilities and signifiers.
 Charlie's body exposes a signifier for fragile-goods transport,
 while David's body exposes a signifier for fast transport.
 These cues signal distinct transport possibilities, respectively. These signifiers help Bob identify the observable agents'
@@ -18,6 +18,14 @@ a directly invocable WoT `td:ActionAffordance`. In the consolidated dataset,
 the same signifier also signals the separate `SendMessageToCharlie`
 interaction affordance introduced in [Scenario 3](../scenario-03/scenario.md).
 BodyWeb preconditions and postconditions apply only to observable affordances.
+
+Charlie advertises three different kinds of body components in the consolidated RDF:
+a SOSA actuator (precision gripper), a WoT Thing/SOSA sensor (camera module),
+and a plain body component (motorized wheels). David advertises a wheel-drive
+component typed as a WoT Thing. Component membership does not entail an ability
+or a signifier. Bob can inspect gripper reach and position and compare them
+with the cargo's coordinates in the same DockA frame. The 2D coordinates are
+illustrative static observations, not live kinematics or an actual WoT API.
 
 Transport preconditions include capacity, gripper reach, route availability,
 and no higher-priority conflict. The cooperative variant additionally requires
@@ -38,10 +46,12 @@ hard-coded into Charlie's reusable affordance description.
 | Q7 | What preconditions are linked to these affordances? | LoadWithinCarryingCapacity, GoodsWithinGripperReach, RouteBetweenWorkspacesAvailable, NoConflictingHigherPriorityTask, CooperatingAgentAvailable |
 | Q8 | What postconditions are expected? | GoodsTransferredBetweenWorkspaces, GoodsRemainUndamaged |
 | Q9 | Which abilities of Bob are recommended by Charlie's signifier? | LogisticSupervisionAbility |
+| Q10 | Which components belong to Charlie's body? | precisionGripper, motorizedWheels, cameraModule |
+| Q11 | Which gripper measurements are available to assess reach? | precisionGripper: frame DockA, x=0.0 m, y=0.0 m, reach=1.5 m |
 
 Queries are in [queries](queries/) and their expected JSON bindings in
-[expected-results](expected-results/). These nine queries, Scenario 1's three queries, and Scenario 3's
-communication query form the 13-query suite.
+[expected-results](expected-results/). These eleven queries, Scenario 1's three queries, and Scenario 3's
+communication query form the 15-query suite.
 
 ## Glossary
 
@@ -49,6 +59,7 @@ communication query form the 13-query suite.
 |---|---|---|
 | Agent | `hmas:Agent` | Autonomous decision-maker |
 | Body | `bw:Body` | Agent's embodied Web presence (not the agent itself) |
+| Body component | `bw:BodyComponent`, `bw:hasComponent` | Discoverable part of a body, optionally also a SOSA element or a WoT Thing |
 | Ability | `bw:Ability` | Capability belonging to a body |
 | Signifier | `hmas:Signifier` | Perceptible cue that signals an interaction possibility to an observing agent |
 | Recommended ability | `bw:recommendsAbility` | Suggested observer capability |

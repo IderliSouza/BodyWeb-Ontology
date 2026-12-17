@@ -5,23 +5,38 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://w3id.org/bodyWeb/> a owl:Ontology ;
     rdfs:label "BodyWeb Ontology"@en ;
-    owl:versionInfo "0.2.2" ;
-    rdfs:comment "An ontology for describing the Web bodies of autonomous agents, their abilities and signifiers that signal interaction possibilities."@en ;
+    owl:versionInfo "0.3.0" ;
+    rdfs:comment "An ontology for describing the Web bodies of autonomous agents, their components, abilities and signifiers that signal interaction possibilities."@en ;
     owl:imports <https://purl.org/hmas/core>, <https://www.w3.org/2019/wot/td> ;
     dcterms:references <https://w3id.org/interactions/ontologies/signifiers/v1> ;
     rdfs:seeAlso <http://www.w3.org/ns/shacl#>,
                  <http://qudt.org/schema/qudt/>,
-                 <http://qudt.org/vocab/unit/> .
+                 <http://qudt.org/vocab/unit/>,
+                 <http://www.w3.org/ns/sosa/> .
 
 bw:Body a owl:Class ;
     rdfs:label "Body"@en ;
     rdfs:comment "A Web representation of an autonomous agent through which the agent manifests its abilities and exposes signifiers that signal interaction possibilities. A body is not itself an agent."@en ;
     rdfs:subClassOf td:Thing, hmas:Artifact, hmas:ResourceProfile ;
     rdfs:seeAlso hmas:Agent, hmas:Workspace .
+
+# A component is a part of the body, not another agent or necessarily a WoT Thing.
+# Optional multiple RDF types enable integration with SOSA or WoT TD without
+# assuming that every mechanical part is a sensor, actuator or Web resource.
+bw:BodyComponent a owl:Class ;
+    rdfs:label "Body component"@en ;
+    rdfs:comment "An identifiable constituent part of an agent's body. A component may additionally be described as a SOSA system, sensor or actuator, or as a WoT Thing, when appropriate; none of those types is mandatory. Component data can provide evidence for evaluating observable-affordance preconditions. Components are distinct from abilities and signifiers."@en ;
+    rdfs:seeAlso sosa:System, sosa:Sensor, sosa:Actuator, td:Thing .
+
+bw:hasComponent a owl:ObjectProperty ;
+    rdfs:label "has component"@en ;
+    rdfs:domain bw:Body ; rdfs:range bw:BodyComponent ;
+    rdfs:comment "Links a body to a constituent component that an observer can discover in its RDF description. This is a part-of-body assertion, not an ability, signifier, proof of affordance feasibility or requirement for a particular component ontology."@en .
 
 bw:Ability a owl:Class ;
     rdfs:label "Ability"@en ;

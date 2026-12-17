@@ -1,0 +1,29 @@
+{
+  "head": {
+    "vars": [
+      "component"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "component": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/cameraModule"
+        }
+      },
+      {
+        "component": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/motorizedWheels"
+        }
+      },
+      {
+        "component": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/precisionGripper"
+        }
+      }
+    ]
+  }
+}

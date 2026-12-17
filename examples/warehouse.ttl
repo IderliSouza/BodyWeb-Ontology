@@ -9,6 +9,7 @@
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 # Consolidated SAMOD case (Bob, Charlie and David). The executable Docker
@@ -19,7 +20,11 @@ ex:receivingArea a hmas:Workspace ;
 ex:DockA a hmas:Workspace ; hmas:contains ex:electronicComponentBoxes .
 ex:ZoneB a hmas:Workspace .
 
+# Synthetic 2D coordinates in one named frame, for reproducible SAMOD validation.
+# These are scenario fixtures, NOT real measurements or geometry from Yggdrasil.
 ex:electronicComponentBoxes a td:Thing, ex:FragileGoods ;
+    ex:coordinateFrame ex:DockA ;
+    ex:positionXMeters 0.6 ; ex:positionYMeters 0.8 ;
     rdfs:label "Shipment of five fragile electronic-component boxes (15 kg each)"@en ;
     ex:awaitingTransport true ; ex:undamaged true ;
     ex:mass [ a qudt:QuantityValue ; qudt:numericValue 15.0 ; qudt:unit unit:KiloGM ] .
@@ -35,13 +40,31 @@ ex:bobBody a bw:Body ; bw:hasAbility ex:LogisticSupervisionAbility ;
     hmas:exposesSignifier ex:BobCommunicationSignifier ;
     td:hasActionAffordance ex:SendMessageToBob .
 ex:charlieBody a bw:Body ;
+    bw:hasComponent ex:precisionGripper, ex:motorizedWheels, ex:cameraModule ;
     bw:hasAbility ex:TransportUpTo20kg, ex:GripperPressureControl, ex:TransportSpeedControl ;
     hmas:exposesSignifier ex:FragileTransportSignifier ;
     td:hasActionAffordance ex:SendMessageToCharlie .
 ex:davidBody a bw:Body ;
+    bw:hasComponent ex:davidWheelDrive ;
     bw:hasAbility ex:TransportUpTo20kg, ex:FastRoutePlanning, ex:CarryingAbility ;
     hmas:exposesSignifier ex:FastTransportSignifier ;
     td:hasActionAffordance ex:SendMessageToDavid .
+
+# Component type is orthogonal to its membership in the body:
+# precisionGripper is a SOSA actuator, cameraModule is a WoT Thing (and SOSA
+# sensor), and motorizedWheels is just a BodyComponent. No owl:subClassOf
+# sosa:System/td:Thing is imposed on every BodyComponent.
+ex:precisionGripper a bw:BodyComponent, sosa:Actuator ;
+    rdfs:label "Charlie precision gripper"@en ;
+    ex:coordinateFrame ex:DockA ;
+    ex:positionXMeters 0.0 ; ex:positionYMeters 0.0 ;
+    ex:maximumReachMeters 1.5 .
+ex:motorizedWheels a bw:BodyComponent ;
+    rdfs:label "Charlie motorized wheels"@en .
+ex:cameraModule a bw:BodyComponent, td:Thing, sosa:Sensor ;
+    rdfs:label "Charlie Web-described camera"@en .
+ex:davidWheelDrive a bw:BodyComponent, td:Thing ;
+    rdfs:label "David wheel drive Web Thing"@en .
 
 ex:TransportUpTo20kg a bw:Ability ;
     ex:payloadCapacity [ a qudt:QuantityValue ; qudt:numericValue 20.0 ; qudt:unit unit:KiloGM ] .
@@ -97,9 +120,14 @@ ex:LoadWithinCarryingCapacity a bw:Precondition, sh:NodeShape ;
                   sh:datatype xsd:decimal ; sh:lessThanOrEquals ex:capacityKg ] ;
     sh:property [ sh:path ex:capacityKg ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:datatype xsd:decimal ] .
+# Focus-node ex:withinGripperReach must be computed from component and
+# cargo coordinates in a common frame. SHACL verifies the computed evidence;
+# SHACL Core itself does not calculate Euclidean distance.
 ex:GoodsWithinGripperReach a bw:Precondition, sh:NodeShape ;
     rdfs:label "Goods must be within gripper reach"@en ;
-    sh:property [ sh:path ex:withinGripperReach ; sh:hasValue true ] .
+    rdfs:comment "Compare the cargo position with an observed gripper component's position and maximum reach in the same coordinate frame; validate the resulting focus-node boolean with SHACL. Missing coordinates or different frames are unknown, not proof of reachability."@en ;
+    sh:property [ sh:path ex:withinGripperReach ;
+                  sh:minCount 1 ; sh:hasValue true ] .
 ex:RouteBetweenWorkspacesAvailable a bw:Precondition, sh:NodeShape ;
     rdfs:label "An available permitted route must connect source and destination"@en ;
     sh:property [ sh:path ex:routeAvailable ; sh:hasValue true ] .
