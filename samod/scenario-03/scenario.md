@@ -12,9 +12,11 @@ Bob uses this means of communication to send Charlie a request:
 
 ## Competency question
 
+The expected answer is shown as one result row, following the `SELECT` variable order. The endpoint is a string literal, not an RDF resource IRI.
+
 | ID | Question | Expected answer |
 |---|---|---|
-| Q1 | What means of interaction does Charlie's body indicate for Bob to send a loading request, and how can Bob use it? | `ex:FragileTransportSignifier` → `ex:SendMessageToCharlie` (`td:ActionAffordance`, a `td:InteractionAffordance`); target `https://example.org/warehouse/charlie/messages`; input `jsonschema:StringSchema` |
+| Q1 | What means of interaction does Charlie's body indicate for Bob to send a loading request, and how can Bob use it? | (`ex:FragileTransportSignifier`, `ex:SendMessageToCharlie`, `td:ActionAffordance`, `"https://example.org/warehouse/charlie/messages"`, `jsonschema:StringSchema`) |
 
 See [SPARQL query](queries/q01.rq) and [expected result](expected-results/q01.json).
 

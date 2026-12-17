@@ -11,9 +11,11 @@ Workspace containment is expressed with `hmas:contains`.
 
 ## Competency questions
 
+Expected answers use compact RDF terms; semicolons separate results.
+
 | ID | Question | Expected answer |
 |---|---|---|
-| Q1 | Which agents have bodies in the receiving area? | `ex:bob`, `ex:charlie`, `ex:david` |
+| Q1 | Which agents have bodies in the receiving area? | `ex:bob`; `ex:charlie`; `ex:david` |
 | Q2 | Which of those agents is the supervisor? | `ex:bob` |
 | Q3 | Which workspace received the new goods? | `ex:DockA` |
 

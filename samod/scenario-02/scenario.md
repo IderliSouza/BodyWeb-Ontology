@@ -35,19 +35,21 @@ hard-coded into Charlie's reusable affordance description.
 
 ## Competency questions
 
+Expected answers use prefixed RDF terms. For queries with multiple projected variables, each parenthesized group is one result row in the same variable order as the SPARQL `SELECT`; semicolons separate rows. Literals retain their RDF datatypes.
+
 | ID | Question | Expected answer |
 |---|---|---|
-| Q1 | Which other agents are in Bob's receiving area? | `ex:charlie`, `ex:david` |
-| Q2 | Which abilities are exposed by each observed body? | Charlie: TransportUpTo20kg, GripperPressureControl, TransportSpeedControl; David: TransportUpTo20kg, FastRoutePlanning, CarryingAbility |
-| Q3 | Which signifiers do the observed bodies expose? | Charlie: FragileTransportSignifier (fragile transport); David: FastTransportSignifier (fast transport) |
-| Q4 | Which observer abilities are recommended by Charlie's fragile-transport signifier? | LogisticSupervisionAbility, CarryingAbility |
-| Q5 | Which context is recommended by that signifier? | FragileGoodsAwaitingTransport (SHACL NodeShape) |
-| Q6 | Which **observable affordances** are signaled by Charlie's fragile-transport signifier? | TransportFragileGoods, CooperativeFragileTransport |
-| Q7 | What preconditions are linked to these affordances? | LoadWithinCarryingCapacity, GoodsWithinGripperReach, RouteBetweenWorkspacesAvailable, NoConflictingHigherPriorityTask, CooperatingAgentAvailable |
-| Q8 | What postconditions are expected? | GoodsTransferredBetweenWorkspaces, GoodsRemainUndamaged |
-| Q9 | Which abilities of Bob are recommended by Charlie's signifier? | LogisticSupervisionAbility |
-| Q10 | Which components belong to Charlie's body? | precisionGripper, motorizedWheels, cameraModule |
-| Q11 | Which gripper measurements are available to assess reach? | precisionGripper: frame DockA, x=0.0 m, y=0.0 m, reach=1.5 m |
+| Q1 | Which other agents are in Bob's receiving area? | `ex:charlie`; `ex:david` |
+| Q2 | Which abilities are exposed by each observed body? | (`ex:charlie`, `ex:TransportUpTo20kg`); (`ex:charlie`, `ex:GripperPressureControl`); (`ex:charlie`, `ex:TransportSpeedControl`); (`ex:david`, `ex:TransportUpTo20kg`); (`ex:david`, `ex:FastRoutePlanning`); (`ex:david`, `ex:CarryingAbility`) |
+| Q3 | Which signifiers do the observed bodies expose? | (`ex:charlie`, `ex:FragileTransportSignifier`); (`ex:david`, `ex:FastTransportSignifier`) |
+| Q4 | Which observer abilities are recommended by Charlie's fragile-transport signifier? | `ex:LogisticSupervisionAbility`; `ex:CarryingAbility` |
+| Q5 | Which context is recommended by that signifier? | `ex:FragileGoodsAwaitingTransport` |
+| Q6 | Which **observable affordances** are signaled by Charlie's fragile-transport signifier? | `ex:TransportFragileGoods`; `ex:CooperativeFragileTransport` |
+| Q7 | What preconditions are linked to these affordances? | `ex:LoadWithinCarryingCapacity`; `ex:GoodsWithinGripperReach`; `ex:RouteBetweenWorkspacesAvailable`; `ex:NoConflictingHigherPriorityTask`; `ex:CooperatingAgentAvailable` |
+| Q8 | What postconditions are expected? | `ex:GoodsTransferredBetweenWorkspaces`; `ex:GoodsRemainUndamaged` |
+| Q9 | Which abilities of Bob are recommended by Charlie's signifier? | `ex:LogisticSupervisionAbility` |
+| Q10 | Which components belong to Charlie's body? | `ex:cameraModule`; `ex:motorizedWheels`; `ex:precisionGripper` |
+| Q11 | Which gripper measurements are available to assess reach? | (`ex:precisionGripper`, `ex:DockA`, `"0.0"^^xsd:decimal`, `"0.0"^^xsd:decimal`, `"1.5"^^xsd:decimal`) |
 
 Queries are in [queries](queries/) and their expected JSON bindings in
 [expected-results](expected-results/). These eleven queries, Scenario 1's three queries, and Scenario 3's
