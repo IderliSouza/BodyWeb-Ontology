@@ -121,9 +121,9 @@ URIs are:
 
 Bob, the observing agent, excludes his own body and assesses the observable
 affordances signaled by signifiers exposed on the bodies of Charlie and David.
-Charlie's precision-arm signifier signals the possibility of transporting fragile goods
+Charlie's fragile-transport signifier signals the possibility of transporting fragile goods
 (20 kg capacity) and its observable affordance matches the postcondition pattern.
-David's fast-wheels signifier signals the possibility of fast transport (20 kg capacity),
+David's fast-transport signifier signals the possibility of fast transport (20 kg capacity),
 but its observable affordance does not match that destination pattern. Bob's destination is bound to the local assessment graph; matching
 only recognizes the SHACL equality pattern linked to the observable affordance, not a future effect. Bob sends a Jason `achieve` message to Charlie, whose plan logs
 `CHECK`; **no actual transport executes**.

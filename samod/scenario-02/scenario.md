@@ -3,18 +3,17 @@
 Bob, a logistics supervisor, wants to transport five fragile boxes (15 kg
 each) from Dock A to storage Zone B without damage. Bob first discovers the
 bodies in the receiving area, then examines their abilities and signifiers.
-Charlie's body exposes a signifier communicating a precision robotic arm,
-while David's body exposes a signifier communicating high-speed motorized wheels.
-These body-associated cues signal careful and fast transport possibilities,
-respectively. These signifiers help Bob identify the observable agents'
+Charlie's body exposes a signifier for fragile-goods transport,
+while David's body exposes a signifier for fast transport.
+These cues signal distinct transport possibilities, respectively. These signifiers help Bob identify the observable agents'
 interaction possibilities. They do not establish that either agent has accepted
 a task or performed an interaction.
 
-Charlie's body exposes `PrecisionArmSignifier` (precision robotic arm), which recommends the
+Charlie's body exposes `FragileTransportSignifier` (fragile transport), which recommends the
 `LogisticSupervisionAbility` and `CarryingAbility` to an observer. The
 `FragileGoodsAwaitingTransport` SHACL shape specifies when the signifier is
 relevant. The signifier signals **two observable affordances**:
-`CarefulTransport` and `CooperativeFragileTransport`. Neither is
+`TransportFragileGoods` and `CooperativeFragileTransport`. Neither is
 a directly invocable WoT `td:ActionAffordance`. In the consolidated dataset,
 the same signifier also signals the separate `SendMessageToCharlie`
 interaction affordance introduced in [Scenario 3](../scenario-03/scenario.md).
@@ -32,10 +31,10 @@ hard-coded into Charlie's reusable affordance description.
 |---|---|---|
 | Q1 | Which other agents are in Bob's receiving area? | `ex:charlie`, `ex:david` |
 | Q2 | Which abilities are exposed by each observed body? | Charlie: TransportUpTo20kg, GripperPressureControl, TransportSpeedControl; David: TransportUpTo20kg, FastRoutePlanning, CarryingAbility |
-| Q3 | Which signifiers do the observed bodies expose? | Charlie: PrecisionArmSignifier (precision robotic arm); David: FastWheelsSignifier (high-speed motorized wheels) |
-| Q4 | Which observer abilities are recommended by Charlie's precision-arm signifier? | LogisticSupervisionAbility, CarryingAbility |
+| Q3 | Which signifiers do the observed bodies expose? | Charlie: FragileTransportSignifier (fragile transport); David: FastTransportSignifier (fast transport) |
+| Q4 | Which observer abilities are recommended by Charlie's fragile-transport signifier? | LogisticSupervisionAbility, CarryingAbility |
 | Q5 | Which context is recommended by that signifier? | FragileGoodsAwaitingTransport (SHACL NodeShape) |
-| Q6 | Which **observable affordances** are signaled by Charlie's precision-arm signifier? | CarefulTransport, CooperativeFragileTransport |
+| Q6 | Which **observable affordances** are signaled by Charlie's fragile-transport signifier? | TransportFragileGoods, CooperativeFragileTransport |
 | Q7 | What preconditions are linked to these affordances? | LoadWithinCarryingCapacity, GoodsWithinGripperReach, RouteBetweenWorkspacesAvailable, NoConflictingHigherPriorityTask, CooperatingAgentAvailable |
 | Q8 | What postconditions are expected? | GoodsTransferredBetweenWorkspaces, GoodsRemainUndamaged |
 | Q9 | Which abilities of Bob are recommended by Charlie's signifier? | LogisticSupervisionAbility |

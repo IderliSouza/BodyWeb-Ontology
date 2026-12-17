@@ -53,10 +53,9 @@ bw:signifies rdfs:domain hmas:Signifier ;
 In [Scenario 3](../samod/scenario-03/scenario.md), each body exposes a
 message action using `td:hasActionAffordance`, `td:hasInputSchema`,
 `td:hasForm`, [WoT Hypermedia Controls](https://www.w3.org/2019/wot/hypermedia)
-and [WoT JSON Schema](https://www.w3.org/2019/wot/json-schema). Charlie's `PrecisionArmSignifier` communicates a precision robotic arm and
-signals both the message action and the careful/cooperative observable
-transport affordances. David's `FastWheelsSignifier` communicates high-speed
-motorized wheels and signals the fast-transport affordance. The form targets are illustrative.
+and [WoT JSON Schema](https://www.w3.org/2019/wot/json-schema). Charlie's `FragileTransportSignifier` signals both the message action and
+fragile/cooperative transport possibilities. David's `FastTransportSignifier`
+signals the fast-transport possibility. The form targets are illustrative.
 
 A direct WoT interaction can be a `td:ActionAffordance`,
 `td:PropertyAffordance`, or `td:EventAffordance` when an actual

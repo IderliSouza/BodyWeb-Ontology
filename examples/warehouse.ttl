@@ -36,11 +36,11 @@ ex:bobBody a bw:Body ; bw:hasAbility ex:LogisticSupervisionAbility ;
     td:hasActionAffordance ex:SendMessageToBob .
 ex:charlieBody a bw:Body ;
     bw:hasAbility ex:TransportUpTo20kg, ex:GripperPressureControl, ex:TransportSpeedControl ;
-    hmas:exposesSignifier ex:PrecisionArmSignifier ;
+    hmas:exposesSignifier ex:FragileTransportSignifier ;
     td:hasActionAffordance ex:SendMessageToCharlie .
 ex:davidBody a bw:Body ;
     bw:hasAbility ex:TransportUpTo20kg, ex:FastRoutePlanning, ex:CarryingAbility ;
-    hmas:exposesSignifier ex:FastWheelsSignifier ;
+    hmas:exposesSignifier ex:FastTransportSignifier ;
     td:hasActionAffordance ex:SendMessageToDavid .
 
 ex:TransportUpTo20kg a bw:Ability ;
@@ -51,14 +51,14 @@ ex:FastRoutePlanning a bw:Ability .
 ex:LogisticSupervisionAbility a bw:Ability .
 ex:CarryingAbility a bw:Ability .
 
-ex:PrecisionArmSignifier a hmas:Signifier ;
-    rdfs:label "Precision robotic arm for careful handling"@en ;
+ex:FragileTransportSignifier a hmas:Signifier ;
+    rdfs:label "Fragile goods transport"@en ;
     bw:recommendsAbility ex:LogisticSupervisionAbility, ex:CarryingAbility ;
     bw:recommendsContext ex:FragileGoodsAwaitingTransport ;
-    bw:signifies ex:CarefulTransport, ex:CooperativeFragileTransport,
+    bw:signifies ex:TransportFragileGoods, ex:CooperativeFragileTransport,
         ex:SendMessageToCharlie .
-ex:FastWheelsSignifier a hmas:Signifier ;
-    rdfs:label "High-speed motorized wheels"@en ;
+ex:FastTransportSignifier a hmas:Signifier ;
+    rdfs:label "Fast goods transport"@en ;
     bw:recommendsContext ex:GoodsAwaitingTransport ;
     bw:signifies ex:FastTransport, ex:SendMessageToDavid .
 ex:BobCommunicationSignifier a hmas:Signifier ;
@@ -72,7 +72,7 @@ ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
 
 # An observable affordance is an interaction possibility of the observable agent
 # with the environment, not a directly invocable Web operation on its body.
-ex:CarefulTransport a bw:ObservableAffordance ;
+ex:TransportFragileGoods a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCarryingCapacity,
         ex:GoodsWithinGripperReach, ex:RouteBetweenWorkspacesAvailable,
         ex:NoConflictingHigherPriorityTask ;

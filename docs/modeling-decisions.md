@@ -4,7 +4,7 @@
 
 - A `bw:Body` is the Web embodiment of a `hmas:Agent`, not an agent itself.
   A body specializes `td:Thing`, `hmas:Artifact`, and `hmas:ResourceProfile`.
-- Each of Charlie's and David's bodies exposes one component-themed signifier (precision robotic arm and high-speed motorized wheels respectively). This is a perceptible description, not a formal `hasComponent` assertion.
+- Charlie and David expose transport-oriented signifiers for fragile and fast transport. Signifiers are not physical components; the current ontology does not define a body `hasComponent` assertion.
 - Abilities belong to **bodies** via `bw:hasAbility`. Signifiers are exposed
   through `hmas:exposesSignifier` and signal interaction possibilities.
   `bw:recommendsAbility` names a recommended

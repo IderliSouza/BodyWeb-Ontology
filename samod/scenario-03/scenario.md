@@ -1,7 +1,7 @@
 # Scenario 3 — Requesting transport through a message
 
 Bob needs to coordinate the transport with Charlie. When observing Charlie's
-body, Bob notices the precision robotic arm signifier signals both the possibility of Charlie
+body, Bob notices the fragile-transport signifier signals both the possibility of Charlie
 transporting fragile goods and the possibility of sending him a message.
 Bob can use the latter to request the transport.
 
@@ -14,7 +14,7 @@ Bob uses this means of communication to send Charlie a request:
 
 | ID | Question | Expected answer |
 |---|---|---|
-| Q1 | What means of interaction does Charlie's body indicate for Bob to send a loading request, and how can Bob use it? | `ex:PrecisionArmSignifier` → `ex:SendMessageToCharlie` (`td:ActionAffordance`, a `td:InteractionAffordance`); target `https://example.org/warehouse/charlie/messages`; input `jsonschema:StringSchema` |
+| Q1 | What means of interaction does Charlie's body indicate for Bob to send a loading request, and how can Bob use it? | `ex:FragileTransportSignifier` → `ex:SendMessageToCharlie` (`td:ActionAffordance`, a `td:InteractionAffordance`); target `https://example.org/warehouse/charlie/messages`; input `jsonschema:StringSchema` |
 
 See [SPARQL query](queries/q01.rq) and [expected result](expected-results/q01.json).
 

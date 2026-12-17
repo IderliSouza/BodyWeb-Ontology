@@ -69,9 +69,9 @@ The core concepts are:
 disjoint. A signifier may signal an observable affordance, a WoT interaction affordance, or separate affordances of both kinds. The range of `bw:signifies` is their OWL union, not their intersection. Both `bw:hasPrecondition` and `bw:hasPostcondition` have **only `bw:ObservableAffordance` as their domain**; they do not model conditions of a direct WoT interaction.
 A recommended context is not itself an execution precondition.
 
-For example, Charlie's body may expose a precision robotic arm signifier that
+For example, Charlie's body may expose a fragile-transport signifier that
 signals both his possibility of interacting with the environment
-through careful transport and the observer's possibility of interacting with
+through transporting fragile goods and the observer's possibility of interacting with
 its body by sending a message requesting the transport. Sending the message
 is not equivalent to executing the transport: the receiving agent retains
 its autonomy.
@@ -186,14 +186,12 @@ private goal (`box01` should reach ZoneB). Only Charlie matches all checks.
 | Agent | Signifier | Capacity | Recommended context | Capacity precondition | Destination postcondition pattern matches goal | Outcome |
 | --- | --- | ---: | :---: | :---: | :---: | --- |
 | Bob | Supervisor (no candidate signifier) | — | — | — | — | Observer |
-| **Charlie** | PrecisionArmSignifier | 20 kg | yes | yes | yes | **Selected** |
-| David | FastWheelsSignifier | 20 kg | yes | yes | no | Not selected |
+| **Charlie** | FragileTransportSignifier | 20 kg | yes | yes | yes | **Selected** |
+| David | FastTransportSignifier | 20 kg | yes | yes | no | Not selected |
 
-The single signifier exposed by Charlie communicates a precision robotic arm;
-David's communicates high-speed motorized wheels. Both bodies can transport cargo,
-but their signifiers point to different observable transport possibilities.
-These signifiers are descriptions of body-associated components, not explicit
-RDF assertions of physical part-whole composition.
+Charlie's signifier signals the observable possibility of fragile transport;
+David's signals fast transport. These cues do not represent the body's physical
+components or prove that the advertised actions can currently be performed.
 
 After selecting Charlie, Bob sends a Jason `achieve` message for
 `transport_fragile_goods(box01, zone_b)`. Charlie activates the corresponding

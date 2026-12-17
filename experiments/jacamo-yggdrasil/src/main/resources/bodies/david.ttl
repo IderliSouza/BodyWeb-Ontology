@@ -19,7 +19,7 @@
     bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
     bw:hasAbility ex:TransportUpTo20kg,
                   ex:FastRoutePlanning, ex:CarryingAbility ;
-    hmas:exposesSignifier ex:FastWheelsSignifier .
+    hmas:exposesSignifier ex:FastTransportSignifier .
 
 ex:TransportUpTo20kg a bw:Ability ;
     demo:payloadCapacity [
@@ -30,8 +30,8 @@ ex:TransportUpTo20kg a bw:Ability ;
 ex:FastRoutePlanning a bw:Ability .
 ex:CarryingAbility a bw:Ability .
 
-ex:FastWheelsSignifier a hmas:Signifier ;
-    rdfs:label "High-speed motorized wheels"@en ;
+ex:FastTransportSignifier a hmas:Signifier ;
+    rdfs:label "Fast goods transport"@en ;
     bw:recommendsContext ex:GoodsAwaitingTransport ;
     bw:signifies ex:FastTransport .
 
