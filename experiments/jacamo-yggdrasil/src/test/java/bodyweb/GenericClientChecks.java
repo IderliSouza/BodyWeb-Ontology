@@ -99,6 +99,12 @@ public final class GenericClientChecks {
                 var absent = TransportAssessment.evaluateObservableAffordances(
                         model(noComponent), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
                 require(!absent.gripperReachPreconditionSatisfied(), "component must be discoverable through bw:hasComponent");
+                String inferredType = rdf.replace("a bw:BodyComponent, sosa:Actuator",
+                        "a sosa:Actuator");
+                var inferred = TransportAssessment.evaluateObservableAffordances(
+                        model(inferredType), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
+                require(inferred.gripperReachPreconditionSatisfied(),
+                        "the hasComponent link suffices without materialized BodyComponent rdf:type");
             }
         }
         System.out.println("PASS: independent HTTP publication, discovery and transport assessment with alternative resource identities.");

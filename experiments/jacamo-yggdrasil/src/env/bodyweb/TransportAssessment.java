@@ -142,7 +142,8 @@ final class TransportAssessment {
             RDFNode candidate = components.nextStatement().getObject();
             if (!candidate.isResource()) continue;
             Resource component = candidate.asResource();
-            if (!bodyGraph.contains(component, RDF.type, bodyGraph.createResource(BW + "BodyComponent"))) continue;
+            // bw:hasComponent itself declares the component relationship.
+            // Its OWL range entails BodyComponent even if rdf:type is not materialized.
             if (!bodyGraph.contains(component, p(vocabulary + "coordinateFrame"), cargoFrame.getObject())) continue;
             Double x = decimal(bodyGraph, component, p(vocabulary + "positionXMeters"));
             Double y = decimal(bodyGraph, component, p(vocabulary + "positionYMeters"));
