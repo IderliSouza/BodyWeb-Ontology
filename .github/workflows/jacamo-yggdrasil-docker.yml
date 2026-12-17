@@ -74,6 +74,8 @@ jobs:
           grep -q 'candidate found: http://localhost:8080/workspaces/DockA/artifacts/charlieBody' /tmp/bodyweb-bob.log
           grep -q 'charlieBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=true' /tmp/bodyweb-bob.log
           grep -q 'davidBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=false' /tmp/bodyweb-bob.log
+          grep -q 'charlieBody.*route_precondition_satisfied=true gripper_reach=unverified_no_geometry' /tmp/bodyweb-bob.log
+          grep -q 'davidBody.*route_precondition_satisfied=false gripper_reach=unverified_no_geometry' /tmp/bodyweb-bob.log
           test "$(grep -c 'candidate found:' /tmp/bodyweb-bob.log)" -eq 1
           for agent in BOB CHARLIE DAVID; do
             grep -q "$agent: BODY PUBLISHED at http://localhost:8080/workspaces/DockA/artifacts/" /tmp/bodyweb-bob.log

@@ -1,6 +1,6 @@
 # Minimal executable SAMOD warehouse — JaCaMo + Yggdrasil
 
-**Supported proof of concept:** available on `main`.
+**Experimental variant:** starts from `main` and adds live workspace route validation.
 
 Bob, Charlie and David each have their **own CArtAgO `BodyArtifact` instance**:
 `bobBody`, `charlieBody`, `davidBody`. The JaCaMo workspace still has
@@ -10,8 +10,8 @@ navigation and SHACL assessment, but **the client is not their body**.
 ## Run
 
 ```bash
-git switch main
-git pull origin main
+git switch experiment/jacamo-yggdrasil
+git pull origin experiment/jacamo-yggdrasil
 cd experiments/jacamo-yggdrasil
 docker compose down
 docker compose up --build
@@ -105,12 +105,19 @@ The operations are `publishBody` (on each BodyArtifact),
 `assessObservableTransportAffordances` (scenario-specific assessment), and
 `resolveJasonRecipientForBody` (demo-specific communication routing). The
 assessment returns recommended-context relevance, the capacity precondition
-result, and compatibility of the destination postcondition pattern with the
-private goal. It does not evaluate every condition or establish success.
+result, compatibility of the destination postcondition pattern with the
+private goal, and route-precondition satisfaction based on the source
+workspace RDF. Gripper reach remains unverified because the workspace has
+no geometric coordinates, gripper pose, or reach geometry. It does not
+establish success.
 
 ## Scenario
 
-DockA starts with only `box01`, one 15 kg fragile shipment item from the
+DockA exposes a demo-specific directed `demo:routeAvailableTo` link to ZoneB;
+workspace containment alone does not prove a traversable route. Bob dereferences
+DockA's workspace RDF and checks the `RouteBetweenWorkspacesAvailable` SHACL
+precondition against that explicit link. Without this link, Bob does not select
+Charlie. DockA starts with only `box01`, one 15 kg fragile shipment item from the
 SAMOD warehouse scenario. ZoneB is Bob's intended destination. Body RDF
 documents are **not preloaded**; each live agent calls `publishBody` on its
 own body artifact after joining the JaCaMo local workspace. The three body
@@ -138,8 +145,8 @@ only recognizes the SHACL equality pattern linked to the observable affordance, 
 [charlie] CHARLIE: BODY PUBLISHED at .../charlieBody
 [david] DAVID: BODY PUBLISHED at .../davidBody
 [bob] BOB: found 2 body resource(s).
-[bob] BOB: body=.../charlieBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=true
-[bob] BOB: body=.../davidBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=false
+[bob] BOB: body=.../charlieBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=true route_precondition_satisfied=true gripper_reach=unverified_no_geometry
+[bob] BOB: body=.../davidBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=false route_precondition_satisfied=false gripper_reach=unverified_no_geometry
 [charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered
 ```
 
@@ -161,9 +168,12 @@ endpoint. The CArtAgO artifact and the Yggdrasil HTTP resource are
 body extension. The Yggdrasil Web resource is an RDF projection, not a
 second independent Java data model.
 
-This is still a minimal SHACL/BDI collaboration example: no route,
-reachability or priority validation, no generic Web affordance invocation,
-and no cargo transport. `localhost:8080` works across the two Docker
+This is still a minimal SHACL/BDI collaboration example: route evidence
+and capacity are checked, but gripper reach cannot be validated without
+geometric data. The missing reach evidence is logged as unverified, not
+misreported as true. The message sent to Charlie is not execution approval
+based on fully established transport feasibility: no generic WoT invocation
+or actual transport occurs. `localhost:8080` works across the two Docker
 services only because JaCaMo shares Yggdrasil's network namespace;
 other hosts need an accessible public base URI.
 
