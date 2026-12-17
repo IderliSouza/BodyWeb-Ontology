@@ -13,9 +13,16 @@ Translations are maintained in `scripts/rdf_browser_i18n.js` and copied into the
 ## Conceptual documentation and technical exploration
 
 The home page prioritizes the **BodyWeb-defined classes and object properties**,
-including their definitions, superclass, domain and range relations. It presents
+including their definitions, superclass, domain and range relations. The
+`bw:BodyComponent` and `bw:hasComponent` pages link to the warehouse examples. It presents
 formal subclass, domain, range and disjointness axioms separately from external
 reference annotations and example statements.
+
+The overview includes a translated, practical guide to body components:
+follow `bw:hasComponent` from a body, add optional SOSA/WoT types only where
+appropriate, keep abilities and signifiers independent, and obtain geometry
+from component and cargo RDF to assess `GoodsWithinGripperReach`. The
+sample coordinates are simulated, not live sensor measurements.
 
 The overview explains that a signifier is a perceptible cue that signals an
 interaction possibility. It distinguishes the observable agent's interaction

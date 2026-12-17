@@ -1,7 +1,7 @@
 # BodyWeb — Embodied Agents on the Web
 
 **BodyWeb** is an OWL/RDF vocabulary for representing the Web embodiment
-of autonomous agents. A body's published description exposes abilities and
+of autonomous agents. A body's published description exposes components, abilities and
 signifiers that signal interaction possibilities. The research combines
 **HMAS**, **W3C Web of Things Thing Descriptions**, **SHACL**, and the **SAMOD**
 ontology-development method.
@@ -23,7 +23,7 @@ following RDF hyperlinks. It is generated from the ontology and the static SAMOD
 dataset, and includes English, Portuguese and French interface text.
 See [RDF Browser documentation](RDF_BROWSER.md).
 
-## BodyWeb Ontology — version 0.2.2
+## BodyWeb Ontology — version 0.3.0
 
 - **[BodyWeb ontology (Turtle)](ontology/bodyweb.ttl)** — primary vocabulary.
 - **[SAMOD warehouse dataset](examples/warehouse.ttl)** — example RDF
@@ -46,6 +46,7 @@ The main relationships are:
 
 - `hmas:Agent` → `bw:hasBody` → `bw:Body`
 - `hmas:Workspace` → `hmas:contains` → `bw:Body`
+- `bw:Body` → `bw:hasComponent` → `bw:BodyComponent`
 - `bw:Body` → `bw:hasAbility` → `bw:Ability`
 - `bw:Body` → `hmas:exposesSignifier` → `hmas:Signifier`
 - `hmas:Signifier` → `bw:recommendsAbility` → `bw:Ability`
@@ -59,6 +60,7 @@ The core concepts are:
 | --- | --- |
 | `bw:Body` | Embodied Web representation linked to an `hmas:Agent` |
 | `bw:Ability` | Ability manifested through a body |
+| `bw:BodyComponent` | Discoverable part of a body; optionally typed as SOSA sensor, actuator, system, or WoT Thing |
 | `hmas:Signifier` | Perceptible cue that signals an interaction possibility to an observing agent |
 | `bw:ObservableAffordance` | Interaction possibility of the observable agent with its environment, identifiable through the signifiers of its body; not directly invocable by the observer through that body |
 | `td:InteractionAffordance` | Interaction possibility for an observer with the observable agent's body, described through a WoT interface |
@@ -76,11 +78,29 @@ its body by sending a message requesting the transport. Sending the message
 is not equivalent to executing the transport: the receiving agent retains
 its autonomy.
 
+### Discoverable body components and evidence
+
+A body uses `bw:hasComponent` to identify parts, but `bw:BodyComponent`
+is not automatically a SOSA system or WoT Thing. For example, Charlie's
+precision gripper is a `sosa:Actuator`, its camera is a `td:Thing` and
+`sosa:Sensor`, and its wheels can be a plain `bw:BodyComponent`.
+The ability and signifier links remain on the body and are independent of
+its component structure.
+
+For `GoodsWithinGripperReach`, Bob follows `bw:hasComponent`, reads the
+component's maximum reach and position, reads the cargo position in the
+same coordinate frame, calculates a 2D distance and validates the resulting
+evidence against a SHACL precondition. These coordinates are a **synthetic
+scenario fixture**, not live sensor measurements or proof of obstacle-free
+motion. See [RDF Browser](https://iderlisouza.github.io/BodyWeb-Ontology/)
+and [Scenario 2](samod/scenario-02/scenario.md).
+
 ### Reused ontologies and vocabularies
 
 | Source | Terms used | Role |
 | --- | --- | --- |
 | **HMAS** | `hmas:Agent`, `hmas:Workspace`, `hmas:Artifact`, `hmas:ResourceProfile`, `hmas:Signifier`, `hmas:contains`, `hmas:exposesSignifier` | Agent body, environment and signifier exposure |
+| **SOSA/SSN** | `sosa:System`, `sosa:Sensor`, `sosa:Actuator` | Optional typing for particular body components; not mandatory or formally imported |
 | **WoT TD** | `td:Thing`, `td:InteractionAffordance` (plus its Action/Property/Event specializations) | Web-described bodies and direct interaction interfaces |
 | **SHACL** | `sh:NodeShape`, `sh:property`, `sh:path`, `sh:hasValue`, `sh:equals`, `sh:lessThanOrEquals` | Relevant contexts, preconditions and postconditions |
 | **QUDT** | `qudt:QuantityValue`, `qudt:numericValue`, `qudt:unit`, `unit:KiloGM` | Weight/capacity descriptions in RDF datasets |
@@ -88,7 +108,7 @@ its autonomy.
 
 **[See the structural diagram by ontology](samod/scenario-02/diagram.md)** · **[Full reuse and imports documentation](docs/ontology-reuse.md)**.
 
-HMAS and TD are declared via `owl:imports`. SHACL and QUDT are reused in
+HMAS and TD are declared via `owl:imports`. SOSA, SHACL and QUDT are reused in
 the data and referenced by the ontology; they are not silently treated as
 new BodyWeb classes or additional OWL imports. Scenario 3 describes WoT
 message actions on each body in the static warehouse dataset, with
@@ -103,8 +123,8 @@ against competency questions.
 - **[Scenario 1 — Warehouse observation](samod/scenario-01/scenario.md)**:
   agents, bodies and locations (3 competency questions).
 - **[Scenario 2 — Analysing agents](samod/scenario-02/scenario.md)**:
-  signifiers, abilities, recommended contexts, observable affordances,
-  SHACL preconditions and postconditions (9 competency questions).
+  signifiers, components, abilities, recommended contexts, observable affordances,
+  SHACL preconditions and postconditions (11 competency questions).
 - **[Scenario 3 — Requesting transport through a message](samod/scenario-03/scenario.md)**:
   discovering a way to send Charlie a loading request without directly
   performing the transport (1 competency question).
@@ -120,7 +140,7 @@ for sending a message, its invocation target and input type.
 
 ## Ontology and SAMOD validation
 
-Python is used for independent tests of the ontology, the 13 SAMOD SPARQL
+Python is used for independent tests of the ontology, the 15 SAMOD SPARQL
 competency questions and the static RDF Browser. These tests can be run
 from the repository root without starting the agent experiment.
 

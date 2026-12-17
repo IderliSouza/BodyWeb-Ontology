@@ -1,3 +1,9 @@
+## Unreleased — BodyComponent and component-derived precondition evidence (v0.3.0)
+
+- Define `bw:BodyComponent` and `bw:hasComponent` without forcing SOSA/SSN or WoT types on every component. Reuse `sosa:Actuator`, `sosa:Sensor`, and `td:Thing` on relevant instances only.
+- Model gripper, wheels and camera components independently of body abilities and signifiers; add simulated common-frame geometry and a SHACL-reach precondition case.
+- Add SAMOD competency queries Q10–Q11 (15 queries total), Java assessment and negative geometry tests, translated RDF Browser guidance, and updated documentation.
+
 ## Unreleased — restored transport-oriented signifiers
 
 - Restore `FragileTransportSignifier`, `FastTransportSignifier`, and `TransportFragileGoods` across the model examples, documentation, queries and tests. Component structure is not asserted by signifiers; no `hasComponent` relationship has been added.
