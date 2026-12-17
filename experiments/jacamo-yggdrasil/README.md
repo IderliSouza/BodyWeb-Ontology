@@ -41,13 +41,20 @@ or authorization guarantee. The Java classes contain no fixed list of agents,
 workspace names, deployment host, or body filenames.
 
 The AgentSpeak scenario configures the workspace, cargo, destination,
-transport vocabulary namespace, local recipient RDF predicate and expected
-peer count. Discovery excludes the observer by its body URI, rather than a
+transport vocabulary namespace, local recipient RDF predicate and a polling
+interval (currently 1000 ms). Bob repeatedly discovers and assesses available
+bodies until the first suitable collaborator is found; there is no minimum
+peer count or discovery timeout. Discovery excludes the observer by its body URI, rather than a
 Jason name, and stores the result separately for each observer. The
 `TransportAssessment` class contains the domain-specific mass and destination
 policy; it is not a general affordance interpreter or goal reasoner. It does
 not mix evidence from distinct observable affordances. Other environments
 can reuse the generic publication/discovery operations with different addresses.
+The continuous search is implemented in `bob.asl`; the Java client is unchanged.
+Each scan evaluates the current workspace RDF. When no candidate passes all
+four conditions, Bob waits for the configured interval and searches again.
+Once a candidate qualifies, Bob stops evaluating further bodies and sends
+one Jason `achieve` request. This is not acknowledgment of task completion.
 
 For a new deployment, keep `main.jcm`, body RDF, environment RDF/configuration
 and AgentSpeak scenario parameters consistent. The checked-in warehouse
@@ -134,8 +141,11 @@ URIs are:
 - `http://localhost:8080/workspaces/DockA/artifacts/charlieBody`
 - `http://localhost:8080/workspaces/DockA/artifacts/davidBody`
 
-Bob, the observing agent, excludes his own body and assesses the observable
-affordances signaled by signifiers exposed on the bodies of Charlie and David.
+Bob, the observing agent, excludes his own body and repeatedly assesses the
+observable affordances signaled by signifiers exposed on available bodies.
+Charlie and David are the agents in this sample deployment, but Bob does not
+wait for a fixed number of bodies. If no suitable collaborator is present,
+Bob keeps polling DockA every second until one appears.
 Charlie's fragile-transport signifier signals the possibility of transporting fragile goods
 (20 kg capacity) and its observable affordance matches the postcondition pattern.
 David's fast-transport signifier signals the possibility of fast transport (20 kg capacity),
@@ -152,15 +162,17 @@ only recognizes the SHACL equality pattern linked to the observable affordance, 
 [bob] BOB: BODY PUBLISHED at .../bobBody
 [charlie] CHARLIE: BODY PUBLISHED at .../charlieBody
 [david] DAVID: BODY PUBLISHED at .../davidBody
-[bob] BOB: found 2 body resource(s).
+[bob] BOB: discovered 2 peer body resource(s) in this scan.
 [bob] BOB: body=.../charlieBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=true gripper_reach_precondition_satisfied=true
-[bob] BOB: body=.../davidBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=false gripper_reach_precondition_satisfied=false
 [charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered
 ```
 
 Artifact startup log formatting is runtime-dependent; discovery order is
-not guaranteed. Initial Yggdrasil 404s when checking unpublished resources
-are expected.
+not guaranteed. Bob may evaluate David first (and report insufficient evidence),
+but once Charlie qualifies Bob stops scanning and sends one request. If nobody
+qualifies, expect repeated `no suitable collaborator yet; searching again`
+logs at approximately one-second intervals. Initial Yggdrasil 404s when
+checking unpublished resources are expected.
 
 ## Boundaries
 
