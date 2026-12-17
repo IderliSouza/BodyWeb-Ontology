@@ -1,10 +1,16 @@
-# Modeling decisions and limitations (v0.2)
+# Modeling decisions and limitations (v0.3)
 
 ## Semantic distinctions
 
 - A `bw:Body` is the Web embodiment of a `hmas:Agent`, not an agent itself.
   A body specializes `td:Thing`, `hmas:Artifact`, and `hmas:ResourceProfile`.
-- Charlie and David expose transport-oriented signifiers for fragile and fast transport. Signifiers are not physical components; the current ontology does not define a body `hasComponent` assertion.
+- Charlie and David expose transport-oriented signifiers for fragile and fast transport. Signifiers are not physical components. `bw:hasComponent` links a body to a discoverable `bw:BodyComponent`, independently of `bw:hasAbility` and `hmas:exposesSignifier`.
+- `bw:BodyComponent` does not subclass `sosa:System` or `td:Thing`. Individual
+  components may additionally be a `sosa:Sensor`, `sosa:Actuator`,
+  `sosa:System`, or a `td:Thing`; these are independent instance typings.
+  SOSA is referenced, not formally imported.
+- Static 2D coordinates and reach in the warehouse example are scenario-specific
+  `ex:`/`demo:` data, not BodyWeb ontology properties or live measurements.
 - Abilities belong to **bodies** via `bw:hasAbility`. Signifiers are exposed
   through `hmas:exposesSignifier` and signal interaction possibilities.
   `bw:recommendsAbility` names a recommended
@@ -38,7 +44,7 @@
 ## Source and execution boundaries
 
 - `examples/warehouse.ttl` is the static SAMOD design dataset, with Bob,
-  Charlie and David, and 13 maintained competency queries. Scenario 3 describes message submission
+  Charlie and David, and 15 maintained competency queries. Scenario 3 describes message submission
   using distinct WoT action affordances and illustrative form targets; it
   does not add BodyWeb conditions or require new ontology terms.
 - The Docker JaCaMo + Yggdrasil demonstration uses these same three agents:
@@ -51,7 +57,7 @@
 - The native Yggdrasil HTTP join endpoint is disabled. The body artifact
   and Web description are connected by URI, not a native CArtAgO extension.
 - The shared CArtAgO `bodyWebClient` artifact retrieves HTTP RDF and validates
-  context and capacity with Apache Jena SHACL. Body identities and addresses
+  context, capacity and synthetic gripper reach with Apache Jena SHACL. Body identities and addresses
   are configured in `main.jcm`; workspace discovery excludes the observer
   by body URI and keeps scan results separately per observer. The transport
   policy receives the domain vocabulary namespace and task from the agent. Bob discovers candidates via
@@ -60,9 +66,9 @@
   and Charlie logs goal activation. No commitment or actual transport occurs.
   Goal matching recognizes a particular destination-equality pattern rather
   than generalized planning or proof of a future effect.
-- Route accessibility, reachability, priorities, event-driven discovery,
+- Route accessibility, real kinematics and obstacle avoidance, priorities, event-driven discovery,
   generic goal-to-postcondition reasoning, and full imported-OWL consistency
-  are not validated features. The static dataset and live experiment
+  are not validated features. The synthetic 2D gripper reach check requires a component link, documented reach, and same-frame cargo coordinates. The static dataset and live experiment
   should not be conflated.
 - RDF containment is workspace-to-body (`hmas:contains`); the inverse is
   not silently inferred in the static examples.

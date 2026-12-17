@@ -22,11 +22,17 @@ flowchart TB
     end
     subgraph BW["BodyWeb (defined here)"]
       Body["bw:Body"]
+      Component["bw:BodyComponent"]
       Ability["bw:Ability"]
       OA["bw:ObservableAffordance"]
       RC["bw:RecommendedContext"]
       Pre["bw:Precondition"]
       Post["bw:Postcondition"]
+    end
+    subgraph SOSA["SOSA/SSN — optional component types"]
+      Sensor["sosa:Sensor"]
+      Actuator["sosa:Actuator"]
+      System["sosa:System"]
     end
     subgraph SHACL["W3C SHACL (reused)"]
       Node["sh:NodeShape"]
@@ -42,6 +48,11 @@ flowchart TB
     Body -->|"subClassOf"| Thing
     Body -->|"subClassOf"| Art
     Body -->|"subClassOf"| RP
+    Body -->|"bw:hasComponent"| Component
+    Component -.->|"optional rdf:type"| Sensor
+    Component -.->|"optional rdf:type"| Actuator
+    Component -.->|"optional rdf:type"| System
+    Component -.->|"optional rdf:type"| Thing
     Body -->|"bw:hasAbility"| Ability
     Body -->|"hmas:exposesSignifier"| Sig
     Sig -->|"bw:recommendsAbility"| Ability
@@ -67,6 +78,10 @@ flowchart TB
 range. A signifier may signal either kind of interaction possibility, or separate
 affordances of both kinds; it does not assert both types for any one object. Both BodyWeb
 condition properties have only `bw:ObservableAffordance` as their domain.
+Body components are *not* automatically SOSA systems or WoT Things: the
+additional types are asserted only on compatible instances. A component can
+provide evidence for evaluating a precondition without becoming an ability
+or a signifier. Gripper reach in the executable example uses synthetic 2D data.
 WoT interface subtypes are
 shown as vocabulary context, **not** deployed HTTP endpoints in the
 JaCaMo/Yggdrasil experiment. QUDT is a dataset-level integration for
