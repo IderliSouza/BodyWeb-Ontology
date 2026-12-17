@@ -3,6 +3,7 @@
   "use strict";
   const UI = {
     en: {
+      componentUsage: "Using body components: follow bw:hasComponent from bw:Body to bw:BodyComponent. The component may also be a sosa:Actuator, sosa:Sensor, sosa:System or td:Thing, but none is required. Keep bw:hasAbility on the body and hmas:exposesSignifier independent. To check GoodsWithinGripperReach, obtain gripper position, cargo position, common coordinate frame and maximum reach; calculate distance using the application, then validate the resulting precondition evidence with SHACL. Example positions are synthetic, not live sensor data.",
       affordanceDistinction: "A signifier is a perceptible cue that signals an interaction possibility. Observable affordances concern the observable agent's interactions with its environment; WoT interaction affordances concern the observer's interactions with the body. A signifier can signal separate affordances of both kinds. BodyWeb preconditions and postconditions apply only to observable affordances.",
       navOntology: "Ontology", navExternal: "Reused vocabularies", externalHeading: "Reused external terms", externalIntro: "Open a term to see its actual ontology references and warehouse uses, or follow its canonical IRI. No external ontology is copied or redefined.", externalOrigin: "Vocabulary", navDataset: "Warehouse dataset", navSource: "Source on GitHub",
       language: "Language", back: "← Ontology overview", sourceLabel: "Source",
@@ -28,7 +29,7 @@
       navExamples: "Examples",
       navAbout: "About",
       conceptHeading: "BodyWeb Ontology",
-      conceptIntro: "A vocabulary for representing the Web embodiment of autonomous agents, their abilities and signifiers that signal interaction possibilities.",
+      conceptIntro: "A vocabulary for representing the Web embodiment of autonomous agents, their components, abilities and signifiers that signal interaction possibilities.",
       ownClasses: "BodyWeb classes",
       ownProperties: "BodyWeb properties",
       superclasses: "Superclasses",
@@ -68,6 +69,7 @@
       structuralExamples: "Structural examples"
     },
     pt: {
+      componentUsage: "Como utilizar componentes corporais: siga bw:hasComponent de bw:Body para bw:BodyComponent. Um componente também pode ser sosa:Actuator, sosa:Sensor, sosa:System ou td:Thing, mas nenhum desses tipos é obrigatório. bw:hasAbility permanece no corpo, e hmas:exposesSignifier é independente. Para avaliar GoodsWithinGripperReach, obtenha as posições da garra e da carga, o mesmo referencial de coordenadas e o alcance máximo; calcule a distância na aplicação e valide a evidência resultante com SHACL. As posições do exemplo são simuladas, não medições de sensores reais.",
       affordanceDistinction: "Um signifier é uma pista perceptível que sinaliza uma possibilidade de interação. Affordances observáveis dizem respeito às interações do agente observável com o ambiente; affordances de interação WoT dizem respeito às interações do observador com o corpo. Um signifier pode sinalizar affordances distintas dos dois tipos. As pré e pós-condições da BodyWeb aplicam-se apenas às affordances observáveis.",
       navOntology: "Ontologia", navExternal: "Vocabulários reutilizados", externalHeading: "Termos externos reutilizados", externalIntro: "Abra um termo para consultar seus vínculos na ontologia e usos no depósito, ou acesse seu IRI canônico. Nenhuma ontologia externa é copiada ou redefinida.", externalOrigin: "Vocabulário", navDataset: "Dataset do depósito", navSource: "Código no GitHub",
       language: "Idioma", back: "← Visão geral da ontologia", sourceLabel: "Fonte",
@@ -93,7 +95,7 @@
       navExamples: "Exemplos",
       navAbout: "Sobre",
       conceptHeading: "Ontologia BodyWeb",
-      conceptIntro: "Vocabulário para representar a corporeidade de agentes autônomos na Web, suas habilidades e signifiers que sinalizam possibilidades de interação.",
+      conceptIntro: "Vocabulário para representar corpos Web de agentes autônomos, seus componentes, habilidades e signifiers que sinalizam possibilidades de interação.",
       ownClasses: "Classes da BodyWeb",
       ownProperties: "Propriedades da BodyWeb",
       superclasses: "Superclasses",
@@ -133,6 +135,7 @@
       structuralExamples: "Exemplos estruturais"
     },
     fr: {
+      componentUsage: "Pour utiliser les composants corporels : suivez bw:hasComponent de bw:Body à bw:BodyComponent. Un composant peut également être sosa:Actuator, sosa:Sensor, sosa:System ou td:Thing, sans obligation. bw:hasAbility reste associé au corps et hmas:exposesSignifier est indépendant. Pour vérifier GoodsWithinGripperReach, récupérez les positions de la pince et de la cargaison, un référentiel commun et la portée maximale ; calculez la distance dans l’application puis validez la preuve avec SHACL. Les positions illustrées sont simulées, et non des mesures réelles.",
       affordanceDistinction: "Un signifier est un indice perceptible qui signale une possibilité d’interaction. Les affordances observables concernent les interactions de l’agent observable avec son environnement ; les affordances d’interaction WoT concernent les interactions de l’observateur avec le corps. Un signifier peut signaler des affordances distinctes des deux types. Les préconditions et postconditions de BodyWeb s’appliquent uniquement aux affordances observables.",
       navOntology: "Ontologie", navExternal: "Vocabulaires réutilisés", externalHeading: "Termes externes réutilisés", externalIntro: "Ouvrez un terme pour voir ses liens dans l’ontologie et ses usages dans l’entrepôt, ou suivez son IRI canonique. Aucune ontologie externe n’est copiée ni redéfinie.", externalOrigin: "Vocabulaire", navDataset: "Jeu de données de l’entrepôt", navSource: "Code sur GitHub",
       language: "Langue", back: "← Vue d’ensemble de l’ontologie", sourceLabel: "Source",
@@ -158,7 +161,7 @@
       navExamples: "Exemples",
       navAbout: "À propos",
       conceptHeading: "Ontologie BodyWeb",
-      conceptIntro: "Un vocabulaire pour représenter l’incarnation sur le Web des agents autonomes, leurs capacités et les signifiers qui signalent des possibilités d’interaction.",
+      conceptIntro: "Un vocabulaire pour représenter les corps Web des agents autonomes, leurs composants, capacités et signifiers qui signalent des possibilités d’interaction.",
       ownClasses: "Classes de BodyWeb",
       ownProperties: "Propriétés de BodyWeb",
       superclasses: "Superclasses",
@@ -201,6 +204,11 @@
 
   /* Each key is the source English literal (whitespace-normalized). */
   const RDF_TEXT = {
+    "An ontology for describing the Web bodies of autonomous agents, their components, abilities and signifiers that signal interaction possibilities.": {"pt": "Uma ontologia para descrever os corpos Web de agentes autônomos, seus componentes, habilidades e signifiers que sinalizam possibilidades de interação.", "fr": "Une ontologie pour décrire les corps Web des agents autonomes, leurs composants, capacités et signifiers qui signalent des possibilités d’interaction."},
+    "An identifiable constituent part of an agent's body. A component may additionally be described as a SOSA system, sensor or actuator, or as a WoT Thing, when appropriate; none of those types is mandatory. Component data can provide evidence for evaluating observable-affordance preconditions. Components are distinct from abilities and signifiers.": {"pt": "Parte constituinte identificável do corpo de um agente. Um componente pode também ser descrito como sistema, sensor ou atuador SOSA, ou como Thing WoT, quando apropriado; nenhum desses tipos é obrigatório. Seus dados podem fornecer evidências para avaliar pré-condições de affordances observáveis. Componentes são distintos de habilidades e signifiers.", "fr": "Partie constitutive identifiable du corps d’un agent. Un composant peut également être un système, capteur ou actionneur SOSA, ou une Thing WoT, sans obligation. Ses données peuvent fournir des preuves pour vérifier les préconditions des affordances observables. Les composants sont distincts des capacités et des signifiers."},
+    "Links a body to a constituent component that an observer can discover in its RDF description. This is a part-of-body assertion, not an ability, signifier, proof of affordance feasibility or requirement for a particular component ontology.": {"pt": "Associa um corpo a um componente constituinte descoberto em sua descrição RDF. É uma relação parte–todo, não uma habilidade, signifier, prova de viabilidade da affordance nem exigência de uma ontologia específica de componentes.", "fr": "Associe un corps à un composant constitutif découvrable dans sa description RDF. C’est une relation partie–tout, pas une capacité, un signifier, une preuve de faisabilité ni l’obligation d’une ontologie spécifique."},
+    "Body component": {"pt": "Componente corporal", "fr": "Composant corporel"},
+    "has component": {"pt": "possui componente", "fr": "possède un composant"},
     "A SHACL shape describing conditions to be checked before the realization of an interaction represented by an observable affordance.": {"pt": "Uma shape SHACL que descreve condições a verificar antes da realização de uma interação representada por uma affordance observável.", "fr": "Une shape SHACL décrivant les conditions à vérifier avant la réalisation d’une interaction représentée par une affordance observable."},
     "A SHACL shape describing the state expected after the successful realization of an interaction represented by an observable affordance; it does not guarantee realization or success.": {"pt": "Uma shape SHACL que descreve o estado esperado após a realização bem-sucedida de uma interação representada por uma affordance observável; não garante sua realização nem seu sucesso.", "fr": "Une shape SHACL décrivant l’état attendu après la réalisation réussie d’une interaction représentée par une affordance observable ; elle ne garantit ni sa réalisation ni sa réussite."},
     "Associates a signifier with an interaction possibility that it signals. A signifier may signal an ObservableAffordance, a WoT InteractionAffordance, or separate affordances of both kinds. The two classes remain disjoint.": {"pt": "Associa um signifier a uma possibilidade de interação que ele sinaliza. Um signifier pode sinalizar uma ObservableAffordance, uma InteractionAffordance de WoT ou affordances distintas dos dois tipos. As classes permanecem disjuntas.", "fr": "Associe un signifier à une possibilité d’interaction qu’il signale. Un signifier peut signaler une ObservableAffordance, une InteractionAffordance WoT ou des affordances distinctes des deux types. Les deux classes restent disjointes."},

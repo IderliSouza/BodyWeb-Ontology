@@ -106,6 +106,8 @@ class RDFBrowserTests(unittest.TestCase):
             index = (path / "index.html").read_text(encoding="utf-8")
             self.assertIn('id="connections"', index)
             self.assertIn('data-i18n="affordanceDistinction"', index)
+            self.assertIn('data-i18n="componentUsage"', index)
+            self.assertIn("bw:hasComponent", index)
             self.assertIn('resources/' + identifier(URIRef(hmas + "Agent")) + ".html", index)
             after = Graph().parse(ROOT / "ontology/bodyweb.ttl", format="turtle")
             self.assertTrue(before.isomorphic(after))
@@ -140,7 +142,7 @@ class RDFBrowserTests(unittest.TestCase):
             about = (path / "about.html").read_text(encoding="utf-8")
             self.assertIn('data-i18n="ownClasses"', home)
             self.assertIn('data-i18n="ownProperties"', home)
-            self.assertEqual(home.count('class="term-card"><h3><a'), 13)
+            self.assertEqual(home.count('class="term-card"><h3><a'), 15)
             first_card = home.split('class="term-card"><h3><a', 1)[1].split("</h3>", 1)[0]
             self.assertIn("bw:Body", first_card)
             for term in ("rdf:first", "owl:imports", "qudt:numericValue", "sh:minCount",
@@ -152,6 +154,8 @@ class RDFBrowserTests(unittest.TestCase):
                 self.assertIn(term, home)
             self.assertIn("ex:charlie", dataset)
             self.assertIn("ex:SendMessageToCharlie", dataset)
+            self.assertIn("ex:precisionGripper", dataset)
+            self.assertIn("sosa:Actuator", dataset)
             self.assertIn("samod/scenario-03", dataset)
             self.assertNotIn("ex:SendMessageToCharlie", home)
             self.assertNotIn("ex:charlie", about)

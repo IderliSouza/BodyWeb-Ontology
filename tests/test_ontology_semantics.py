@@ -28,6 +28,28 @@ class BodyWebSemantics(unittest.TestCase):
         self.assertIn("manifested by an agent through its body", ability)
         self.assertNotIn("behavior or effect", observable)
 
+    def test_body_components_are_optional_and_not_equivalent_to_sosa_or_wot(self):
+        SOSA = Namespace("http://www.w3.org/ns/sosa/")
+        self.assertIn((BW.hasComponent, RDFS.domain, BW.Body), self.ontology)
+        self.assertIn((BW.hasComponent, RDFS.range, BW.BodyComponent), self.ontology)
+        self.assertFalse(list(self.ontology.objects(BW.BodyComponent, RDFS.subClassOf)))
+        self.assertIn((EX.charlieBody, BW.hasComponent, EX.precisionGripper), self.world)
+        self.assertIn((EX.precisionGripper, RDF.type, BW.BodyComponent), self.world)
+        self.assertIn((EX.precisionGripper, RDF.type, SOSA.Actuator), self.world)
+        self.assertIn((EX.cameraModule, RDF.type, TD.Thing), self.world)
+        self.assertIn((EX.motorizedWheels, RDF.type, BW.BodyComponent), self.world)
+        self.assertNotIn((EX.motorizedWheels, RDF.type, SOSA.System), self.world)
+        self.assertFalse(list(self.world.objects(EX.precisionGripper, BW.hasAbility)))
+
+    def test_reach_precondition_has_component_evidence_and_required_shacl_value(self):
+        self.assertIn((EX.TransportFragileGoods, BW.hasPrecondition, EX.GoodsWithinGripperReach), self.world)
+        self.assertEqual(self.world.value(EX.precisionGripper, EX.coordinateFrame), EX.DockA)
+        self.assertEqual(self.world.value(EX.electronicComponentBoxes, EX.coordinateFrame), EX.DockA)
+        self.assertEqual(float(self.world.value(EX.precisionGripper, EX.maximumReachMeters)), 1.5)
+        self.assertEqual(float(self.world.value(EX.electronicComponentBoxes, EX.positionXMeters)), 0.6)
+        self.assertEqual(float(self.world.value(EX.electronicComponentBoxes, EX.positionYMeters)), 0.8)
+        self.assertTrue(list(self.world.objects(EX.GoodsWithinGripperReach, SH.property)))
+
     def test_disjoint_affordance_kinds(self):
         self.assertIn((BW.ObservableAffordance, OWL.disjointWith,
                        TD.InteractionAffordance), self.ontology)

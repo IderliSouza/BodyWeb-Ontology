@@ -31,6 +31,7 @@ PREFIXES = {
     "owl": str(OWL),
     "sh": "http://www.w3.org/ns/shacl#",
     "qudt": "http://qudt.org/schema/qudt/",
+    "sosa": "http://www.w3.org/ns/sosa/",
     "unit": "http://qudt.org/vocab/unit/",
     "dcterms": "http://purl.org/dc/terms/",
     "xsd": "http://www.w3.org/2001/XMLSchema#",
@@ -424,6 +425,7 @@ def build(output):
     body += '<section id="connections" class="concept-section"><h2 data-i18n="formalRelations">Formal ontology relations</h2>'
     body += ui("formalIntro", "Declared subclass, domain, range and disjointness axioms. An OWL union represents alternatives, not independent domain or range assertions.", "p")
     body += '<div class="card">' + ui("affordanceDistinction", "A signifier is a perceptible cue that signals an interaction possibility. Observable affordances concern the observable agent\'s interactions with its environment; WoT interaction affordances concern the observer\'s interactions with the body. A signifier can signal separate affordances of both kinds. BodyWeb preconditions and postconditions apply only to observable affordances.", "p") + '</div>'
+    body += '<div class="card">' + ui("componentUsage", "Using body components: follow bw:hasComponent from bw:Body to bw:BodyComponent. The component may also be a sosa:Actuator, sosa:Sensor, sosa:System or td:Thing, but none is required. Keep bw:hasAbility on the body and hmas:exposesSignifier independent. To check GoodsWithinGripperReach, obtain gripper position, cargo position, common coordinate frame and maximum reach; calculate distance using the application, then validate the resulting precondition evidence with SHACL. Example positions are synthetic, not live sensor data.", "p") + '</div>'
     body += relation_table(formal, ontology, subjects) + '</section>'
 
     body += '<section id="external" class="concept-section"><h2 data-i18n="coreReuse">Core reused terms</h2>'
