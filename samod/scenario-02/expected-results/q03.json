@@ -14,7 +14,7 @@
         },
         "signifier": {
           "type": "uri",
-          "value": "https://example.org/warehouse/FragileTransportSignifier"
+          "value": "https://example.org/warehouse/PrecisionArmSignifier"
         }
       },
       {
@@ -24,7 +24,7 @@
         },
         "signifier": {
           "type": "uri",
-          "value": "https://example.org/warehouse/FastTransportSignifier"
+          "value": "https://example.org/warehouse/FastWheelsSignifier"
         }
       }
     ]

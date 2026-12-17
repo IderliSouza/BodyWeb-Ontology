@@ -69,7 +69,7 @@ class BodyWebSemantics(unittest.TestCase):
             self.assertIn((instance, RDF.type, SH.NodeShape), self.world)
 
     def test_observable_and_wot_affordances_are_not_confused(self):
-        for affordance in (EX.TransportFragileGoods, EX.CooperativeFragileTransport):
+        for affordance in (EX.CarefulTransport, EX.CooperativeFragileTransport):
             self.assertIn((affordance, RDF.type, BW.ObservableAffordance), self.world)
             self.assertNotIn((affordance, RDF.type, TD.InteractionAffordance), self.world)
             self.assertGreater(len(list(self.world.objects(affordance, BW.hasPrecondition))), 0)
@@ -78,8 +78,8 @@ class BodyWebSemantics(unittest.TestCase):
     def test_agent_message_actions_are_distinct_and_discoverable(self):
         for agent, signifier in (
             ("bob", EX.BobCommunicationSignifier),
-            ("charlie", EX.FragileTransportSignifier),
-            ("david", EX.FastTransportSignifier),
+            ("charlie", EX.PrecisionArmSignifier),
+            ("david", EX.FastWheelsSignifier),
         ):
             body = EX[agent + "Body"]
             action = EX["SendMessageTo" + agent.capitalize()]
@@ -110,10 +110,10 @@ class BodyWebSemantics(unittest.TestCase):
 
     def test_bodies_have_signifiers_and_relevant_q_udt(self):
         self.assertIn((EX.charlieBody, HMAS.exposesSignifier,
-                       EX.FragileTransportSignifier), self.world)
+                       EX.PrecisionArmSignifier), self.world)
         self.assertIn((EX.TransportUpTo20kg, RDF.type, BW.Ability), self.world)
-        self.assertIn((EX.FragileTransportSignifier, BW.signifies,
-                       EX.TransportFragileGoods), self.world)
+        self.assertIn((EX.PrecisionArmSignifier, BW.signifies,
+                       EX.CarefulTransport), self.world)
 
 
 if __name__ == "__main__":

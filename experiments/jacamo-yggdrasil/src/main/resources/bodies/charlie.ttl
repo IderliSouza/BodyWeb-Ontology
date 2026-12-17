@@ -5,6 +5,7 @@
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/charlieBody#> .
 
@@ -18,7 +19,7 @@
     bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
     bw:hasAbility ex:TransportUpTo20kg,
                   ex:GripperPressureControl, ex:TransportSpeedControl ;
-    hmas:exposesSignifier ex:FragileTransportSignifier .
+    hmas:exposesSignifier ex:PrecisionArmSignifier .
 
 ex:TransportUpTo20kg a bw:Ability ;
     demo:payloadCapacity [
@@ -29,10 +30,11 @@ ex:TransportUpTo20kg a bw:Ability ;
 ex:GripperPressureControl a bw:Ability .
 ex:TransportSpeedControl a bw:Ability .
 
-ex:FragileTransportSignifier a hmas:Signifier ;
+ex:PrecisionArmSignifier a hmas:Signifier ;
+    rdfs:label "Precision robotic arm for careful handling"@en ;
     bw:recommendsAbility ex:LogisticSupervisionAbility, ex:CarryingAbility ;
     bw:recommendsContext ex:FragileGoodsAwaitingTransport ;
-    bw:signifies ex:TransportFragileGoods .
+    bw:signifies ex:CarefulTransport .
 
 ex:LogisticSupervisionAbility a bw:Ability .
 ex:CarryingAbility a bw:Ability .
@@ -47,7 +49,7 @@ ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
 # The signifier signals the observable interaction possibility of fragile transport.
 # The observing agent cannot directly invoke it through Charlie's body.
 # Other SAMOD preconditions (route, reach, priority) need real observations.
-ex:TransportFragileGoods a bw:ObservableAffordance ;
+ex:CarefulTransport a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCarryingCapacity ;
     bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces,
                         ex:GoodsRemainUndamaged .

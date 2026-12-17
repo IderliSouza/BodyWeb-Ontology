@@ -5,11 +5,11 @@ flowchart TD
     Bob["ex:bob (hmas:Agent)"]
     Charlie["ex:charlie (hmas:Agent)"]
     Body["ex:charlieBody (bw:Body)"]
-    Sig["ex:FragileTransportSignifier (hmas:Signifier)"]
+    Sig["ex:PrecisionArmSignifier (hmas:Signifier)"]
     Message["ex:SendMessageToCharlie (td:ActionAffordance)"]
     Form["hctl:Form — Charlie's message endpoint"]
     Input["jsonschema:StringSchema"]
-    Transport["ex:TransportFragileGoods (bw:ObservableAffordance)"]
+    Transport["ex:CarefulTransport (bw:ObservableAffordance)"]
     Pre["bw:Precondition"]
     Post["bw:Postcondition"]
 

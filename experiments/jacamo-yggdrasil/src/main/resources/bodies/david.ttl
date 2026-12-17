@@ -5,6 +5,7 @@
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/davidBody#> .
 
@@ -18,7 +19,7 @@
     bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
     bw:hasAbility ex:TransportUpTo20kg,
                   ex:FastRoutePlanning, ex:CarryingAbility ;
-    hmas:exposesSignifier ex:FastTransportSignifier .
+    hmas:exposesSignifier ex:FastWheelsSignifier .
 
 ex:TransportUpTo20kg a bw:Ability ;
     demo:payloadCapacity [
@@ -29,7 +30,8 @@ ex:TransportUpTo20kg a bw:Ability ;
 ex:FastRoutePlanning a bw:Ability .
 ex:CarryingAbility a bw:Ability .
 
-ex:FastTransportSignifier a hmas:Signifier ;
+ex:FastWheelsSignifier a hmas:Signifier ;
+    rdfs:label "High-speed motorized wheels"@en ;
     bw:recommendsContext ex:GoodsAwaitingTransport ;
     bw:signifies ex:FastTransport .
 

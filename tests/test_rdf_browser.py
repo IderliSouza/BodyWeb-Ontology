@@ -81,7 +81,7 @@ class RDFBrowserTests(unittest.TestCase):
             qudt = "http://qudt.org/schema/qudt/"
             for external, expected in (
                 (hmas + "Agent", ("bw:hasBody", "rdfs:domain", "ex:charlie")),
-                (hmas + "exposesSignifier", ("ex:charlieBody", "ex:FragileTransportSignifier")),
+                (hmas + "exposesSignifier", ("ex:charlieBody", "ex:PrecisionArmSignifier")),
                 (td + "InteractionAffordance", ("bw:signifies", "bw:ObservableAffordance", "OR", "ex:SendMessageToCharlie")),
                 (sh + "NodeShape", ("bw:RecommendedContext", "bw:Precondition", "bw:Postcondition")),
                 (sh + "lessThanOrEquals", ("ex:LoadWithinCarryingCapacity", "ex:capacityKg")),
