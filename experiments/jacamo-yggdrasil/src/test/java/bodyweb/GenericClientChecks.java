@@ -19,7 +19,8 @@ public final class GenericClientChecks {
     public static void main(String[] args) throws Exception {
         BodyAddressChecks.main(args);
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        String workspace = "http://127.0.0.1:" + server.getAddress().getPort() + "/workspaces/assembly";
+        String workspace = "http://127.0.0.1:" + server.getAddress().getPort() +
+            "/workspaces/assembly";
         var first = new BodyAddress(workspace, "robot-17");
         var second = new BodyAddress(workspace, "inspect-unit");
         Map<String, String> stored = new ConcurrentHashMap<>();
@@ -28,12 +29,14 @@ public final class GenericClientChecks {
             String path = exchange.getRequestURI().getPath();
             if (exchange.getRequestMethod().equals("POST") && path.endsWith("/artifacts/")) {
                 String slug = exchange.getRequestHeaders().getFirst("Slug");
-                if (!"urn:example:publisher".equals(exchange.getRequestHeaders().getFirst("X-Agent-WebID"))
+                if (!"urn:example:publisher".equals(exchange.getRequestHeaders()
+                    .getFirst("X-Agent-WebID"))
                         || !("robot-17".equals(slug) || "inspect-unit".equals(slug))) {
                     reply(exchange, 400, "Invalid publication headers");
                     return;
                 }
-                stored.put(path + slug, new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                stored.put(path + slug, new String(exchange.getRequestBody().readAllBytes(),
+                    StandardCharsets.UTF_8));
                 posts.incrementAndGet();
                 reply(exchange, 201, "");
             } else if (path.equals("/workspaces/assembly")) {
@@ -41,7 +44,9 @@ public final class GenericClientChecks {
                         + first.bodyUri() + ">, <" + second.bodyUri() + ">, <"
                         + workspace + "/artifacts/fixture> .");
             } else if (path.endsWith("/fixture")) {
-                reply(exchange, 200, "<" + workspace + "/artifacts/fixture> a <https://www.w3.org/2019/wot/td#Thing> .");
+                reply(exchange, 200,
+                    "<" + workspace +
+                    "/artifacts/fixture> a <https://www.w3.org/2019/wot/td#Thing> .");
             } else {
                 String rdf = stored.get(path);
                 reply(exchange, rdf == null ? 404 : 200, rdf == null ? "" : rdf);
@@ -49,13 +54,18 @@ public final class GenericClientChecks {
         });
         server.start();
         try {
-            BodyWebClientArtifact.publishBodyDescription(first, "urn:example:publisher", body(first));
-            BodyWebClientArtifact.publishBodyDescription(second, "urn:example:publisher", body(second));
-            BodyWebClientArtifact.publishBodyDescription(first, "urn:example:publisher", body(first));
+            BodyWebClientArtifact.publishBodyDescription(first, "urn:example:publisher",
+                body(first));
+            BodyWebClientArtifact.publishBodyDescription(second, "urn:example:publisher",
+                body(second));
+            BodyWebClientArtifact.publishBodyDescription(first, "urn:example:publisher",
+                body(first));
             require(posts.get() == 2, "repeat publication must not create another resource");
-            require(BodyWebClientArtifact.discoverBodies(workspace, first.bodyUri()).equals(List.of(second.bodyUri())),
+            require(BodyWebClientArtifact.discoverBodies(workspace, first.bodyUri())
+                .equals(List.of(second.bodyUri())),
                     "discover peer without configured agent names or recipient property");
-            require(BodyWebClientArtifact.discoverBodies(workspace, second.bodyUri()).equals(List.of(first.bodyUri())),
+            require(BodyWebClientArtifact.discoverBodies(workspace, second.bodyUri())
+                .equals(List.of(first.bodyUri())),
                     "exclude the calling body by its URI");
         } finally {
             server.stop(0);
@@ -78,31 +88,42 @@ public final class GenericClientChecks {
                     .replace(oldVocabulary, vocabulary)
                     .replace(oldBase + "workspaces/DockA/artifacts/" + fixture + "Body", bodyUri)
                     .replace(oldBase + "workspaces/DockA", newBase + "workspaces/assembly");
-            var result = TransportAssessment.evaluateObservableAffordances(model(rdf), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
-            require(result.recommendedContextMatches() && result.capacityPreconditionSatisfied(), "recommended context and capacity precondition under alternative IRIs");
-            require(result.destinationPostconditionPatternMatchesGoal() == fixture.equals("charlie"), "destination postcondition pattern under alternative IRIs");
+            var result = TransportAssessment.evaluateObservableAffordances(model(rdf), cargoGraph,
+                bodyUri, cargoUri, destination, vocabulary);
+            require(result.recommendedContextMatches() && result.capacityPreconditionSatisfied(),
+                "recommended context and capacity precondition under alternative IRIs");
+            require(result.destinationPostconditionPatternMatchesGoal() ==
+                fixture.equals("charlie"),
+                "destination postcondition pattern under alternative IRIs");
             require(result.gripperReachPreconditionSatisfied() == fixture.equals("charlie"),
                     "only Charlie publishes the gripper data and linked SHACL precondition");
             if (fixture.equals("charlie")) {
-                require(result.matches(), "reachable cargo enables compatible transport assessment");
+                require(result.matches(),
+                    "reachable cargo enables compatible transport assessment");
                 String fartherCargo = cargo.replace("positionXMeters 0.6", "positionXMeters 6.0");
                 var far = TransportAssessment.evaluateObservableAffordances(
-                        model(rdf), model(fartherCargo), bodyUri, cargoUri, destination, vocabulary);
-                require(!far.gripperReachPreconditionSatisfied() && !far.matches(), "out of reach cargo must fail");
+                        model(rdf), model(fartherCargo), bodyUri, cargoUri, destination,
+                            vocabulary);
+                require(!far.gripperReachPreconditionSatisfied() && !far.matches(),
+                    "out of reach cargo must fail");
                 String noFrame = cargo.replace("coordinateFrame <", "differentFrame <");
                 var unknown = TransportAssessment.evaluateObservableAffordances(
                         model(rdf), model(noFrame), bodyUri, cargoUri, destination, vocabulary);
                 require(!unknown.gripperReachPreconditionSatisfied() && !unknown.matches(),
                         "missing common frame must not count as reachability");
-                String noComponent = rdf.replace("bw:hasComponent ex:precisionGripper, ex:motorizedWheels, ex:cameraModule ;",
+                String noComponent =
+                    rdf.replace("bw:hasComponent ex:precisionGripper, ex:motorizedWheels, ex:cameraModule ;",
                         "bw:hasComponent ex:motorizedWheels, ex:cameraModule ;");
                 var absent = TransportAssessment.evaluateObservableAffordances(
-                        model(noComponent), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
-                require(!absent.gripperReachPreconditionSatisfied(), "component must be discoverable through bw:hasComponent");
+                        model(noComponent), cargoGraph, bodyUri, cargoUri, destination,
+                            vocabulary);
+                require(!absent.gripperReachPreconditionSatisfied(),
+                    "component must be discoverable through bw:hasComponent");
                 String inferredType = rdf.replace("a bw:BodyComponent, sosa:Actuator",
                         "a sosa:Actuator");
                 var inferred = TransportAssessment.evaluateObservableAffordances(
-                        model(inferredType), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
+                        model(inferredType), cargoGraph, bodyUri, cargoUri, destination,
+                            vocabulary);
                 require(inferred.gripperReachPreconditionSatisfied(),
                         "the hasComponent link suffices without materialized BodyComponent rdf:type");
             }
@@ -112,11 +133,13 @@ public final class GenericClientChecks {
 
     private static String body(BodyAddress address) {
         return "<" + address.bodyUri() + "> a <https://w3id.org/bodyWeb/Body> .\n"
-                + "<" + address.bodyUri() + "#agent> <https://w3id.org/bodyWeb/hasBody> <" + address.bodyUri() + "> .";
+                + "<" + address.bodyUri() + "#agent> <https://w3id.org/bodyWeb/hasBody> <" +
+                    address.bodyUri() + "> .";
     }
 
     private static Model model(String turtle) {
-        return ModelFactory.createDefaultModel().read(new java.io.StringReader(turtle), null, "TURTLE");
+        return ModelFactory.createDefaultModel().read(new java.io.StringReader(turtle), null,
+            "TURTLE");
     }
 
     private static void reply(HttpExchange exchange, int code, String text) throws IOException {
