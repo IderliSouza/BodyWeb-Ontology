@@ -361,9 +361,11 @@ def build(output):
         outgoing = sorted(merged.predicate_objects(subject), key=lambda x: (short(x[0]), short(x[1])))
         body = '<p><a data-i18n="back" href="../index.html">← Ontology overview</a></p><h1>' + escape(title) + '</h1>'
         # Canonical IRI is displayed as text; use the local browser for navigation.
-        body += '<p class="iri">' + escape(str(subject)) + '</p>'
+        # Display the canonical RDF identifier, but navigate to the browser page.
         if isinstance(subject, URIRef) and str(subject).startswith(PREFIXES["bw"]):
-            body += '<p class="source-link"><a href="../index.html">Browse BodyWeb documentation</a></p>'
+            body += '<p class="iri"><a href="../index.html">' + escape(str(subject)) + '</a></p>'
+        else:
+            body += '<p class="iri">' + escape(str(subject)) + '</p>'
         if is_concept:
             body += '<p class="definition">' + literal_description(ontology, subject) + '</p>'
         elif subject in external:
@@ -481,8 +483,7 @@ def build(output):
     # Header metadata and external dependencies are kept off the conceptual landing page.
     about = '<h1 data-i18n="navAbout">About the ontology</h1>'
     about += '<p class="definition">' + literal_description(ontology, ontology_iri) + '</p>'
-    about += '<p class="iri">' + escape(str(ontology_iri)) + '</p>'
-    about += '<p class="source-link"><a href="index.html">Open BodyWeb RDF Browser</a></p>'
+    about += '<p class="iri"><a href="index.html">' + escape(str(ontology_iri)) + '</a></p>'
     version = ontology.value(ontology_iri, OWL.versionInfo)
     if version:
         about += '<p>' + ui("version", "Version") + ': ' + escape(str(version)) + '</p>'
