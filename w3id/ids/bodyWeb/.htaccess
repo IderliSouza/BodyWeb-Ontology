@@ -1,0 +1,7 @@
+# Proposed w3id.org configuration for https://w3id.org/bodyWeb/
+# Submit this file as ids/bodyWeb/.htaccess in perma-id/w3id.org.
+# These redirects preserve canonical ontology IRIs while serving human-readable pages.
+RewriteEngine On
+
+RewriteRule ^$ https://iderlisouza.github.io/BodyWeb-Ontology/ [R=303,L]
+RewriteRule ^([A-Za-z][A-Za-z0-9]*)/?$ https://iderlisouza.github.io/BodyWeb-Ontology/resources/bw-$1.html [R=303,L]
