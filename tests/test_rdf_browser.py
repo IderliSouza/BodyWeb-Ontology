@@ -142,7 +142,7 @@ class RDFBrowserTests(unittest.TestCase):
             about = (path / "about.html").read_text(encoding="utf-8")
             self.assertIn('data-i18n="ownClasses"', home)
             self.assertIn('data-i18n="ownProperties"', home)
-            self.assertEqual(home.count('class="term-card"><h3><a'), 15)
+            self.assertEqual(home.count('class="term-card" id="'), 15)
             first_card = home.split('class="term-card"><h3><a', 1)[1].split("</h3>", 1)[0]
             self.assertIn("bw:Body", first_card)
             for term in ("rdf:first", "owl:imports", "qudt:numericValue", "sh:minCount",
