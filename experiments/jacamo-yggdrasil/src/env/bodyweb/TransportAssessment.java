@@ -15,25 +15,26 @@ final class TransportAssessment {
     private static final String QUDT = "http://qudt.org/schema/qudt/";
 
     record Result(boolean recommendedContextMatches, boolean capacityPreconditionSatisfied,
-                  boolean destinationPostconditionPatternMatchesGoal) {
+                  boolean destinationPostconditionPatternMatchesGoal, boolean routePreconditionSatisfied) {
         boolean matches() {
             return recommendedContextMatches && capacityPreconditionSatisfied
-                    && destinationPostconditionPatternMatchesGoal;
+                    && destinationPostconditionPatternMatchesGoal && routePreconditionSatisfied;
         }
         int score() {
             return (recommendedContextMatches ? 1 : 0)
                     + (capacityPreconditionSatisfied ? 1 : 0)
-                    + (destinationPostconditionPatternMatchesGoal ? 1 : 0);
+                    + (destinationPostconditionPatternMatchesGoal ? 1 : 0)
+                    + (routePreconditionSatisfied ? 1 : 0);
         }
     }
 
-    static Result evaluateObservableAffordances(Model bodyGraph, Model cargoGraph, String bodyUri, String cargoUri,
-                           String destinationUri, String vocabulary) {
+    static Result evaluateObservableAffordances(Model bodyGraph, Model cargoGraph, Model sourceWorkspaceGraph,
+                           String bodyUri, String cargoUri, String destinationUri, String vocabulary) {
         Model data = ModelFactory.createDefaultModel().add(bodyGraph).add(cargoGraph);
         Resource body = data.createResource(bodyUri);
         Resource cargo = data.createResource(cargoUri);
         Resource destination = data.createResource(destinationUri);
-        Result best = new Result(false, false, false);
+        Result best = new Result(false, false, false, false);
 
         StmtIterator signifiers = bodyGraph.listStatements(body, p(HMAS + "exposesSignifier"), (RDFNode) null);
         while (signifiers.hasNext()) {
@@ -57,7 +58,10 @@ final class TransportAssessment {
                 boolean capacityPreconditionSatisfied = satisfiesCapacityPrecondition(
                         bodyGraph, cargoGraph, data, body, cargo, destination, observableAffordance, vocabulary);
                 // Keep the recommended context and conditions of one signaled observable affordance together.
-                Result current = new Result(recommendedContextMatches, capacityPreconditionSatisfied, destinationPostconditionPatternMatchesGoal);
+                boolean routePreconditionSatisfied = satisfiesRoutePrecondition(
+                        bodyGraph, sourceWorkspaceGraph, body, destination, observableAffordance, vocabulary);
+                Result current = new Result(recommendedContextMatches, capacityPreconditionSatisfied,
+                        destinationPostconditionPatternMatchesGoal, routePreconditionSatisfied);
                 if (current.matches()) return current;
                 if (current.score() > best.score()) best = current;
             }
@@ -102,7 +106,8 @@ final class TransportAssessment {
             while (preconditions.hasNext()) {
                 RDFNode preconditionNode = preconditions.nextStatement().getObject();
                 if (!preconditionNode.isResource()) continue;
-                // Validate only the capacity precondition; route/priority etc. need other data.
+                // Capacity is evaluated here; the route shape is evaluated separately.
+                // Gripper reach remains unknown until geometric data is available.
                 StmtIterator rules = graph.listStatements(preconditionNode.asResource(), p(SH + "property"), (RDFNode) null);
                 while (rules.hasNext()) {
                     RDFNode rule = rules.nextStatement().getObject();
@@ -114,6 +119,37 @@ final class TransportAssessment {
                 }
             }
         }
+        return false;
+    }
+
+    /**
+     * Workspace containment alone is not a route. Evaluate the route shape
+     * only against an explicit directed source-to-destination RDF link.
+     */
+    private static boolean satisfiesRoutePrecondition(Model graph, Model workspaceGraph,
+            Resource body, Resource destination, Resource observableAffordance, String vocabulary) {
+        Statement location = graph.getProperty(body, p(BW + "hasLocation"));
+        if (location == null || !location.getObject().isURIResource()) return false;
+        Resource source = location.getResource();
+        if (!workspaceGraph.contains(source, p(vocabulary + "routeAvailableTo"), destination)) return false;
+        StmtIterator preconditions = graph.listStatements(observableAffordance, p(BW + "hasPrecondition"), (RDFNode) null);
+        while (preconditions.hasNext()) {
+            RDFNode candidate = preconditions.nextStatement().getObject();
+            if (!candidate.isResource()) continue;
+            Resource shape = candidate.asResource();
+            StmtIterator rules = graph.listStatements(shape, p(SH + "property"), (RDFNode) null);
+            while (rules.hasNext()) {
+                RDFNode rule = rules.nextStatement().getObject();
+                if (rule.isResource() && graph.contains(rule.asResource(), p(SH + "path"),
+                        graph.createResource(vocabulary + "routeAvailable"))) {
+                    Model assessment = ModelFactory.createDefaultModel().add(workspaceGraph);
+                    Resource focus = assessment.createResource("urn:bodyweb:route-assessment:" + java.util.UUID.randomUUID());
+                    assessment.add(focus, p(vocabulary + "routeAvailable"), assessment.createTypedLiteral(true));
+                    return conformsToShape(assessment, graph, shape, focus);
+                }
+            }
+        }
+        // No route precondition (or no route evidence) means not verified.
         return false;
     }
 

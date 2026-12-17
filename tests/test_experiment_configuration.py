@@ -25,7 +25,7 @@ class ExperimentConfigurationTest(unittest.TestCase):
             "publishBody": 1,
             "discoverBodiesInWorkspace": 3,
             "discoveredBodyAt": 3,
-            "assessObservableTransportAffordances": 7,
+            "assessObservableTransportAffordances": 8,
             "resolveJasonRecipientForBody": 3,
         }
         self.assertEqual(operations, expected)

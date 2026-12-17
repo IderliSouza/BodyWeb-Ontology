@@ -70,15 +70,33 @@ public final class GenericClientChecks {
         String cargo = Files.readString(Path.of("yggdrasil/data/box.ttl"))
                 .replace(oldVocabulary, vocabulary).replace(oldBase + "workspaces/DockA/artifacts/box01", cargoUri);
         Model cargoGraph = model(cargo);
+        Model routeGraph = ModelFactory.createDefaultModel();
+        routeGraph.add(routeGraph.createResource(newBase + "workspaces/assembly"),
+                BodyWebClientArtifact.p(vocabulary + "routeAvailableTo"), routeGraph.createResource(destination));
         for (String fixture : List.of("charlie", "david")) {
             String bodyUri = newBase + "workspaces/assembly/artifacts/unit-" + fixture;
             String rdf = Files.readString(Path.of("src/main/resources/bodies/" + fixture + ".ttl"))
                     .replace(oldVocabulary, vocabulary)
                     .replace(oldBase + "workspaces/DockA/artifacts/" + fixture + "Body", bodyUri)
                     .replace(oldBase + "workspaces/DockA", newBase + "workspaces/assembly");
-            var result = TransportAssessment.evaluateObservableAffordances(model(rdf), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
+            var result = TransportAssessment.evaluateObservableAffordances(model(rdf), cargoGraph, routeGraph, bodyUri, cargoUri, destination, vocabulary);
             require(result.recommendedContextMatches() && result.capacityPreconditionSatisfied(), "recommended context and capacity precondition under alternative IRIs");
             require(result.destinationPostconditionPatternMatchesGoal() == fixture.equals("charlie"), "destination postcondition pattern under alternative IRIs");
+            require(result.routePreconditionSatisfied() == fixture.equals("charlie"), "route shape belongs to observable affordance");
+            if (fixture.equals("charlie")) {
+                require(result.matches(), "explicit source-to-destination route allows selection");
+                var absentRoute = TransportAssessment.evaluateObservableAffordances(
+                        model(rdf), cargoGraph, ModelFactory.createDefaultModel(), bodyUri, cargoUri, destination, vocabulary);
+                require(!absentRoute.routePreconditionSatisfied() && !absentRoute.matches(),
+                        "missing workspace route must block selection");
+                Model wrongDestination = ModelFactory.createDefaultModel();
+                wrongDestination.add(wrongDestination.createResource(newBase + "workspaces/assembly"),
+                        BodyWebClientArtifact.p(vocabulary + "routeAvailableTo"),
+                        wrongDestination.createResource(newBase + "workspaces/another-destination"));
+                var wrongRoute = TransportAssessment.evaluateObservableAffordances(
+                        model(rdf), cargoGraph, wrongDestination, bodyUri, cargoUri, destination, vocabulary);
+                require(!wrongRoute.routePreconditionSatisfied(), "route to another destination is insufficient");
+            }
         }
         System.out.println("PASS: independent HTTP publication, discovery and transport assessment with alternative resource identities.");
     }
