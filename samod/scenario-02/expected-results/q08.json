@@ -1,21 +1,15 @@
 {
   "head": {
     "vars": [
-      "postcondition"
+      "context"
     ]
   },
   "results": {
     "bindings": [
       {
-        "postcondition": {
+        "context": {
           "type": "uri",
-          "value": "https://example.org/warehouse/GoodsTransferredBetweenWorkspaces"
-        }
-      },
-      {
-        "postcondition": {
-          "type": "uri",
-          "value": "https://example.org/warehouse/GoodsRemainUndamaged"
+          "value": "https://example.org/warehouse/FragileGoodsAwaitingTransport"
         }
       }
     ]

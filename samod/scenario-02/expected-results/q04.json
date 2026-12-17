@@ -1,21 +1,38 @@
 {
   "head": {
     "vars": [
-      "ability"
+      "component",
+      "frame",
+      "x",
+      "y",
+      "reach"
     ]
   },
   "results": {
     "bindings": [
       {
-        "ability": {
+        "component": {
           "type": "uri",
-          "value": "https://example.org/warehouse/LogisticSupervisionAbility"
-        }
-      },
-      {
-        "ability": {
+          "value": "https://example.org/warehouse/precisionGripper"
+        },
+        "frame": {
           "type": "uri",
-          "value": "https://example.org/warehouse/CarryingAbility"
+          "value": "https://example.org/warehouse/DockA"
+        },
+        "x": {
+          "type": "literal",
+          "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+          "value": "0.0"
+        },
+        "y": {
+          "type": "literal",
+          "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+          "value": "0.0"
+        },
+        "reach": {
+          "type": "literal",
+          "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+          "value": "1.5"
         }
       }
     ]

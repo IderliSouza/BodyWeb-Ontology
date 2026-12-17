@@ -133,9 +133,9 @@ against competency questions.
   [Scenario 3](samod/scenario-03/diagram.md)
 
 Each competency question is provided as a SPARQL `.rq` query alongside
-expected JSON bindings. The revised Q6 distinguishes
-`bw:ObservableAffordance` from a WoT interface, and Q7–Q8 retrieve the
-linked SHACL conditions. Scenario 3's Q1 retrieves the interaction affordance
+expected JSON bindings. The revised Scenario 2 Q9 distinguishes
+`bw:ObservableAffordance` from a WoT interface, while Q10–Q11 retrieve the
+linked SHACL preconditions and postconditions. Scenario 3's Q1 retrieves the interaction affordance
 for sending a message, its invocation target and input type.
 
 ## Ontology and SAMOD validation

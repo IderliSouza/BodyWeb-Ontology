@@ -1,27 +1,39 @@
 {
   "head": {
     "vars": [
-      "component"
+      "precondition"
     ]
   },
   "results": {
     "bindings": [
       {
-        "component": {
+        "precondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/cameraModule"
+          "value": "https://example.org/warehouse/LoadWithinCarryingCapacity"
         }
       },
       {
-        "component": {
+        "precondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/motorizedWheels"
+          "value": "https://example.org/warehouse/GoodsWithinGripperReach"
         }
       },
       {
-        "component": {
+        "precondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/precisionGripper"
+          "value": "https://example.org/warehouse/RouteBetweenWorkspacesAvailable"
+        }
+      },
+      {
+        "precondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/NoConflictingHigherPriorityTask"
+        }
+      },
+      {
+        "precondition": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/CooperatingAgentAvailable"
         }
       }
     ]

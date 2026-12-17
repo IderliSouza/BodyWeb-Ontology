@@ -1,15 +1,30 @@
 {
   "head": {
     "vars": [
-      "context"
+      "agent",
+      "signifier"
     ]
   },
   "results": {
     "bindings": [
       {
-        "context": {
+        "agent": {
           "type": "uri",
-          "value": "https://example.org/warehouse/FragileGoodsAwaitingTransport"
+          "value": "https://example.org/warehouse/charlie"
+        },
+        "signifier": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/FragileTransportSignifier"
+        }
+      },
+      {
+        "agent": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/david"
+        },
+        "signifier": {
+          "type": "uri",
+          "value": "https://example.org/warehouse/FastTransportSignifier"
         }
       }
     ]

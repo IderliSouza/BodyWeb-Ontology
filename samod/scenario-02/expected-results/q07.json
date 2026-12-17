@@ -1,39 +1,15 @@
 {
   "head": {
     "vars": [
-      "precondition"
+      "ability"
     ]
   },
   "results": {
     "bindings": [
       {
-        "precondition": {
+        "ability": {
           "type": "uri",
-          "value": "https://example.org/warehouse/LoadWithinCarryingCapacity"
-        }
-      },
-      {
-        "precondition": {
-          "type": "uri",
-          "value": "https://example.org/warehouse/GoodsWithinGripperReach"
-        }
-      },
-      {
-        "precondition": {
-          "type": "uri",
-          "value": "https://example.org/warehouse/RouteBetweenWorkspacesAvailable"
-        }
-      },
-      {
-        "precondition": {
-          "type": "uri",
-          "value": "https://example.org/warehouse/NoConflictingHigherPriorityTask"
-        }
-      },
-      {
-        "precondition": {
-          "type": "uri",
-          "value": "https://example.org/warehouse/CooperatingAgentAvailable"
+          "value": "https://example.org/warehouse/LogisticSupervisionAbility"
         }
       }
     ]
