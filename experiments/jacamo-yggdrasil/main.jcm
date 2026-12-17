@@ -16,8 +16,11 @@ mas bodyweb_demo {
 
     workspace local {
         artifact bodyWebClient: bodyweb.BodyWebClientArtifact
-        artifact bobBody: bodyweb.BodyArtifact("http://localhost:8080/workspaces/DockA", "bobBody", "/bodies/bob.ttl", "urn:bodyweb:agent:bob")
-        artifact charlieBody: bodyweb.BodyArtifact("http://localhost:8080/workspaces/DockA", "charlieBody", "/bodies/charlie.ttl", "urn:bodyweb:agent:charlie")
-        artifact davidBody: bodyweb.BodyArtifact("http://localhost:8080/workspaces/DockA", "davidBody", "/bodies/david.ttl", "urn:bodyweb:agent:david")
+        artifact bobBody: bodyweb.BodyArtifact("http://localhost:8080/workspaces/DockA", "bobBody",
+            "/bodies/bob.ttl", "urn:bodyweb:agent:bob")
+        artifact charlieBody: bodyweb.BodyArtifact("http://localhost:8080/workspaces/DockA",
+            "charlieBody", "/bodies/charlie.ttl", "urn:bodyweb:agent:charlie")
+        artifact davidBody: bodyweb.BodyArtifact("http://localhost:8080/workspaces/DockA",
+            "davidBody", "/bodies/david.ttl", "urn:bodyweb:agent:david")
     }
 }
