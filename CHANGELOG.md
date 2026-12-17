@@ -1,3 +1,9 @@
+## Unreleased — transport component signifier naming
+
+- Rename Charlie's `FragileTransportSignifier` to `PrecisionArmSignifier` and David's `FastTransportSignifier` to `FastWheelsSignifier`, communicating precision-arm and high-speed-wheel body features while retaining one signifier per body.
+- Rename Charlie's observable affordance `TransportFragileGoods` to `CarefulTransport`; preserve the existing cooperative observable affordance, message `td:InteractionAffordance` links, SHACL conditions, and Jason transport request.
+- Align SAMOD queries, expected results, RDF datasets, runtime bodies, documentation, and identifier-specific tests.
+
 # Changelog
 
 ## Experiment terminology alignment
