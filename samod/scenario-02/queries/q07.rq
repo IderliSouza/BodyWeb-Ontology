@@ -1,7 +1,7 @@
 PREFIX ex: <https://example.org/warehouse/>
 PREFIX bw: <https://w3id.org/bodyWeb/>
 SELECT DISTINCT ?precondition WHERE {
-  ex:PrecisionArmSignifier bw:signifies ?affordance .
+  ex:FragileTransportSignifier bw:signifies ?affordance .
   ?affordance a bw:ObservableAffordance ;
               bw:hasPrecondition ?precondition .
 } ORDER BY ?precondition

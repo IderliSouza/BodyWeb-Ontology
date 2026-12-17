@@ -1,3 +1,8 @@
+## Unreleased — restored transport-oriented signifiers
+
+- Restore `FragileTransportSignifier`, `FastTransportSignifier`, and `TransportFragileGoods` across the model examples, documentation, queries and tests. Component structure is not asserted by signifiers; no `hasComponent` relationship has been added.
+- Preserve later fixes to CI, Docker, tests and runtime transport assessment.
+
 ## Unreleased — transport component signifier naming
 
 - Rename Charlie's `FragileTransportSignifier` to `PrecisionArmSignifier` and David's `FastTransportSignifier` to `FastWheelsSignifier`, communicating precision-arm and high-speed-wheel body features while retaining one signifier per body.
