@@ -4,7 +4,19 @@ WORKDIR /workspace
 COPY --chown=gradle:gradle build.gradle settings.gradle ./
 COPY --chown=gradle:gradle src/ ./src/
 COPY --chown=gradle:gradle main.jcm ./
-RUN gradle --no-daemon classes copyRuntimeDeps
+# Maven Central or upstream dependency mirrors may intermittently reset TLS connections.
+# Retry transient resolution failures without changing TLS security settings.
+RUN set -eu; \
+    attempt=1; \
+    until gradle --no-daemon classes copyRuntimeDeps; do \
+      if [ "$attempt" -ge 3 ]; then \
+        echo "Gradle build failed after 3 attempts." >&2; \
+        exit 1; \
+      fi; \
+      echo "Gradle build failed (attempt $attempt/3); retrying dependency resolution..." >&2; \
+      attempt=$((attempt + 1)); \
+      sleep 10; \
+    done
 
 # Runtime doesn't need Gradle or the Java compiler.
 FROM eclipse-temurin:21-jre
