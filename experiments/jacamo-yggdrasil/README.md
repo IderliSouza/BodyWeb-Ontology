@@ -83,6 +83,12 @@ blank nodes), so extra or missing triples cause publication to fail.
 The following relationships belong **only to RDF**, not Java fields:
 - `bw:hasBody` links the `hmas:Agent` resource to its `bw:Body`.
 - `bw:hasLocation` links the body to DockA (an `hmas:Workspace`).
+- `bw:hasComponent` links the body to its components. Charlie publishes a
+  precision gripper (`bw:BodyComponent, sosa:Actuator`), a camera
+  (`bw:BodyComponent, sosa:Sensor, td:Thing`) and plain motorized wheels.
+  David also publishes a Web-described wheel drive (`bw:BodyComponent, td:Thing`).
+  These descriptions are in body RDF fragments; there is no separate
+  HTTP component endpoint in this demonstration.
 - `bw:hasAbility` associates a body with an ability manifested by its agent.
 - `hmas:exposesSignifier` links a body to a signifier that signals interaction possibilities.
 - `bw:signifies` links each signifier to the interaction possibility it signals
@@ -104,11 +110,20 @@ The operations are `publishBody` (on each BodyArtifact),
 `discoverBodiesInWorkspace` and `discoveredBodyAt` (body discovery),
 `assessObservableTransportAffordances` (scenario-specific assessment), and
 `resolveJasonRecipientForBody` (demo-specific communication routing). The
-assessment returns recommended-context relevance, the capacity precondition
-result, and compatibility of the destination postcondition pattern with the
-private goal. It does not evaluate every condition or establish success.
+assessment returns recommended-context relevance, the capacity and
+component-derived reach precondition results, and destination postcondition
+pattern compatibility. It does not validate all scenario preconditions,
+particularly route and priority constraints, or establish success.
 
 ## Scenario
+
+Reach assessment follows `bw:hasComponent`, reads the gripper's simulated
+position (0.0, 0.0) metres and maximum reach (1.5 m), then reads cargo
+position (0.6, 0.8) metres in the *same DockA coordinate frame*.
+The resulting 1.0 m distance satisfies the `GoodsWithinGripperReach` SHACL
+shape. Without the component link, same coordinate frame or adequate reach,
+Bob must not mark the precondition satisfied. This is a **static geometry
+fixture**, not sensor polling, real kinematics or obstacle detection.
 
 DockA starts with only `box01`, one 15 kg fragile shipment item from the
 SAMOD warehouse scenario. ZoneB is Bob's intended destination. Body RDF
@@ -138,8 +153,8 @@ only recognizes the SHACL equality pattern linked to the observable affordance, 
 [charlie] CHARLIE: BODY PUBLISHED at .../charlieBody
 [david] DAVID: BODY PUBLISHED at .../davidBody
 [bob] BOB: found 2 body resource(s).
-[bob] BOB: body=.../charlieBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=true
-[bob] BOB: body=.../davidBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=false
+[bob] BOB: body=.../charlieBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=true gripper_reach_precondition_satisfied=true
+[bob] BOB: body=.../davidBody recommended_context_matches=true capacity_precondition_satisfied=true destination_postcondition_pattern_matches_goal=false gripper_reach_precondition_satisfied=false
 [charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered
 ```
 
@@ -161,9 +176,10 @@ endpoint. The CArtAgO artifact and the Yggdrasil HTTP resource are
 body extension. The Yggdrasil Web resource is an RDF projection, not a
 second independent Java data model.
 
-This is still a minimal SHACL/BDI collaboration example: no route,
-reachability or priority validation, no generic Web affordance invocation,
-and no cargo transport. `localhost:8080` works across the two Docker
+This is still a minimal SHACL/BDI collaboration example: synthetic 2D
+reachability is checked, but not route availability, priority conditions,
+real-world reachability, path planning, or obstacles. No generic Web affordance
+is invoked and no physical cargo transport occurs. `localhost:8080` works across the two Docker
 services only because JaCaMo shares Yggdrasil's network namespace;
 other hosts need an accessible public base URI.
 
