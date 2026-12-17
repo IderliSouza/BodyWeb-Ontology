@@ -95,6 +95,15 @@ details table { margin-bottom:.3rem; }
 """
 
 def identifier(term):
+    # Stable, readable BodyWeb term pages support w3id.org redirects.
+    # Preserve hashed identifiers for anonymous and external RDF resources.
+    if isinstance(term, URIRef):
+        iri = str(term)
+        namespace = PREFIXES["bw"]
+        if iri.startswith(namespace):
+            local = iri[len(namespace):]
+            if local and local[0].isalpha() and local.isalnum() and local.isascii():
+                return "bw-" + local
     return sha256(term.n3().encode("utf-8")).hexdigest()[:20]
 
 
