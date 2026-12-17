@@ -8,7 +8,15 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "-H", "Accept: text/turtle", "http://localhost:8080/workspaces/DockA"]
+      test:
+        - "CMD"
+        - "curl"
+        - "--fail"
+        - "--silent"
+        - "--show-error"
+        - "-H"
+        - "Accept: text/turtle"
+        - "http://localhost:8080/workspaces/DockA"
       interval: 5s
       timeout: 5s
       retries: 36
