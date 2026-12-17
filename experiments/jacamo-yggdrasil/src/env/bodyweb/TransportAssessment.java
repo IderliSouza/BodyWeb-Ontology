@@ -14,13 +14,15 @@ import static bodyweb.BodyWebClientArtifact.*;
 final class TransportAssessment {
     private static final String QUDT = "http://qudt.org/schema/qudt/";
 
-    record Result(boolean recommendedContextMatches, boolean capacityPreconditionSatisfied,
-                  boolean destinationPostconditionPatternMatchesGoal, boolean
-                      gripperReachPreconditionSatisfied) {
+    record Result(
+            boolean recommendedContextMatches,
+            boolean capacityPreconditionSatisfied,
+            boolean destinationPostconditionPatternMatchesGoal,
+            boolean gripperReachPreconditionSatisfied) {
         boolean matches() {
             return recommendedContextMatches && capacityPreconditionSatisfied
                     && destinationPostconditionPatternMatchesGoal
-                        && gripperReachPreconditionSatisfied;
+                    && gripperReachPreconditionSatisfied;
         }
         int score() {
             return (recommendedContextMatches ? 1 : 0)
@@ -30,9 +32,9 @@ final class TransportAssessment {
         }
     }
 
-    static Result evaluateObservableAffordances(Model bodyGraph, Model cargoGraph, String bodyUri,
-        String cargoUri,
-                           String destinationUri, String vocabulary) {
+    static Result evaluateObservableAffordances(
+            Model bodyGraph, Model cargoGraph, String bodyUri,
+            String cargoUri, String destinationUri, String vocabulary) {
         Model data = ModelFactory.createDefaultModel().add(bodyGraph).add(cargoGraph);
         Resource body = data.createResource(bodyUri);
         Resource cargo = data.createResource(cargoUri);
@@ -49,7 +51,7 @@ final class TransportAssessment {
                 p(BW + "recommendsContext"));
             boolean recommendedContextMatches = recommendedContext != null
                 && recommendedContext.getObject().isResource()
-                    && conformsToShape(data, bodyGraph, recommendedContext.getResource(), cargo);
+                && conformsToShape(data, bodyGraph, recommendedContext.getResource(), cargo);
             StmtIterator signaledAffordances = bodyGraph.listStatements(signifier,
                 p(BW + "signifies"), (RDFNode) null);
             while (signaledAffordances.hasNext()) {
