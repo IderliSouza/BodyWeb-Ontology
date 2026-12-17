@@ -1,5 +1,5 @@
 PREFIX ex: <https://example.org/warehouse/>
-PREFIX bw: <https://w3id.org/bodyWeb/>
+PREFIX bw: <https://iderlisouza.github.io/BodyWeb-Ontology/#>
 SELECT DISTINCT ?component WHERE {
   ex:charlieBody bw:hasComponent ?component .
 } ORDER BY ?component
