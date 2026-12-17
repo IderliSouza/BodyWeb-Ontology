@@ -74,8 +74,7 @@ ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
 # with the environment, not a directly invocable Web operation on its body.
 ex:CarefulTransport a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCarryingCapacity,
-        ex:GoodsWithinGripperReach, ex:RouteBetweenWorkspacesAvailable,
-        ex:NoConflictingHigherPriorityTask ;
+        ex:GoodsWithinGripperReach, ex:RouteBetweenWorkspacesAvailable ;
     bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces, ex:GoodsRemainUndamaged .
 ex:CooperativeFragileTransport a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCarryingCapacity,
