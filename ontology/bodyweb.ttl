@@ -1,4 +1,4 @@
-@base <https://iderlisouza.github.io/BodyWeb-Ontology/#> .
+@base <https://iderlisouza.github.io/BodyWeb-Ontology/> .
 @prefix bw: <https://iderlisouza.github.io/BodyWeb-Ontology/#> .
 @prefix hmas: <https://purl.org/hmas/> .
 @prefix td: <https://www.w3.org/2019/wot/td#> .
