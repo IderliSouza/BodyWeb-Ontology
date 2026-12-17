@@ -17,9 +17,12 @@
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "david" ;
     bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
+    bw:hasComponent ex:davidWheelDrive ;
     bw:hasAbility ex:TransportUpTo20kg,
                   ex:FastRoutePlanning, ex:CarryingAbility ;
     hmas:exposesSignifier ex:FastTransportSignifier .
+
+ex:davidWheelDrive a bw:BodyComponent, td:Thing .
 
 ex:TransportUpTo20kg a bw:Ability ;
     demo:payloadCapacity [

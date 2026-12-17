@@ -4,6 +4,9 @@
 @prefix unit: <http://qudt.org/vocab/unit/> .
 <http://localhost:8080/workspaces/DockA/artifacts/box01>
   a td:Thing, demo:FragileGoods ;
+  # Synthetic coordinates in the DockA frame, for reproducible testing.
+  demo:coordinateFrame <http://localhost:8080/workspaces/DockA> ;
+  demo:positionXMeters 0.6 ; demo:positionYMeters 0.8 ;
   demo:awaitingTransport true ;
   demo:undamaged true ;
   demo:mass [ a qudt:QuantityValue ;

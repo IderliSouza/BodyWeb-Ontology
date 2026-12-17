@@ -20,6 +20,12 @@ demo:destination a owl:ObjectProperty; rdfs:range hmas:Workspace .
 demo:currentWorkspace a owl:ObjectProperty; rdfs:range hmas:Workspace .
 demo:cargoMassKg a owl:DatatypeProperty; rdfs:range xsd:decimal .
 demo:capacityKg a owl:DatatypeProperty; rdfs:range xsd:decimal .
+# Synthetic scenario geometry; properties are demo terms, not BodyWeb axioms.
+demo:coordinateFrame a owl:ObjectProperty ; rdfs:range hmas:Workspace .
+demo:positionXMeters a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+demo:positionYMeters a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+demo:maximumReachMeters a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+demo:withinGripperReach a owl:DatatypeProperty ; rdfs:range xsd:boolean .
 
 demo:handledQuickly a owl:DatatypeProperty; rdfs:range xsd:boolean .
 

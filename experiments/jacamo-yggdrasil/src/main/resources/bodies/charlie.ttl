@@ -8,6 +8,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix ex: <http://localhost:8080/workspaces/DockA/artifacts/charlieBody#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
 
 # Minimum executable subset of the SAMOD Charlie model.
 <http://localhost:8080/workspaces/DockA/artifacts/charlieBody#agent> a hmas:Agent ;
@@ -17,9 +18,21 @@
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "charlie" ;
     bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
+    bw:hasComponent ex:precisionGripper, ex:motorizedWheels, ex:cameraModule ;
     bw:hasAbility ex:TransportUpTo20kg,
                   ex:GripperPressureControl, ex:TransportSpeedControl ;
     hmas:exposesSignifier ex:FragileTransportSignifier .
+
+# Embedded component descriptions remain in this body's RDF document.
+# A SOSA actuator, an ordinary component, and a WoT Thing/SOSA sensor
+# illustrate independent optional RDF classifications.
+# Reach coordinates are simulated fixture data in the DockA coordinate frame.
+ex:precisionGripper a bw:BodyComponent, sosa:Actuator ;
+    demo:coordinateFrame <http://localhost:8080/workspaces/DockA> ;
+    demo:positionXMeters 0.0 ; demo:positionYMeters 0.0 ;
+    demo:maximumReachMeters 1.5 .
+ex:motorizedWheels a bw:BodyComponent .
+ex:cameraModule a bw:BodyComponent, td:Thing, sosa:Sensor .
 
 ex:TransportUpTo20kg a bw:Ability ;
     demo:payloadCapacity [
@@ -48,9 +61,12 @@ ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
 
 # The signifier signals the observable interaction possibility of fragile transport.
 # The observing agent cannot directly invoke it through Charlie's body.
-# Other SAMOD preconditions (route, reach, priority) need real observations.
+# Reach is assessed from this body's precision-gripper component and cargo
+# coordinates; the source data are illustrative, not live robot measurements.
+# Other SAMOD preconditions (route, priority) need separate observations.
 ex:TransportFragileGoods a bw:ObservableAffordance ;
-    bw:hasPrecondition ex:LoadWithinCarryingCapacity ;
+    bw:hasPrecondition ex:LoadWithinCarryingCapacity,
+                       ex:GoodsWithinGripperReach ;
     bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces,
                         ex:GoodsRemainUndamaged .
 
@@ -66,6 +82,10 @@ ex:LoadWithinCarryingCapacity a bw:Precondition, sh:NodeShape ;
     sh:property [ sh:path demo:capacityKg ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:decimal ] .
+
+ex:GoodsWithinGripperReach a bw:Precondition, sh:NodeShape ;
+    sh:property [ sh:path demo:withinGripperReach ;
+                  sh:minCount 1 ; sh:hasValue true ] .
 
 ex:GoodsTransferredBetweenWorkspaces a bw:Postcondition, sh:NodeShape ;
     sh:property [ sh:path demo:currentWorkspace ;
