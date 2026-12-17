@@ -176,7 +176,7 @@ agent-provided `bw:Body` graph without generic administrative signifiers
 or an additional `#artifact` identity. The workspace links directly to
 the body URI via `hmas:contains`. Graph isomorphism is checked after publication.
 
-Bob, the observing agent, discovers the other two bodies via HTTP GET,
+In the symbolic baseline, Bob, the observing agent, discovers the other two bodies via HTTP GET,
 retrieves their abilities and signifiers and assesses the signaled observable
 affordances. Through CArtAgO and Java/Jena SHACL, Bob checks the relevance
 of the recommended context and all discovered preconditions, and compares a
@@ -217,3 +217,11 @@ scenario.
 [Complete experiment documentation](experiments/jacamo-yggdrasil/README.md) ·
 [Docker setup](experiments/jacamo-yggdrasil/docker/README.md) ·
 [Compose specification](experiments/jacamo-yggdrasil/compose.yaml)
+
+
+## Local LLM experiment
+
+The branch [experiment/jacamo-yggdrasil-llm](https://github.com/IderliSouza/BodyWeb-Ontology/tree/experiment/jacamo-yggdrasil-llm)
+uses Ollama to propose a collaboration task from live Yggdrasil RDF, with a
+separate symbolic evidence check before Bob sends a Jason achievement request.
+See [experiment instructions](experiments/jacamo-yggdrasil/README.md).

@@ -1,5 +1,11 @@
 # Changelog
 
+## Local LLM collaboration experiment
+
+- Add a local Ollama advisor receiving live Yggdrasil RDF and proposing a task.
+- Verify the selected observable affordance symbolically before a Jason request; abstain on errors.
+- Add a mock Ollama HTTP protocol regression test and persistent model storage in Compose.
+
 ## Generic observable affordance assessment (experimental)
 
 - Discover and validate all published preconditions using RDF shapes; pass the task roles and goal pattern from Jason instead of hardcoding domain predicates in Java.

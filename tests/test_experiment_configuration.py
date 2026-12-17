@@ -32,6 +32,8 @@ class ExperimentConfigurationTest(unittest.TestCase):
             "discoverBodiesInWorkspace": 3,
             "discoveredBodyAt": 3,
             "assessObservableAffordances": 10,
+            "verifyProposedAffordance": 9,
+            "proposeTask": 11,
             "resolveJasonRecipientForBody": 3,
         }
         self.assertEqual(operations, expected)
@@ -41,7 +43,10 @@ class ExperimentConfigurationTest(unittest.TestCase):
                 calls = re.findall(r"^\s*(?:<-\s*)?(\w+)\(([^()]*)\)(?:\[[^]]*\])?;", source, re.M)
                 # All CArtAgO calls in the shipped plans use flat arguments.
                 called = {name: len(args.split(",")) for name, args in calls if name in operations}
-                expected_calls = expected if path.stem == "bob" else {"publishBody": 1}
+                expected_calls = {
+                    name: count for name, count in expected.items()
+                    if name not in {"discoveredBodyAt", "assessObservableAffordances"}
+                } if path.stem == "bob" else {"publishBody": 1}
                 self.assertEqual(called, expected_calls)
                 self.assertNotRegex(source, r"\b(?:publish|scanWorkspace|bodyAt|assess|agentForBody)\(")
 

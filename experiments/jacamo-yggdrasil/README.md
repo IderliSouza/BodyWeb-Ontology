@@ -1,6 +1,8 @@
 # Minimal executable SAMOD warehouse — JaCaMo + Yggdrasil
 
-**Experimental branch:** generic condition assessment on `experiment/jacamo-yggdrasil`.
+**LLM experiment:** `experiment/jacamo-yggdrasil-llm`. Local Ollama inference
+on RDF observed in Yggdrasil; no API key or paid model API is required.
+This branch preserves the ontology and body RDF of the symbolic experiment.
 
 Bob, Charlie and David each have their **own CArtAgO `BodyArtifact` instance**:
 `bobBody`, `charlieBody`, `davidBody`. The JaCaMo workspace still has
@@ -10,14 +12,68 @@ navigation and SHACL assessment, but **the client is not their body**.
 ## Run
 
 ```bash
-git switch experiment/jacamo-yggdrasil
-git pull --ff-only origin experiment/jacamo-yggdrasil
+git fetch origin
+git switch experiment/jacamo-yggdrasil-llm
+git pull --ff-only origin experiment/jacamo-yggdrasil-llm
 cd experiments/jacamo-yggdrasil
 docker compose down
 docker compose up --build
 ```
 
-Later runs without code changes: `docker compose down && docker compose up`.
+The Compose stack starts Ollama locally and pulls the selected model before
+starting JaCaMo. The first run needs internet access for Docker images and model
+weights; inference subsequently runs inside the local Ollama service. There is
+no authentication token or external inference endpoint. By default we use
+`qwen2.5:7b` (approximately 4.7 GB of weights; additional RAM is needed).
+For lower-memory machines, try:
+
+```bash
+BODYWEB_LLM_MODEL=qwen2.5:3b docker compose up --build
+```
+
+The 3B model may be less reliable. CPU inference can be slow; a GPU is not
+required. The model is persisted in the `ollama_models` Docker volume; do not
+use `docker compose down -v` if you want to keep the downloaded model.
+The `ollama-pull` service exiting successfully is normal. Later runs:
+`docker compose down && docker compose up` (use the same model variable if
+changed). The Ollama API is not published to the host.
+
+## LLM reasoning and symbolic verification
+
+Only the observing agent Bob focuses on `llmReasoner` (a separate
+`LlmReasoningArtifact`), in addition to the existing body and Web client.
+Bob publishes his body and uses the workspace containment links to discover
+other body resources. The advisor retrieves fresh RDF via HTTP GET:
+
+- the workspace, the Thing in Bob's private goal, and the destination;
+- Bob's body and the discovered body descriptions, including their signifiers,
+  abilities, recommended contexts and pre/postconditions.
+
+The Java client sends those live graphs (Turtle), the goal and the permitted
+Jason task to the local Ollama `/api/chat` endpoint with a JSON output schema.
+The model proposes an actual body IRI, an Observable Affordance IRI, a task
+and a concise explanation, or declines (`none`). The model does not have
+HTTP tools or permission to invoke agent actions; discovery is performed by
+Bob's CArtAgO client. Names of candidates are not hardcoded. The LLM chooses
+whether and to whom to propose the configured transport achievement request;
+it does not invent arbitrary Jason plans.
+
+The client checks the returned IRIs against the observed graph and the task
+against the configured allowed achievement. Bob then uses
+`verifyProposedAffordance` to validate the selected Observable Affordance's
+recommended context, all published preconditions and configured destination
+postcondition pattern using the existing symbolic evaluator. Only a supported
+proposal triggers Jason `.send(..., achieve, transport_fragile_goods(...))`.
+If the model abstains, fails, invents identifiers or the checks fail, Bob sends
+no request (no deterministic fallback). The model explanation is logged for
+inspection, not treated as verified RDF evidence. Neither a proposal nor a
+message establishes acceptance or execution.
+
+A model can make an incorrect choice; Charlie is the expected collaborator,
+not a guaranteed model result. This experiment is designed for the local
+trusted warehouse dataset; it is not a secure interpreter of arbitrary Web
+content. Source files: `LlmReasoningArtifact.java`, `OllamaTaskAdvisor.java`,
+`bob.asl`, and `compose.yaml`.
 
 ## Configuration and reusable Java client
 
@@ -109,13 +165,11 @@ The Jason plans no longer keep local duplicate `ability`, `signifier`,
 facts. Bob's evaluation still obtains signifiers, recommended-context shapes, mass,
 carrying ability and postcondition patterns from live Yggdrasil RDF.
 
-The operations are `publishBody` (on each BodyArtifact),
-`discoverBodiesInWorkspace` and `discoveredBodyAt` (body discovery),
-`assessObservableAffordances` (generic condition assessment and configured goal pattern), and
-`resolveJasonRecipientForBody` (demo-specific communication routing). The
-assessment returns recommended-context relevance, the conjunction of all published preconditions,
-and compatibility of the destination postcondition pattern with the
-private goal. It does not establish success or evaluate conditions not published in the body.
+The operations include `publishBody`, `discoverBodiesInWorkspace`,
+`proposeTask`, `verifyProposedAffordance` and `resolveJasonRecipientForBody`.
+The symbolic assessment remains available to check whether the model's
+proposal has sufficient evidence; it cannot establish future success.
+
 
 ## Scenario
 
@@ -128,33 +182,27 @@ URIs are:
 - `http://localhost:8080/workspaces/DockA/artifacts/charlieBody`
 - `http://localhost:8080/workspaces/DockA/artifacts/davidBody`
 
-Bob, the observing agent, excludes his own body and assesses the observable
-affordances signaled by signifiers exposed on the bodies of Charlie and David.
-Charlie's signifier signals the possibility of transporting fragile goods
-(20 kg capacity) and its observable affordance matches the postcondition pattern.
-David's signifier signals the possibility of fast transport (20 kg capacity),
-but its observable affordance does not match that destination pattern. Bob's destination is bound to the local assessment graph; matching
-only recognizes the SHACL equality pattern linked to the observable affordance, not a future effect. Bob sends a Jason `achieve` message to Charlie, whose plan logs
-`CHECK`; **no actual transport executes**.
+Bob excludes his own body and sends the discovered RDF to the local LLM.
+Charlie's signifier signals the possibility of fragile transport; David's
+signifier signals fast transport. The LLM is expected to identify Charlie as
+a potential collaborator for Bob's task. Jason sends the request only after
+validation. Charlie's plan logs receipt; no actual transport executes.
 
-## Expected runtime evidence
+## Expected runtime evidence (illustrative, not recorded model output)
 
 ```text
-[Cartago] artifact bobBody: bodyweb.BodyArtifact(bob) at local created.
-[Cartago] artifact charlieBody: bodyweb.BodyArtifact(charlie) at local created.
-[Cartago] artifact davidBody: bodyweb.BodyArtifact(david) at local created.
-[bob] BOB: BODY PUBLISHED at .../bobBody
-[charlie] CHARLIE: BODY PUBLISHED at .../charlieBody
-[david] DAVID: BODY PUBLISHED at .../davidBody
 [bob] BOB: found 2 body resource(s).
-[bob] BOB: body=.../charlieBody recommended_context_matches=true preconditions_satisfied=true destination_postcondition_pattern_matches_goal=true
-[bob] BOB: body=.../davidBody recommended_context_matches=true preconditions_satisfied=true destination_postcondition_pattern_matches_goal=false
-[charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered
+[bob] BOB: reading live RDF and asking the local LLM for a collaboration proposal.
+[bob] BOB: LLM proposal=true body=.../charlieBody affordance=...#TransportFragileGoods task=transport_fragile_goods reason=...
+[bob] BOB: symbolic verification of LLM proposal=true
+[bob] BOB: LLM task request sent to charlie for box01 at zone_b.
+[charlie] CHARLIE: CHECK — goal transport_fragile_goods triggered; cargo=box01 destination=zone_b. No task executed.
 ```
 
-Artifact startup log formatting is runtime-dependent; discovery order is
-not guaranteed. Initial Yggdrasil 404s when checking unpublished resources
-are expected.
+If the model fails, abstains or chooses an unsupported possibility, no task
+request is sent. Initial Yggdrasil 404s when checking unpublished resources
+are expected. `gradle checkGenericClient` includes an HTTP contract test
+with a mocked Ollama response; it does not assess real LLM inference quality.
 
 ## Boundaries
 

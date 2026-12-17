@@ -1,7 +1,7 @@
 name: JaCaMo-Yggdrasil experimental checks
 on:
   push:
-    branches: [main, experiment/jacamo-yggdrasil]
+    branches: [main, experiment/jacamo-yggdrasil, experiment/jacamo-yggdrasil-llm]
   workflow_dispatch:
 jobs:
   checks:

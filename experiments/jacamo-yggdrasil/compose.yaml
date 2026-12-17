@@ -15,6 +15,29 @@ services:
       start_period: 45s
     init: true
 
+  # Local inference only; no API key and no published inference port.
+  ollama:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull"]
+    command: ["${BODYWEB_LLM_MODEL:-qwen2.5:7b}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+
   bob:
     build:
       context: .
@@ -23,7 +46,15 @@ services:
     # published RDF and the *unchanged* Bob agent refer to localhost:8080.
     # In separate container networks localhost would point to Bob itself.
     network_mode: "service:yggdrasil"
+    environment:
+      BODYWEB_OLLAMA_URL: http://ollama:11434
+      BODYWEB_LLM_MODEL: "${BODYWEB_LLM_MODEL:-qwen2.5:7b}"
     depends_on:
       yggdrasil:
         condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
     init: true
+
+volumes:
+  ollama_models:

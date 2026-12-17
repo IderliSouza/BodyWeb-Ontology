@@ -7,3 +7,6 @@
 **/logs
 **/config.local.json
 .git
+
+.env
+.env.*

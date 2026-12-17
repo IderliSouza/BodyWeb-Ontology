@@ -93,6 +93,7 @@ public final class GenericClientChecks {
             }
         }
         checkUnknownPreconditions();
+        LlmAdvisorChecks.main(args);
         System.out.println("PASS: independent HTTP publication, discovery and generic condition assessment.");
     }
 

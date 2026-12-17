@@ -233,4 +233,25 @@ public class BodyWebClientArtifact extends Artifact {
         preconditionsSatisfiedOut.set(result.preconditionsSatisfied());
         destinationPostconditionPatternMatchesGoalOut.set(result.destinationPostconditionPatternMatchesGoal());
     }
+    /** Verify only the specific observable affordance chosen by the LLM; no automatic fallback. */
+    @OPERATION
+    public void verifyProposedAffordance(String bodyUri, String affordanceUri, String thingUri,
+                       String destinationUri, String bodyRole, String thingRole, String destinationRole,
+                       String goalPath, OpFeedbackParam<Boolean> supported) {
+        Model body = retrieveRdf(bodyUri);
+        if (!LlmReasoningArtifact.signals(body, bodyUri, affordanceUri)) {
+            supported.set(false);
+            return;
+        }
+        // Filter a private copy, not the published body; otherwise a different affordance
+        // could accidentally satisfy the checks for the model-selected affordance.
+        var otherLinks = body.listStatements(null, p(BW + "signifies"), (RDFNode) null)
+                .toList().stream()
+                .filter(link -> !link.getObject().equals(body.createResource(affordanceUri))).toList();
+        body.remove(otherLinks);
+        var result = ObservableAffordanceAssessment.evaluate(body, retrieveRdf(thingUri),
+                bodyUri, thingUri, destinationUri, bodyRole, thingRole, destinationRole, goalPath);
+        supported.set(result.matches());
+    }
+
 }

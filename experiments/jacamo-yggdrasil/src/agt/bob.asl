@@ -10,6 +10,9 @@ assessment_roles("http://localhost:8080/workspaces/warehouse/artifacts/vocabular
 goal_path("http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#currentWorkspace").
 recipient_property("http://localhost:8080/workspaces/warehouse/artifacts/vocabulary#jasonAgentName").
 expected_peers(2).
+// Agent's own objective; permitted Jason request is explicit, not model-generated code.
+llm_goal("Transport the fragile goods identified by the Thing URI to the destination URI without damage.").
+permitted_task("transport_fragile_goods").
 
 !find_collaborator.
 
@@ -30,35 +33,32 @@ expected_peers(2).
 
 +!bodies_ready(ObserverBodyURI, Number) : expected_peers(Minimum) & Number >= Minimum
     <- .print("BOB: found ", Number, " body resource(s).");
-       !observe_body(ObserverBodyURI, 0, Number).
+       !ask_llm(ObserverBodyURI).
 
-+!observe_body(ObserverBodyURI, Index, Number) : Index < Number & transport_task(Cargo, Destination, _, _) & assessment_roles(BodyRole, ThingRole, DestinationRole) & goal_path(GoalPath)
-    <- discoveredBodyAt(ObserverBodyURI, Index, ObservableAgentBodyURI);
-       assessObservableAffordances(ObservableAgentBodyURI, Cargo, Destination,
-              BodyRole, ThingRole, DestinationRole, GoalPath,
-              RecommendedContextMatches, PreconditionsSatisfied, DestinationPostconditionPatternMatchesGoal);
-       .print("BOB: body=", ObservableAgentBodyURI,
-              " recommended_context_matches=",RecommendedContextMatches," preconditions_satisfied=",PreconditionsSatisfied,
-              " destination_postcondition_pattern_matches_goal=",DestinationPostconditionPatternMatchesGoal);
-       !consider_collaboration(ObservableAgentBodyURI, RecommendedContextMatches, PreconditionsSatisfied, DestinationPostconditionPatternMatchesGoal);
-       Next = Index + 1;
-       !observe_body(ObserverBodyURI, Next, Number).
++!ask_llm(ObserverBodyURI) : workspace_uri(Workspace) & transport_task(Cargo, Destination, _, _) & llm_goal(Goal) & permitted_task(AllowedTask)
+    <- .print("BOB: reading live RDF and asking the local LLM for a collaboration proposal.");
+       proposeTask(Workspace, ObserverBodyURI, Cargo, Destination, Goal, AllowedTask,
+                   Proposed, BodyURI, AffordanceURI, Task, Reason)[artifact_name(llmReasoner),wsp("local")];
+       .print("BOB: LLM proposal=", Proposed, " body=", BodyURI, " affordance=", AffordanceURI,
+              " task=", Task, " reason=", Reason);
+       !consider_proposal(Proposed, BodyURI, AffordanceURI, Task).
 
-+!observe_body(ObserverBodyURI, Index, Number) : Index >= Number
-    <- .print("BOB: discovery and evaluation completed.").
++!consider_proposal(false, _, _, _)
+    <- .print("BOB: no LLM-supported task proposal; no request sent.").
 
-+!consider_collaboration(ObservableAgentBodyURI, true, true, true) : recipient_property(RecipientProperty) & transport_task(_, _, CargoName, DestinationName)
-    <- +potential_collaborator(ObservableAgentBodyURI);
-       .print("BOB: candidate found: ", ObservableAgentBodyURI,
-              ". Sending a Jason achievement request; transport is not directly invoked.");
-       resolveJasonRecipientForBody(ObservableAgentBodyURI, RecipientProperty, Recipient);
++!consider_proposal(true, BodyURI, AffordanceURI, Task) : permitted_task(Task) & transport_task(Cargo, Destination, _, _) & assessment_roles(BodyRole, ThingRole, DestinationRole) & goal_path(GoalPath)
+    <- verifyProposedAffordance(BodyURI, AffordanceURI, Cargo, Destination,
+                                BodyRole, ThingRole, DestinationRole, GoalPath, Supported);
+       .print("BOB: symbolic verification of LLM proposal=", Supported);
+       !request_if_supported(Supported, BodyURI, Task).
+
++!request_if_supported(true, BodyURI, "transport_fragile_goods") : recipient_property(RecipientProperty) & transport_task(_, _, CargoName, DestinationName)
+    <- +potential_collaborator(BodyURI);
+       resolveJasonRecipientForBody(BodyURI, RecipientProperty, Recipient);
        .send(Recipient, achieve, transport_fragile_goods(CargoName, DestinationName));
-       .print("BOB: request sent to ", Recipient, " for ", CargoName, " at ", DestinationName, ".").
+       .print("BOB: LLM task request sent to ", Recipient, " for ", CargoName, " at ", DestinationName, ".").
 
-+!consider_collaboration(ObservableAgentBodyURI, RecommendedContextMatches, PreconditionsSatisfied, DestinationPostconditionPatternMatchesGoal) : (RecommendedContextMatches == false | PreconditionsSatisfied == false | DestinationPostconditionPatternMatchesGoal == false)
-    <- .print("BOB: insufficient evidence for ", ObservableAgentBodyURI,
-              ". recommended_context_matches=",RecommendedContextMatches,
-              " preconditions_satisfied=",PreconditionsSatisfied,
-              " destination_postcondition_pattern_matches_goal=",DestinationPostconditionPatternMatchesGoal).
++!request_if_supported(false, _, _)
+    <- .print("BOB: insufficient symbolic evidence; no request sent.").
 
 { include("$jacamo/templates/common-cartago.asl") }
