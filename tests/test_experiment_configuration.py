@@ -4,7 +4,7 @@ from pathlib import Path
 from rdflib import Graph, Namespace, RDF, URIRef
 
 ROOT = Path(__file__).resolve().parents[1] / "experiments" / "jacamo-yggdrasil"
-BW = Namespace("https://w3id.org/bodyWeb/")
+BW = Namespace("https://iderlisouza.github.io/BodyWeb-Ontology/#")
 
 
 class ExperimentConfigurationTest(unittest.TestCase):

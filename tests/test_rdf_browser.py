@@ -34,7 +34,7 @@ class RDFBrowserTests(unittest.TestCase):
             self.assertIn("HMAS", index)
             self.assertNotIn("<code>_:", index)
             ontology = (path / "resources" / (identifier(
-                URIRef("https://w3id.org/bodyWeb/signifies")) + ".html"))
+                URIRef("https://iderlisouza.github.io/BodyWeb-Ontology/#signifies")) + ".html"))
             self.assertTrue(ontology.exists())
             content = ontology.read_text(encoding="utf-8")
             self.assertIn("td:InteractionAffordance", content)
@@ -73,7 +73,7 @@ class RDFBrowserTests(unittest.TestCase):
             def resource(iri):
                 return (path / "resources" / (identifier(URIRef(iri)) + ".html")).read_text(encoding="utf-8")
 
-            bw = "https://w3id.org/bodyWeb/"
+            bw = "https://iderlisouza.github.io/BodyWeb-Ontology/#"
             hmas = "https://purl.org/hmas/"
             td = "https://www.w3.org/2019/wot/td#"
             sh = "http://www.w3.org/ns/shacl#"
@@ -168,7 +168,7 @@ class RDFBrowserTests(unittest.TestCase):
                              (ROOT / "examples/warehouse.ttl").read_bytes())
             self.assertEqual(len(list((path / "resources").glob("*.html"))), count)
             body = (path / "resources" / (identifier(
-                URIRef("https://w3id.org/bodyWeb/Body")) + ".html")).read_text(encoding="utf-8")
+                URIRef("https://iderlisouza.github.io/BodyWeb-Ontology/#Body")) + ".html")).read_text(encoding="utf-8")
             self.assertIn('data-i18n="formalRelations"', body)
             self.assertIn('data-i18n="structuralExamples"', body)
             self.assertIn('<details id="datasetUsage">', body)

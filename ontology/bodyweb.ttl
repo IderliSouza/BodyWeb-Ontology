@@ -1,4 +1,5 @@
-@prefix bw: <https://w3id.org/bodyWeb/> .
+@base <https://iderlisouza.github.io/BodyWeb-Ontology/#> .
+@prefix bw: <https://iderlisouza.github.io/BodyWeb-Ontology/#> .
 @prefix hmas: <https://purl.org/hmas/> .
 @prefix td: <https://www.w3.org/2019/wot/td#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -8,7 +9,7 @@
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
-<https://w3id.org/bodyWeb/> a owl:Ontology ;
+<https://iderlisouza.github.io/BodyWeb-Ontology/#> a owl:Ontology ;
     rdfs:label "BodyWeb Ontology"@en ;
     owl:versionInfo "0.3.0" ;
     rdfs:comment "An ontology for describing the Web bodies of autonomous agents, their components, abilities and signifiers that signal interaction possibilities."@en ;

@@ -42,7 +42,7 @@ diff --git a/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/http/HttpEnt
 +            final var model = RdfModelUtils.stringToModel(
 +                entityRepresentation, iri(artifactUri), RDFFormat.TURTLE);
 +            isBody = model.contains(iri(artifactUri), RDF.TYPE,
-+                iri("https://w3id.org/bodyWeb/Body"));
++                iri("https://iderlisouza.github.io/BodyWeb-Ontology/#Body"));
 +          } catch (IOException | IllegalArgumentException e) {
 +            context.response().setStatusCode(HttpStatus.SC_BAD_REQUEST).end();
 +            return;
@@ -73,7 +73,7 @@ diff --git a/yggdrasil-core/src/main/java/org/hyperagents/yggdrasil/store/RdfSto
    private static final String CONTAINED_IN_HMAS_IRI = "https://purl.org/hmas/isContainedIn";
    private static final String PLATFORM_HMAS_IRI = "https://purl.org/hmas/HypermediaMASPlatform";
    private static final String ARTIFACT_HMAS_IRI = "https://purl.org/hmas/Artifact";
-+  private static final String BODYWEB_BODY_IRI = "https://w3id.org/bodyWeb/Body";
++  private static final String BODYWEB_BODY_IRI = "https://iderlisouza.github.io/BodyWeb-Ontology/#Body";
    private static final String HOSTS_HMAS_IRI = "https://purl.org/hmas/hosts";
    private static final String HOSTED_ON_HMAS_IRI = "https://purl.org/hmas/isHostedOn";
    private static final String HMAS_IRI = "https://purl.org/hmas/";

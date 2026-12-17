@@ -27,7 +27,7 @@ import org.apache.jena.shacl.ShaclValidator;
  * the observing agent decides whether to request collaboration.
  */
 public class BodyWebClientArtifact extends Artifact {
-    static final String BW = "https://w3id.org/bodyWeb/";
+    static final String BW = "https://iderlisouza.github.io/BodyWeb-Ontology/#";
     static final String HMAS = "https://purl.org/hmas/";
     static final String SH = "http://www.w3.org/ns/shacl#";
     private final Map<String, List<String>> discoveredBodiesByObserver = new ConcurrentHashMap<>();

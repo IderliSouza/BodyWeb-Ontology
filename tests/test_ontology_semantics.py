@@ -4,7 +4,7 @@ from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SH
 
 ROOT = Path(__file__).resolve().parents[1]
-BW = Namespace("https://w3id.org/bodyWeb/")
+BW = Namespace("https://iderlisouza.github.io/BodyWeb-Ontology/#")
 TD = Namespace("https://www.w3.org/2019/wot/td#")
 HCTL = Namespace("https://www.w3.org/2019/wot/hypermedia#")
 JSONSCHEMA = Namespace("https://www.w3.org/2019/wot/json-schema#")

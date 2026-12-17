@@ -20,7 +20,7 @@ SOURCES = (
     ("Warehouse dataset", ROOT / "examples" / "warehouse.ttl"),
 )
 PREFIXES = {
-    "bw": "https://w3id.org/bodyWeb/",
+    "bw": "https://iderlisouza.github.io/BodyWeb-Ontology/#",
     "ex": "https://example.org/warehouse/",
     "hmas": "https://purl.org/hmas/",
     "td": "https://www.w3.org/2019/wot/td#",
@@ -95,7 +95,7 @@ details table { margin-bottom:.3rem; }
 """
 
 def identifier(term):
-    # Stable, readable BodyWeb term pages support w3id.org redirects.
+    # Stable, readable BodyWeb term pages also support direct site navigation.
     # Preserve hashed identifiers for anonymous and external RDF resources.
     if isinstance(term, URIRef):
         iri = str(term)
@@ -276,7 +276,8 @@ def details(key, heading, content, anchor=None):
 
 
 def concept_card(term, ontology, resources, is_class):
-    body = '<article class="term-card"><h3>' + link(term, resources) + '</h3>'
+    anchor = str(term)[len(PREFIXES["bw"]):] if str(term).startswith(PREFIXES["bw"]) else ""
+    body = '<article class="term-card" id="' + escape(anchor, quote=True) + '"><h3>' + link(term, resources) + '</h3>'
     description = literal_description(ontology, term)
     if description:
         body += '<p>' + description + '</p>'
