@@ -87,7 +87,8 @@ public class BodyWebClientArtifact extends Artifact {
                         .header("Slug", address.slug())
                         .POST(HttpRequest.BodyPublishers.ofString(turtle, StandardCharsets.UTF_8))
                         .build();
-                HttpResponse<String> response = HTTP.send(create, HttpResponse.BodyHandlers.ofString());
+                HttpResponse<String> response = HTTP.send(create,
+                    HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() != 201) {
                     throw new IllegalStateException("Yggdrasil POST failed for " + uri +
                             ": HTTP " + response.statusCode() + ": " + response.body());
@@ -101,7 +102,8 @@ public class BodyWebClientArtifact extends Artifact {
             // Any generated management triples (or missing triples) fail publication.
             if (!expected.isIsomorphicWith(stored)) {
                 throw new IllegalStateException("Server RDF differs from the owned body at " + uri
-                        + " (expected " + expected.size() + " triples, received " + stored.size() + ")");
+                        + " (expected " + expected.size() + " triples, received " + stored.size() +
+                            ")");
             }
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
@@ -125,16 +127,19 @@ public class BodyWebClientArtifact extends Artifact {
         // BodyWeb bodies are contained by their canonical body URI. Generic
         // artifacts may still use #artifact; normalize those for HTTP GET.
         Set<String> candidateUris = new LinkedHashSet<>();
-        StmtIterator contained = workspace.listStatements(null, p(HMAS + "contains"), (RDFNode) null);
+        StmtIterator contained = workspace.listStatements(null, p(HMAS + "contains"),
+            (RDFNode) null);
         while (contained.hasNext()) {
             Statement link = contained.nextStatement();
             if (!link.getSubject().isURIResource()) continue;
             String containingWorkspaceUri = link.getSubject().getURI();
-            if (!containingWorkspaceUri.equals(workspaceUri) && !containingWorkspaceUri.equals(workspaceUri + "#workspace")) continue;
+            if (!containingWorkspaceUri.equals(workspaceUri)
+                && !containingWorkspaceUri.equals(workspaceUri + "#workspace")) continue;
             if (!link.getObject().isURIResource()) continue;
             String candidateUri = link.getResource().getURI();
             if (candidateUri.endsWith("#artifact")) {
-                candidateUri = candidateUri.substring(0, candidateUri.length() - "#artifact".length());
+                candidateUri = candidateUri.substring(0, candidateUri.length() -
+                    "#artifact".length());
             }
             candidateUris.add(candidateUri);
         }
@@ -150,15 +155,18 @@ public class BodyWebClientArtifact extends Artifact {
             }
             // The description must expose an agent-to-body link. This also
             // lets external agents identify the observable agent associated with the body.
-            StmtIterator associatedAgents = bodyGraph.listStatements(null, p(BW + "hasBody"), candidateBody);
+            StmtIterator associatedAgents = bodyGraph.listStatements(null, p(BW + "hasBody"),
+                candidateBody);
             if (!associatedAgents.hasNext()) {
-                throw new IllegalStateException("Body has no RDF agent association: " + candidateUri);
+                throw new IllegalStateException("Body has no RDF agent association: " +
+                    candidateUri);
             }
             // Containment is enough; check a published location if one is supplied.
             if (bodyGraph.contains(candidateBody, p(BW + "hasLocation")) &&
                     !bodyGraph.contains(candidateBody, p(BW + "hasLocation"),
                     bodyGraph.createResource(workspaceUri))) {
-                throw new IllegalStateException("Body location does not match workspace: " + candidateUri);
+                throw new IllegalStateException("Body location does not match workspace: " +
+                    candidateUri);
             }
             bodies.add(candidateUri);
         }
@@ -166,9 +174,11 @@ public class BodyWebClientArtifact extends Artifact {
     }
 
     @OPERATION
-    public void discoveredBodyAt(String observerBodyUri, int index, OpFeedbackParam<String> discoveredBodyUri) {
+    public void discoveredBodyAt(String observerBodyUri, int index, OpFeedbackParam<String>
+        discoveredBodyUri) {
         List<String> found = discoveredBodiesByObserver.get(observerBodyUri);
-        if (found == null) throw new IllegalStateException("No discovered bodies for " + observerBodyUri);
+        if (found == null) throw new IllegalStateException("No discovered bodies for " +
+            observerBodyUri);
         discoveredBodyUri.set(found.get(index));
     }
 
@@ -179,7 +189,8 @@ public class BodyWebClientArtifact extends Artifact {
      * Yggdrasil-side running agent.
      */
     @OPERATION
-    public void resolveJasonRecipientForBody(String bodyUri, String recipientPropertyUri, OpFeedbackParam<String> agentName) {
+    public void resolveJasonRecipientForBody(String bodyUri, String recipientPropertyUri,
+        OpFeedbackParam<String> agentName) {
         Model bodyGraph = retrieveRdf(bodyUri);
         Resource body = bodyGraph.createResource(bodyUri);
         Statement binding = bodyGraph.getProperty(body, p(recipientPropertyUri));
@@ -199,13 +210,15 @@ public class BodyWebClientArtifact extends Artifact {
      * depend on any particular agent, workspace or domain vocabulary URI.
      */
     @OPERATION
-    public void assessObservableTransportAffordances(String bodyUri, String cargoUri, String destinationUri,
+    public void assessObservableTransportAffordances(String bodyUri, String cargoUri,
+        String destinationUri,
                        String vocabularyUri,
                        OpFeedbackParam<Boolean> recommendedContextMatchesOut,
                        OpFeedbackParam<Boolean> capacityPreconditionSatisfiedOut,
                        OpFeedbackParam<Boolean> destinationPostconditionPatternMatchesGoalOut,
                        OpFeedbackParam<Boolean> gripperReachPreconditionSatisfiedOut) {
-        var result = TransportAssessment.evaluateObservableAffordances(retrieveRdf(bodyUri), retrieveRdf(cargoUri),
+        var result = TransportAssessment.evaluateObservableAffordances(retrieveRdf(bodyUri),
+            retrieveRdf(cargoUri),
                 bodyUri, cargoUri, destinationUri, vocabularyUri);
         recommendedContextMatchesOut.set(result.recommendedContextMatches());
         capacityPreconditionSatisfiedOut.set(result.capacityPreconditionSatisfied());
