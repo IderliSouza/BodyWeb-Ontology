@@ -15,15 +15,16 @@ final class TransportAssessment {
     private static final String QUDT = "http://qudt.org/schema/qudt/";
 
     record Result(boolean recommendedContextMatches, boolean capacityPreconditionSatisfied,
-                  boolean destinationPostconditionPatternMatchesGoal) {
+                  boolean destinationPostconditionPatternMatchesGoal, boolean gripperReachPreconditionSatisfied) {
         boolean matches() {
             return recommendedContextMatches && capacityPreconditionSatisfied
-                    && destinationPostconditionPatternMatchesGoal;
+                    && destinationPostconditionPatternMatchesGoal && gripperReachPreconditionSatisfied;
         }
         int score() {
             return (recommendedContextMatches ? 1 : 0)
                     + (capacityPreconditionSatisfied ? 1 : 0)
-                    + (destinationPostconditionPatternMatchesGoal ? 1 : 0);
+                    + (destinationPostconditionPatternMatchesGoal ? 1 : 0)
+                    + (gripperReachPreconditionSatisfied ? 1 : 0);
         }
     }
 
@@ -33,7 +34,7 @@ final class TransportAssessment {
         Resource body = data.createResource(bodyUri);
         Resource cargo = data.createResource(cargoUri);
         Resource destination = data.createResource(destinationUri);
-        Result best = new Result(false, false, false);
+        Result best = new Result(false, false, false, false);
 
         StmtIterator signifiers = bodyGraph.listStatements(body, p(HMAS + "exposesSignifier"), (RDFNode) null);
         while (signifiers.hasNext()) {
@@ -57,7 +58,10 @@ final class TransportAssessment {
                 boolean capacityPreconditionSatisfied = satisfiesCapacityPrecondition(
                         bodyGraph, cargoGraph, data, body, cargo, destination, observableAffordance, vocabulary);
                 // Keep the recommended context and conditions of one signaled observable affordance together.
-                Result current = new Result(recommendedContextMatches, capacityPreconditionSatisfied, destinationPostconditionPatternMatchesGoal);
+                boolean gripperReachPreconditionSatisfied = satisfiesGripperReach(
+                        bodyGraph, cargoGraph, body, cargo, observableAffordance, vocabulary);
+                Result current = new Result(recommendedContextMatches, capacityPreconditionSatisfied,
+                        destinationPostconditionPatternMatchesGoal, gripperReachPreconditionSatisfied);
                 if (current.matches()) return current;
                 if (current.score() > best.score()) best = current;
             }
@@ -102,7 +106,8 @@ final class TransportAssessment {
             while (preconditions.hasNext()) {
                 RDFNode preconditionNode = preconditions.nextStatement().getObject();
                 if (!preconditionNode.isResource()) continue;
-                // Validate only the capacity precondition; route/priority etc. need other data.
+                // Capacity is validated here; reach is checked separately using
+                // component and cargo geometry. Route/priority still need evidence.
                 StmtIterator rules = graph.listStatements(preconditionNode.asResource(), p(SH + "property"), (RDFNode) null);
                 while (rules.hasNext()) {
                     RDFNode rule = rules.nextStatement().getObject();
@@ -115,6 +120,66 @@ final class TransportAssessment {
             }
         }
         return false;
+    }
+
+    /**
+     * Discover the gripper from bw:hasComponent, then compare its documented
+     * synthetic 2D coordinates with the cargo in the same coordinate frame.
+     * Only the resulting evidence is validated with the affordance's SHACL
+     * reachability shape. No live sensors, obstacles or kinematics are inferred.
+     * Missing or incompatible geometry MUST NOT count as satisfied.
+     */
+    private static boolean satisfiesGripperReach(Model bodyGraph, Model cargoGraph,
+            Resource body, Resource cargo, Resource affordance, String vocabulary) {
+        Statement cargoFrame = cargoGraph.getProperty(cargo, p(vocabulary + "coordinateFrame"));
+        if (cargoFrame == null || !cargoFrame.getObject().isURIResource()) return false;
+        Double cargoX = decimal(cargoGraph, cargo, p(vocabulary + "positionXMeters"));
+        Double cargoY = decimal(cargoGraph, cargo, p(vocabulary + "positionYMeters"));
+        if (cargoX == null || cargoY == null) return false;
+
+        StmtIterator components = bodyGraph.listStatements(body, p(BW + "hasComponent"), (RDFNode) null);
+        while (components.hasNext()) {
+            RDFNode candidate = components.nextStatement().getObject();
+            if (!candidate.isResource()) continue;
+            Resource component = candidate.asResource();
+            if (!bodyGraph.contains(component, RDF.type, bodyGraph.createResource(BW + "BodyComponent"))) continue;
+            if (!bodyGraph.contains(component, p(vocabulary + "coordinateFrame"), cargoFrame.getObject())) continue;
+            Double x = decimal(bodyGraph, component, p(vocabulary + "positionXMeters"));
+            Double y = decimal(bodyGraph, component, p(vocabulary + "positionYMeters"));
+            Double reach = decimal(bodyGraph, component, p(vocabulary + "maximumReachMeters"));
+            if (x == null || y == null || reach == null || reach < 0) continue;
+            if (Math.hypot(x - cargoX, y - cargoY) > reach) continue;
+
+            StmtIterator shapes = bodyGraph.listStatements(affordance, p(BW + "hasPrecondition"), (RDFNode) null);
+            while (shapes.hasNext()) {
+                RDFNode node = shapes.nextStatement().getObject();
+                if (!node.isResource()) continue;
+                Resource shape = node.asResource();
+                StmtIterator rules = bodyGraph.listStatements(shape, p(SH + "property"), (RDFNode) null);
+                while (rules.hasNext()) {
+                    RDFNode rule = rules.nextStatement().getObject();
+                    if (rule.isResource() && bodyGraph.contains(rule.asResource(), p(SH + "path"),
+                            bodyGraph.createResource(vocabulary + "withinGripperReach"))) {
+                        Model evidence = ModelFactory.createDefaultModel().add(bodyGraph).add(cargoGraph);
+                        Resource focus = evidence.createResource("urn:bodyweb:reach-assessment:" + java.util.UUID.randomUUID());
+                        evidence.add(focus, p(vocabulary + "withinGripperReach"), evidence.createTypedLiteral(true));
+                        if (conformsToShape(evidence, bodyGraph, shape, focus)) return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static Double decimal(Model model, Resource subject, Property predicate) {
+        Statement value = model.getProperty(subject, predicate);
+        if (value == null || !value.getObject().isLiteral()) return null;
+        try {
+            double number = new BigDecimal(value.getLiteral().getLexicalForm()).doubleValue();
+            return Double.isFinite(number) ? number : null;
+        } catch (NumberFormatException exception) {
+            return null;
+        }
     }
 
     private static BigDecimal kg(Model m, Resource subject, Property quantityProperty) {

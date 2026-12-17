@@ -68,7 +68,9 @@ public final class GenericClientChecks {
         String destination = newBase + "workspaces/storage";
         String oldVocabulary = oldBase + "workspaces/warehouse/artifacts/vocabulary#";
         String cargo = Files.readString(Path.of("yggdrasil/data/box.ttl"))
-                .replace(oldVocabulary, vocabulary).replace(oldBase + "workspaces/DockA/artifacts/box01", cargoUri);
+                .replace(oldVocabulary, vocabulary)
+                .replace(oldBase + "workspaces/DockA/artifacts/box01", cargoUri)
+                .replace(oldBase + "workspaces/DockA", newBase + "workspaces/assembly");
         Model cargoGraph = model(cargo);
         for (String fixture : List.of("charlie", "david")) {
             String bodyUri = newBase + "workspaces/assembly/artifacts/unit-" + fixture;
@@ -79,6 +81,25 @@ public final class GenericClientChecks {
             var result = TransportAssessment.evaluateObservableAffordances(model(rdf), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
             require(result.recommendedContextMatches() && result.capacityPreconditionSatisfied(), "recommended context and capacity precondition under alternative IRIs");
             require(result.destinationPostconditionPatternMatchesGoal() == fixture.equals("charlie"), "destination postcondition pattern under alternative IRIs");
+            require(result.gripperReachPreconditionSatisfied() == fixture.equals("charlie"),
+                    "only Charlie publishes the gripper data and linked SHACL precondition");
+            if (fixture.equals("charlie")) {
+                require(result.matches(), "reachable cargo enables compatible transport assessment");
+                String fartherCargo = cargo.replace("positionXMeters 0.6", "positionXMeters 6.0");
+                var far = TransportAssessment.evaluateObservableAffordances(
+                        model(rdf), model(fartherCargo), bodyUri, cargoUri, destination, vocabulary);
+                require(!far.gripperReachPreconditionSatisfied() && !far.matches(), "out of reach cargo must fail");
+                String noFrame = cargo.replace("coordinateFrame <", "differentFrame <");
+                var unknown = TransportAssessment.evaluateObservableAffordances(
+                        model(rdf), model(noFrame), bodyUri, cargoUri, destination, vocabulary);
+                require(!unknown.gripperReachPreconditionSatisfied() && !unknown.matches(),
+                        "missing common frame must not count as reachability");
+                String noComponent = rdf.replace("bw:hasComponent ex:precisionGripper, ex:motorizedWheels, ex:cameraModule ;",
+                        "bw:hasComponent ex:motorizedWheels, ex:cameraModule ;");
+                var absent = TransportAssessment.evaluateObservableAffordances(
+                        model(noComponent), cargoGraph, bodyUri, cargoUri, destination, vocabulary);
+                require(!absent.gripperReachPreconditionSatisfied(), "component must be discoverable through bw:hasComponent");
+            }
         }
         System.out.println("PASS: independent HTTP publication, discovery and transport assessment with alternative resource identities.");
     }

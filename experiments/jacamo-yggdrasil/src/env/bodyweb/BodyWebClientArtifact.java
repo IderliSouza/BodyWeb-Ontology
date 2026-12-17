@@ -203,11 +203,13 @@ public class BodyWebClientArtifact extends Artifact {
                        String vocabularyUri,
                        OpFeedbackParam<Boolean> recommendedContextMatchesOut,
                        OpFeedbackParam<Boolean> capacityPreconditionSatisfiedOut,
-                       OpFeedbackParam<Boolean> destinationPostconditionPatternMatchesGoalOut) {
+                       OpFeedbackParam<Boolean> destinationPostconditionPatternMatchesGoalOut,
+                       OpFeedbackParam<Boolean> gripperReachPreconditionSatisfiedOut) {
         var result = TransportAssessment.evaluateObservableAffordances(retrieveRdf(bodyUri), retrieveRdf(cargoUri),
                 bodyUri, cargoUri, destinationUri, vocabularyUri);
         recommendedContextMatchesOut.set(result.recommendedContextMatches());
         capacityPreconditionSatisfiedOut.set(result.capacityPreconditionSatisfied());
         destinationPostconditionPatternMatchesGoalOut.set(result.destinationPostconditionPatternMatchesGoal());
+        gripperReachPreconditionSatisfiedOut.set(result.gripperReachPreconditionSatisfied());
     }
 }
