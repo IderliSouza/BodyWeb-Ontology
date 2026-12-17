@@ -1,22 +1,60 @@
-# Scenario 2 — Choosing a worker for fragile-goods transport
+# Scenario 2 — Assessing workers for fragile-goods transport
 
-Following the delivery at Dock A, Bob must arrange for five fragile boxes of
-electronic components, each weighing 15 kg, to reach Storage Zone B safely.
-Charlie and David are both available for warehouse transport, but they have
-different equipment and strengths.
+After learning that a shipment of five boxes containing electronic components
+has arrived at Dock A, Bob, the warehouse supervisor, needs to organize the
+transport of the received goods to Storage Zone B.
 
-Bob reviews what each worker can carry, the equipment they have, and the kinds
-of transport jobs they are suited to. Charlie has a precision gripper, wheels
-and a camera, while David has equipment geared toward fast movement. Bob
-checks the gripper's reach and the boxes' position, along with load limits,
-the availability of a suitable route, and any competing assignments. Some
-jobs may also require another worker to help.
+Each box weighs approximately 15 kg and contains components that are sensitive
+to impacts and sudden movements. During transport, the goods must be protected
+from damage, and the warehouse's circulation restrictions must be respected.
 
-Bob compares the candidates with the needs of this delivery: the boxes must
-arrive in Zone B without damage. Based on the available information, he
-identifies the worker best suited to handle the fragile shipment. Making this
-choice does not mean the boxes have already been moved or that the selected
-worker has accepted the assignment.
+To organize the operation, Bob checks which agents are present in the receiving
+area. He wants to find out which of them can move the boxes, how much weight
+they can carry, what equipment they have, and whether their current circumstances
+allow them to take on the job.
+
+The agents make information about their capabilities, equipment, operating
+conditions, and available ways of receiving requests accessible to others.
+Bob needs to determine whether he can interpret that information and reach an
+agent to request the transport. He must also consider whether the agents
+are able to collect the boxes at Dock A and deliver them to Storage Zone B.
+
+During this inspection, Bob identifies two agents, Charlie and David.
+Both are capable of carrying loads of up to 20 kg, but they are suited to
+different kinds of warehouse work.
+
+Charlie specializes in handling fragile goods. He can regulate the pressure
+of his gripper and control his travel speed to reduce the risk of damaging
+sensitive cargo. His equipment includes a precision gripper, motorized wheels,
+and a camera. David, in contrast, is specialized in moving goods quickly and
+planning routes that reduce travel time. He has his own wheel-drive equipment.
+
+Bob does not assess the agents solely by their general carrying capacity.
+He also looks at the individual equipment that may be needed for this job.
+For example, he identifies Charlie's gripper and checks the information
+available about its position and maximum reach. By comparing these details
+with the position of the boxes, Bob can assess whether the load is within
+reach before considering a collection attempt. Equipment information and
+general transport capabilities therefore provide different, complementary
+parts of his assessment.
+
+Charlie indicates that he can receive transport requests from warehouse
+supervisors. He may also carry out fragile-goods transport together with
+other robots able to assist with loading and handling. These possibilities
+help Bob decide how to organize the work, but do not mean that Charlie has
+already accepted an assignment or begun transporting the boxes.
+
+Charlie also establishes conditions for carrying out the transport. The boxes
+must be within his gripper's reach, the weight of each load must not exceed
+his carrying capacity, and an available route must connect the collection
+point to the storage area. Charlie may decline a request if he is already
+committed to another task with higher priority. For a joint operation,
+another suitable robot must be available and willing to cooperate.
+
+Bob must therefore decide which robot best meets the needs of the shipment,
+taking into account what each can do, the equipment and conditions required
+for the work, and the intended result: all five boxes of electronic
+components stored in Storage Zone B without damage.
 
 ## Competency questions
 
