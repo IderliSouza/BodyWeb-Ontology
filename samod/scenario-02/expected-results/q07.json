@@ -27,12 +27,6 @@
       {
         "precondition": {
           "type": "uri",
-          "value": "https://example.org/warehouse/NoConflictingHigherPriorityTask"
-        }
-      },
-      {
-        "precondition": {
-          "type": "uri",
           "value": "https://example.org/warehouse/CooperatingAgentAvailable"
         }
       }

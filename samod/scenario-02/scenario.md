@@ -21,7 +21,7 @@ interaction affordance introduced in [Scenario 3](../scenario-03/scenario.md).
 BodyWeb preconditions and postconditions apply only to observable affordances.
 
 Transport preconditions include capacity, gripper reach, route availability,
-and no higher-priority conflict. The cooperative variant additionally requires
+and explicit route evidence. The cooperative variant additionally requires
 a willing collaborator. The postconditions describe cargo reaching its chosen
 destination undamaged. The destination is a parameter in Bob's task; it is not
 hard-coded into Charlie's reusable affordance description.
@@ -36,7 +36,7 @@ hard-coded into Charlie's reusable affordance description.
 | Q4 | Which observer abilities are recommended by Charlie's precision-arm signifier? | LogisticSupervisionAbility, CarryingAbility |
 | Q5 | Which context is recommended by that signifier? | FragileGoodsAwaitingTransport (SHACL NodeShape) |
 | Q6 | Which **observable affordances** are signaled by Charlie's precision-arm signifier? | CarefulTransport, CooperativeFragileTransport |
-| Q7 | What preconditions are linked to these affordances? | LoadWithinCarryingCapacity, GoodsWithinGripperReach, RouteBetweenWorkspacesAvailable, NoConflictingHigherPriorityTask, CooperatingAgentAvailable |
+| Q7 | What preconditions are linked to these affordances? | LoadWithinCarryingCapacity, GoodsWithinGripperReach, RouteBetweenWorkspacesAvailable, CooperatingAgentAvailable |
 | Q8 | What postconditions are expected? | GoodsTransferredBetweenWorkspaces, GoodsRemainUndamaged |
 | Q9 | Which abilities of Bob are recommended by Charlie's signifier? | LogisticSupervisionAbility |
 
@@ -65,7 +65,7 @@ communication query form the 13-query suite.
 The updated warehouse dataset specifies the constraints as SHACL Core shapes.
 A caller can evaluate the context directly against the cargo data. For capacity,
 the evaluator must copy/normalize QUDT values into a local assessment focus
-node; route, reachability, availability, and priority require observations or
+node; route and reachability require observations or
 task-specific values. Stating a shape in RDF does **not** imply that it has been
 validated or that any action happened.
 
@@ -79,7 +79,10 @@ Yggdrasil. Bob excludes his supervisor body from collaborator evaluation
 and finds Charlie compatible with his objective; David fails goal
 compatibility. The running example checks SHACL context and 15 kg versus
 20 kg capacity, but does **not** implement the cooperative affordance,
-route, reachability or priority constraints from the full SAMOD scenario.
+reachability constraints from the full SAMOD scenario. The experiment now
+verifies an explicit route link in the DockA workspace RDF, without inferring
+traversability from workspace containment. Gripper reach remains unverified
+because geometric coordinates and gripper reach data are not published.
 It uses demo-specific localhost IRIs rather than the static SAMOD namespace.
 
 See [conceptual diagram](diagram.md) and

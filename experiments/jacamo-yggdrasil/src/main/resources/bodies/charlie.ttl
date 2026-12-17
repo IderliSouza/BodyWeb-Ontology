@@ -48,9 +48,12 @@ ex:FragileGoodsAwaitingTransport a bw:RecommendedContext, sh:NodeShape ;
 
 # The signifier signals the observable interaction possibility of fragile transport.
 # The observing agent cannot directly invoke it through Charlie's body.
-# Other SAMOD preconditions (route, reach, priority) need real observations.
+# Reachability is not checked: the Yggdrasil workspace lacks coordinates,
+# gripper pose and maximum reach. The full SAMOD shape remains documented.
+# Route availability is checked against an explicit link in the DockA RDF.
 ex:CarefulTransport a bw:ObservableAffordance ;
-    bw:hasPrecondition ex:LoadWithinCarryingCapacity ;
+    bw:hasPrecondition ex:LoadWithinCarryingCapacity,
+                       ex:RouteBetweenWorkspacesAvailable ;
     bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces,
                         ex:GoodsRemainUndamaged .
 
@@ -66,6 +69,9 @@ ex:LoadWithinCarryingCapacity a bw:Precondition, sh:NodeShape ;
     sh:property [ sh:path demo:capacityKg ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:datatype xsd:decimal ] .
+
+ex:RouteBetweenWorkspacesAvailable a bw:Precondition, sh:NodeShape ;
+    sh:property [ sh:path demo:routeAvailable ; sh:hasValue true ] .
 
 ex:GoodsTransferredBetweenWorkspaces a bw:Postcondition, sh:NodeShape ;
     sh:property [ sh:path demo:currentWorkspace ;

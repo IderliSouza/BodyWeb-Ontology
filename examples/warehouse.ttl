@@ -80,7 +80,7 @@ ex:CarefulTransport a bw:ObservableAffordance ;
 ex:CooperativeFragileTransport a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCarryingCapacity,
         ex:GoodsWithinGripperReach, ex:RouteBetweenWorkspacesAvailable,
-        ex:NoConflictingHigherPriorityTask, ex:CooperatingAgentAvailable ;
+        ex:CooperatingAgentAvailable ;
     bw:hasPostcondition ex:GoodsTransferredBetweenWorkspaces, ex:GoodsRemainUndamaged .
 ex:FastTransport a bw:ObservableAffordance ;
     bw:hasPrecondition ex:LoadWithinCarryingCapacity ;
@@ -103,9 +103,6 @@ ex:GoodsWithinGripperReach a bw:Precondition, sh:NodeShape ;
 ex:RouteBetweenWorkspacesAvailable a bw:Precondition, sh:NodeShape ;
     rdfs:label "An available permitted route must connect source and destination"@en ;
     sh:property [ sh:path ex:routeAvailable ; sh:hasValue true ] .
-ex:NoConflictingHigherPriorityTask a bw:Precondition, sh:NodeShape ;
-    rdfs:label "No conflicting higher-priority task"@en ;
-    sh:property [ sh:path ex:hasPriorityConflict ; sh:hasValue false ] .
 ex:CooperatingAgentAvailable a bw:Precondition, sh:NodeShape ;
     rdfs:label "Another willing and available agent must be present"@en ;
     sh:property [ sh:path ex:cooperatorAvailable ; sh:hasValue true ] .

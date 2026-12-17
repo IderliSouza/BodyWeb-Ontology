@@ -20,6 +20,9 @@ demo:destination a owl:ObjectProperty; rdfs:range hmas:Workspace .
 demo:currentWorkspace a owl:ObjectProperty; rdfs:range hmas:Workspace .
 demo:cargoMassKg a owl:DatatypeProperty; rdfs:range xsd:decimal .
 demo:capacityKg a owl:DatatypeProperty; rdfs:range xsd:decimal .
+# Route evidence belongs to the source workspace.
+demo:routeAvailableTo a owl:ObjectProperty ; rdfs:domain hmas:Workspace ; rdfs:range hmas:Workspace .
+demo:routeAvailable a owl:DatatypeProperty ; rdfs:range xsd:boolean .
 
 demo:handledQuickly a owl:DatatypeProperty; rdfs:range xsd:boolean .
 
