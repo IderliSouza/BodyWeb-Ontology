@@ -1,37 +1,22 @@
-# Scenario 2 — Analysing agents (revised SAMOD specification)
+# Scenario 2 — Choosing a worker for fragile-goods transport
 
-Bob, a logistics supervisor, wants to transport five fragile boxes (15 kg
-each) from Dock A to storage Zone B without damage. Bob first discovers the
-bodies in the receiving area, then examines their components, abilities and signifiers.
-Charlie's body exposes a signifier for fragile-goods transport,
-while David's body exposes a signifier for fast transport.
-These cues signal distinct transport possibilities, respectively. These signifiers help Bob identify the observable agents'
-interaction possibilities. They do not establish that either agent has accepted
-a task or performed an interaction.
+Following the delivery at Dock A, Bob must arrange for five fragile boxes of
+electronic components, each weighing 15 kg, to reach Storage Zone B safely.
+Charlie and David are both available for warehouse transport, but they have
+different equipment and strengths.
 
-Charlie's body exposes `FragileTransportSignifier` (fragile transport), which recommends the
-`LogisticSupervisionAbility` and `CarryingAbility` to an observer. The
-`FragileGoodsAwaitingTransport` SHACL shape specifies when the signifier is
-relevant. The signifier signals **two observable affordances**:
-`TransportFragileGoods` and `CooperativeFragileTransport`. Neither is
-a directly invocable WoT `td:ActionAffordance`. In the consolidated dataset,
-the same signifier also signals the separate `SendMessageToCharlie`
-interaction affordance introduced in [Scenario 3](../scenario-03/scenario.md).
-BodyWeb preconditions and postconditions apply only to observable affordances.
+Bob reviews what each worker can carry, the equipment they have, and the kinds
+of transport jobs they are suited to. Charlie has a precision gripper, wheels
+and a camera, while David has equipment geared toward fast movement. Bob
+checks the gripper's reach and the boxes' position, along with load limits,
+the availability of a suitable route, and any competing assignments. Some
+jobs may also require another worker to help.
 
-Charlie advertises three different kinds of body components in the consolidated RDF:
-a SOSA actuator (precision gripper), a WoT Thing/SOSA sensor (camera module),
-and a plain body component (motorized wheels). David advertises a wheel-drive
-component typed as a WoT Thing. Component membership does not entail an ability
-or a signifier. Bob can inspect gripper reach and position and compare them
-with the cargo's coordinates in the same DockA frame. The 2D coordinates are
-illustrative static observations, not live kinematics or an actual WoT API.
-
-Transport preconditions include capacity, gripper reach, route availability,
-and no higher-priority conflict. The cooperative variant additionally requires
-a willing collaborator. The postconditions describe cargo reaching its chosen
-destination undamaged. The destination is a parameter in Bob's task; it is not
-hard-coded into Charlie's reusable affordance description.
+Bob compares the candidates with the needs of this delivery: the boxes must
+arrive in Zone B without damage. Based on the available information, he
+identifies the worker best suited to handle the fragile shipment. Making this
+choice does not mean the boxes have already been moved or that the selected
+worker has accepted the assignment.
 
 ## Competency questions
 
@@ -91,9 +76,10 @@ is a deliberately **minimal executable subset** with the same agents as
 SAMOD: Bob, Charlie and David. All three publish their own RDF bodies to
 Yggdrasil. Bob excludes his supervisor body from collaborator evaluation
 and finds Charlie compatible with his objective; David fails goal
-compatibility. The running example checks SHACL context and 15 kg versus
-20 kg capacity, but does **not** implement the cooperative affordance,
-route, reachability or priority constraints from the full SAMOD scenario.
+compatibility. The running example evaluates context, 15 kg versus 20 kg capacity, and
+simulated gripper reach in a shared coordinate frame, but does **not** implement
+the cooperative interaction, route-availability or priority checks from the
+full SAMOD scenario.
 It uses demo-specific localhost IRIs rather than the static SAMOD namespace.
 
 See [conceptual diagram](diagram.md) and

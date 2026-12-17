@@ -1,11 +1,16 @@
-# Scenario 3 — Requesting transport through a message
+# Scenario 3 — Sending the transport request
 
-Bob needs to coordinate the transport with Charlie. When observing Charlie's
-body, Bob notices the fragile-transport signifier signals both the possibility of Charlie
-transporting fragile goods and the possibility of sending him a message.
-Bob can use the latter to request the transport.
+After checking the available workers, Bob chooses Charlie to handle the
+fragile shipment. He needs to pass on a clear instruction: collect the five
+boxes of electronic components from Dock A, move them to Storage Zone B, and
+avoid damaging them during handling and transport.
 
-Bob uses this means of communication to send Charlie a request:
+Rather than operating Charlie's equipment himself, Bob looks for a way to
+contact Charlie and sends the request. The message communicates the task,
+but sending it does not by itself confirm that Charlie has accepted the work
+or that the boxes have been delivered.
+
+The request reads:
 
 > Please load the five fragile boxes at Dock A and transport them to Zone B
 > without damaging them.

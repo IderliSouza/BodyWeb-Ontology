@@ -1,13 +1,13 @@
-# Scenario 1 — Warehouse observation
+# Scenario 1 — Receiving goods at the warehouse
 
-A truck arrives at Dock A with five fragile electronic-component boxes,
-approximately 15 kg per box. The shipment must reach Storage Zone B.
-Bob supervises logistics in the receiving area, alongside Charlie and David.
-Before arranging transport, Bob observes the bodies in this workspace.
+A truck arrives at Dock A carrying five boxes of electronic components, each
+weighing 15 kg. The boxes are fragile and must be moved from the receiving
+dock to Storage Zone B without damage.
 
-In BodyWeb, the bodies are the Web resources that expose abilities and
-signifiers; their associated autonomous agents are found via `bw:hasBody`.
-Workspace containment is expressed with `hmas:contains`.
+Bob is supervising the receiving operation. Before organizing the transfer,
+he checks who is currently working in the receiving area. Charlie and David
+are nearby, and Bob needs to identify the available workers before deciding
+how to distribute the work.
 
 ## Competency questions
 
