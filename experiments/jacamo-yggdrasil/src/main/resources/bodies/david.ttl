@@ -16,7 +16,6 @@
 <http://localhost:8080/workspaces/DockA/artifacts/davidBody>
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "david" ;
-    bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
     bw:hasComponent ex:davidWheelDrive ;
     bw:hasAbility ex:TransportUpTo20kg,
                   ex:FastRoutePlanning, ex:CarryingAbility ;

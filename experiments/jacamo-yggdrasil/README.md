@@ -12,6 +12,13 @@ Java client, Yggdrasil patch, sample bodies and SPARQL queries. Rebuild Docker
 images after pulling this change. Existing externally stored RDF using the
 former namespace must be migrated.
 
+**Workspace membership:** the Yggdrasil workspace is an `hmas:Workspace`
+and publishes `hmas:contains` links to the body resources after publication.
+Individual body RDF files do not declare a separate `bw:hasLocation` property:
+that predicate does not exist in the BodyWeb ontology. Bob discovers bodies
+by HTTP GET of the workspace's containment graph.
+
+
 ## Run
 
 ```bash

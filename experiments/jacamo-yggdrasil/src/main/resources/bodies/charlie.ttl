@@ -17,7 +17,6 @@
 <http://localhost:8080/workspaces/DockA/artifacts/charlieBody>
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "charlie" ;
-    bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
     bw:hasComponent ex:precisionGripper, ex:motorizedWheels, ex:cameraModule ;
     bw:hasAbility ex:TransportUpTo20kg,
                   ex:GripperPressureControl, ex:TransportSpeedControl ;

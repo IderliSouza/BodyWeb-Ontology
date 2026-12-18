@@ -11,7 +11,6 @@
 <http://localhost:8080/workspaces/DockA/artifacts/bobBody>
     a bw:Body, hmas:Artifact, td:Thing ;
     demo:jasonAgentName "bob" ;
-    bw:hasLocation <http://localhost:8080/workspaces/DockA> ;
     bw:hasAbility ex:LogisticSupervisionAbility .
 
 ex:LogisticSupervisionAbility a bw:Ability .

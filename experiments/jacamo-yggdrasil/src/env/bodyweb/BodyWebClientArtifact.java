@@ -161,13 +161,8 @@ public class BodyWebClientArtifact extends Artifact {
                 throw new IllegalStateException("Body has no RDF agent association: " +
                     candidateUri);
             }
-            // Containment is enough; check a published location if one is supplied.
-            if (bodyGraph.contains(candidateBody, p(BW + "hasLocation")) &&
-                    !bodyGraph.contains(candidateBody, p(BW + "hasLocation"),
-                    bodyGraph.createResource(workspaceUri))) {
-                throw new IllegalStateException("Body location does not match workspace: " +
-                    candidateUri);
-            }
+            // The hmas:Workspace owns the hmas:contains relation. No extra
+            // bw:hasLocation assertion is needed in the Body description.
             bodies.add(candidateUri);
         }
         return List.copyOf(bodies);

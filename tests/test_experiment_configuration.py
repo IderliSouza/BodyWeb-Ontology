@@ -39,6 +39,44 @@ class ExperimentConfigurationTest(unittest.TestCase):
                 self.assertEqual(called, expected_calls)
                 self.assertNotRegex(source, r"\b(?:publish|scanWorkspace|bodyAt|assess|agentForBody)\(")
 
+    def test_all_bodyweb_terms_are_declared_in_ontology(self):
+        """No experiment may invent a bw: predicate or class outside the ontology."""
+        from rdflib.namespace import OWL
+
+        ontology = Graph().parse(ROOT.parents[1] / "ontology/bodyweb.ttl")
+        declared = set(ontology.subjects(RDF.type, OWL.Class))
+        declared.update(ontology.subjects(RDF.type, OWL.ObjectProperty))
+        declared.update(ontology.subjects(RDF.type, OWL.DatatypeProperty))
+
+        ttl_files = [ROOT.parents[1] / "examples/warehouse.ttl"]
+        ttl_files.extend(ROOT.rglob("*.ttl"))
+        for path in ttl_files:
+            with self.subTest(path=path):
+                data = Graph().parse(path, format="turtle")
+                used = set()
+                for subject, predicate, obj in data:
+                    used.update(x for x in (subject, predicate, obj)
+                                if isinstance(x, URIRef) and str(x).startswith(str(BW)))
+                self.assertFalse(used - declared,
+                                 f"Undeclared BodyWeb IRIs: {used - declared}")
+
+    def test_workspace_owns_containment_not_body_location(self):
+        HMAS = Namespace("https://purl.org/hmas/")
+        dock = URIRef("http://localhost:8080/workspaces/DockA")
+        description = Graph().parse(ROOT / "yggdrasil/data/dock.ttl")
+        self.assertIn((dock, RDF.type, HMAS.Workspace), description)
+        self.assertTrue(list(description.objects(dock, HMAS.contains)))
+        for name in ("bob", "charlie", "david"):
+            body = URIRef(f"{dock}/artifacts/{name}Body")
+            body_description = Graph().parse(
+                ROOT / f"src/main/resources/bodies/{name}.ttl")
+            self.assertIn((body, RDF.type, BW.Body), body_description)
+            self.assertFalse(any(str(p).endswith("hasLocation")
+                                 for p in body_description.predicates(body, None)))
+        java = (ROOT / "src/env/bodyweb/BodyWebClientArtifact.java").read_text()
+        self.assertIn('HMAS + "contains"', java)
+        self.assertNotIn('BW + "hasLocation"', java)
+
     def test_configured_body_addresses_match_rdf(self):
         jcm = (ROOT / "main.jcm").read_text(encoding="utf-8")
         configured = re.findall(
